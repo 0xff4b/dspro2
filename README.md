@@ -41,7 +41,8 @@ DSPRO2_RUN_MODE=fast DSPRO2_DATA_SOURCE=csv uv run jupyter nbconvert --to notebo
 
 ## Daten
 
-- **Inserate (Hauptdaten):** Comparis-Scrape (Apify, 26.–29.10.2026) in `data/raw/comparis.db`,
+- **Inserate (Hauptdaten):** Comparis-Scrape (Apify, Stand 25.11.2026; 75'420 Inserate,
+  nach Bereinigung 23'752 Miete und 30'317 Kauf) in `data/raw/comparis.db`,
   bereinigt und angereichert in `data/interim/comparis_cleaned.db` (Tabellen `rent`, `buy`,
   `listings`, …; lokal, nicht versioniert, Nutzungsbedingungen siehe `docs/DATENBESCHAFFUNG.md`).
 - **Anreicherung:** `rentml.enrichment` wiederholt die DSPRO1-Anreicherung (EGID über geo.admin,
