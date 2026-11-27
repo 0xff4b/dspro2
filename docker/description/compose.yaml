@@ -1,0 +1,16 @@
+services:
+  description-api:
+    build:
+      context: ../..
+      dockerfile: docker/description/Dockerfile
+    init: true
+    gpus: all
+    ports:
+      - "127.0.0.1:8000:8000"
+    volumes:
+      - type: bind
+        source: ${RENTLENS_GGUF_FILE:-../../models/Qwen3-4B-Instruct-2507-Q4_K_M.gguf}
+        target: /models/Qwen3-4B-Instruct-2507-Q4_K_M.gguf
+        read_only: true
+        bind:
+          create_host_path: false

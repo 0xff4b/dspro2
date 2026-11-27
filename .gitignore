@@ -41,6 +41,7 @@ data/app/
 # Trained artefacts stay local; the DSPRO1 baseline in models/baseline/ is versioned.
 models/*.joblib
 models/*.pt
+models/*.gguf
 mlruns/
 *.db
 

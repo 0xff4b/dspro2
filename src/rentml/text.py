@@ -20,6 +20,8 @@ from sklearn.metrics import precision_recall_fscore_support
 from sklearn.pipeline import FeatureUnion, Pipeline
 
 from rentml.config import AREA_RANGE, RANDOM_STATE, REFERENCE_YEAR, ROOMS_RANGE
+from rentml.description_fields import ATTRIBUTE_FIELDS as ATTRIBUTE_FIELDS
+from rentml.description_fields import ENUM_VALUES as ENUM_VALUES
 
 logger = logging.getLogger(__name__)
 
@@ -183,16 +185,6 @@ KEYWORD_PATTERNS: dict[str, str] = {
                    r"|untermiet|colocat|\bcoloc\b|coinquilin|appartamento condiviso|flatshare",
     "wheelchair": r"rollstuhl|hindernisfrei|behindertengerecht|barrierefrei|fauteuil roulant"
                   r"|sans obstacle|sedia a rotelle|senza barriere|wheelchair",
-}
-ENUM_VALUES = {"view": ("none", "lake", "mountain", "city", "other"),
-          "parking": ("none", "outdoor", "garage"),
-          "rent_regime": ("market", "cooperative", "cost_based_or_subsidised", "shared_flat")}
-ATTRIBUTE_FIELDS: dict[str, str] = {  # field -> JSON type; enums default to their first value
-    "floor": "integer", "has_lift": "boolean", "has_balcony_or_terrace": "boolean", "view": "enum",
-    "renovation_year": "integer", "is_furnished": "boolean", "is_temporary": "boolean",
-    "parking": "enum", "is_minergie": "boolean", "pets_allowed": "boolean", "has_garden": "boolean",
-    "has_own_washer": "boolean", "is_new_build": "boolean", "is_attic": "boolean",
-    "area_sqm": "number", "rooms": "number", "rent_regime": "enum",
 }
 # A negation in the same clause before a mention ("kein Balkon", "pas d'ascenseur") or a "nein"
 # right after it negates it; contrast words end the scope ("ohne Lift aber mit Balkon").

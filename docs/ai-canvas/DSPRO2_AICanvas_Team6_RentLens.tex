@@ -1,0 +1,94 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[english]{babel}
+\usepackage[margin=0.7in,top=0.55in,bottom=0.6in]{geometry}
+\usepackage[table]{xcolor}
+\usepackage{tabularx}
+\usepackage{graphicx}
+\usepackage{ragged2e}
+\usepackage[hidelinks]{hyperref}
+
+\definecolor{accent}{HTML}{1F4E79}
+\definecolor{panel}{HTML}{F4F7FA}
+\newcolumntype{Y}{>{\RaggedRight\arraybackslash}X}
+\newcommand{\canvasbox}[3]{\cellcolor{panel}\textcolor{accent}{\textbf{Box #1: #2}}\par\smallskip #3\par\medskip}
+\setlength{\parindent}{0pt}
+\setlength{\tabcolsep}{8pt}
+\setlength{\emergencystretch}{1em}
+\renewcommand{\arraystretch}{1.2}
+
+\begin{document}
+\begin{minipage}{0.70\textwidth}
+    {\huge\bfseries DSPRO2 AI Project Canvas}\par\smallskip
+    {\large RentLens \textbar{} Autumn Semester 2026 (HS26)}
+\end{minipage}\hfill
+\begin{minipage}{0.25\textwidth}
+    \raggedleft\includegraphics[width=\linewidth]{hslu_logo.png}
+\end{minipage}
+
+\medskip\hrule\medskip
+{\large\bfseries\textcolor{accent}{Project Information}}\par\smallskip
+\begin{tabularx}{\textwidth}{@{}lY@{}}
+\textbf{Project} & RentLens: Swiss Apartment Asking Rents \\
+\textbf{Team 6} & Elias Martinelli and Timo Schlumpf \\
+\textbf{Supervisor} & Dr. Elena Nazarenko \\
+\textbf{Status} & Course prototype, 27 November 2026 \textbar{} \href{https://github.com/0xff4b/dspro2}{github.com/0xff4b/dspro2} \\
+\end{tabularx}
+
+\medskip
+{\large\bfseries\textcolor{accent}{Strategic Planning Tool}}\par\smallskip
+\small
+\begin{tabularx}{\textwidth}{|Y|Y|}
+\hline
+\canvasbox{1}{Problem \& Stakeholders}{
+Prospective tenants need a reference for deciding whether an advertised Swiss apartment rent is low, typical or high for similar homes. The rent check returns a monthly estimate and a range for comparable asking rents. Landlords and property managers are secondary users of the pricing band and floor-area what-if tool. The user makes the decision; the tool does not determine whether a rent is lawful.}
+&
+\canvasbox{2}{Context \& Project Type}{
+\textbf{Tech Development:} a usable course prototype backed by model comparisons. RentLens replaces the DSPRO1 Streamlit demo with a Dash rent check, landlord pricing view and aggregate map. A municipal Quality-of-Life Index (QoLI) provides neighbourhood context, not a rent verdict. Purchase-price modelling is a separate experiment. Contract rents, tenant screening and production operation are outside the core deliverable.}
+\\\hline
+\canvasbox{3}{Describe the Data}{
+External Comparis listings combine structured fields (price, area, rooms, location) with anonymised description text. GWR and public geodata supply building and location features. The October model card reports 18,681 distinct rental objects across train, calibration and test. The separate 25 November refresh contains 75,420 raw rent/sale listings and 23,752 rentals after domain filtering. These are not the October evaluation counts. Duplicate offers, missing register attributes, unclear net/gross rents and portal coverage limit representativeness.}
+&
+\canvasbox{4}{ML Approach}{
+\textbf{Supervised regression:} monthly net asking rent in CHF is a continuous labelled target; models train on log rent and are scored in CHF. Compare geographic LightGBM with a local median baseline and spatial GPBoost. The evaluated app bundle uses tabular and geographic features; quantile LightGBM with grouped conformal calibration provides an apartment-specific range. Text is studied separately: keywords and TF-IDF added predictive value, but are not inputs to the served rent model.}
+\\\hline
+\canvasbox{5}{ML Pipeline}{
+Freeze the listing snapshot, clean and deduplicate by property, and join register/geodata. Split by property into 60\% train, 20\% calibration and 20\% holdout. Tune with grouped cross-validation on train; reserve calibration for the intervals. Compare point models on the holdout and report interval coverage and width there. Export the trusted model bundle, aggregate map layers and municipal QoLI table for Dash. For the Comparis demo, explicitly select \texttt{rent\_bundle\_v2.joblib}; the app default still points to the DSPRO1-snapshot bundle.}
+&
+\canvasbox{6}{Success Definition}{
+\textbf{Technical metric:} holdout MAE in CHF. On the October holdout, the geographic LightGBM scored CHF~308 versus CHF~429 for the naive baseline. The nominal 80\% interval covered 80.7\% overall, but coverage varied by group and its mean width (CHF~1,034) exceeded that of a constant band at matched coverage (CHF~832). \textbf{Stakeholder KPI (proposed, not measured):} share of test users who correctly interpret the rent-check verdict and understand that it is not a legal ruling.}
+\\\hline
+\end{tabularx}
+
+\newpage
+{\large\bfseries\textcolor{accent}{Strategic Planning Tool (continued)}}\par\smallskip
+\begin{tabularx}{\textwidth}{|Y|Y|}
+\hline
+\canvasbox{7}{Risks \& Guardrails}{
+Preliminary EU AI Act assessment: an advisory price reference is not expected to be high-risk for this intended use; reassess before public release or a change of use. Users can correct dwelling inputs and retain control. Show uncertainty and explain the estimate; flag weak coverage and larger errors for expensive properties. Do not publish raw listings, addresses or descriptions; use aggregate map cells with at least 20 objects. Comparis approval is not documented; confirm what may be shared before any public demo or release.}
+&
+\canvasbox{8}{Infrastructure}{
+\textbf{Local-first:} Python~3.12 with uv and Jupyter; local SQLite for listings and MLflow tracking; Plotly Dash for the demo. CPU-based LightGBM and GPBoost do not require a GPU. Cached geodata and prepared app assets reduce repeat processing; address and dwelling lookup use live public services. Keep raw listings and caches out of Git. Azure Container Apps is a hosting option from the proposal, not a verified DSPRO2 deployment.}
+\\\hline
+\canvasbox{9}{Costs \& Timeline}{
+The October datasheet records about USD~58 for data collection and test runs; this is not a total for the November refresh. No paid GPU or labelling budget is required for the core CPU-based model and rule-based text experiments. Budget local disk for the data, cache and about 1.8~GB of QoLI downloads; confirm any optional API, labelling or hosting spend separately. \textbf{HS26 plan:} data preparation (weeks~1--3), modelling and QoLI (weeks~4--9), intervals and demo (weeks~8--11), evaluation and submission (weeks~12--14).}
+&
+\canvasbox{10}{Team \& Next Steps}{
+\textbf{Proposed submission ownership:} Timo Schlumpf coordinates the data freeze, provenance and datasheet; Elias Martinelli owns model evaluation, calibration and the demo bundle. Both review and sign off on the canvas; Dr. Elena Nazarenko provides academic and domain guidance. \textbf{First action:} agree on the submission snapshot, then pair the model bundle with its exact evaluation and datasheet. Keep October results labelled as such unless training and evaluation are rerun on the November data.}
+\\\hline
+\end{tabularx}
+
+\medskip
+{\large\bfseries\textcolor{accent}{Submission Checklist}}\par\smallskip
+All ten DSPRO2 boxes are addressed. Before hand-in, confirm ownership and any outstanding costs, verify the selected model bundle in the local demo, and review the scope of external sharing with the supervisor.
+
+\medskip
+{\large\bfseries\textcolor{accent}{Supporting Evidence}}\par\smallskip
+\href{https://github.com/0xff4b/dspro2/blob/main/docs/data-sheet/DSPRO2_DataSheet_Team6_RentLens.pdf}{October datasheet}
+\textbar{} \href{https://github.com/0xff4b/dspro2/blob/main/docs/results/comparis/cleaning_log.md}{November cleaning log}
+\textbar{} \href{https://github.com/0xff4b/dspro2/blob/main/docs/results/comparis/model_card.md}{October model card}
+\textbar{} \href{https://github.com/0xff4b/dspro2/blob/main/docs/results/comparis/rq1_text_ablation.md}{Text ablation}
+\textbar{} \href{https://github.com/0xff4b/dspro2/blob/main/docs/EVALUATION_PLAN.md}{Evaluation plan}
+
+\end{document}
