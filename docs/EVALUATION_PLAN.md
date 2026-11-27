@@ -137,3 +137,9 @@ Every stage is logged in MLflow (stage tag) and the ablation table is rendered a
   enriched EGID. New exploratory stage **P** (`F_PORTAL`: floor, renovation year, balconies, house,
   portal flags) after the text stages; it is not in the Holm family and not selectable for RQ3.
   Purchase prices (CHF 50,000–30 M) are modelled outside this plan in `dspro2_buy_model.ipynb`.
+- v1 (draft), before tagging, 27.11.2026: Comparis data refreshed to the snapshot of
+  26.10.–25.11.2026 (`comparis_cleaned.db` built on 27.11.2026: 75'420 listings, 23'752 rental
+  objects). The object set changed, so `dspro2_ml_pipeline_comparis.ipynb` wrote a new split (test
+  set 4'530 instead of 3'737 objects; the split of the 08.11. run is kept locally as
+  `data/interim/split_v1_comparis_2026-11-08.parquet`). Listings observed after the October freeze
+  are part of train, calibration and test, so this run has no separate temporal drift set.

@@ -1,20 +1,20 @@
-<!-- model lgbm_te, data comparis, run full, session 20261108-193155 -->
+<!-- model lgbm_te, data comparis, run full, session 20261127-224500 -->
 | dimension                 | segment      |    n |   MAE |   RMSE |   MAPE |   bias |
 |:--------------------------|:-------------|-----:|------:|-------:|-------:|-------:|
-| language region           | de           | 2138 |   273 |    461 |   13.2 |    -25 |
-| language region           | fr           | 1217 |   355 |    739 |   14.7 |    -56 |
-| language region           | it           |  382 |   359 |    826 |   16.1 |   -125 |
-| predicted band            | B1           |  944 |   151 |    209 |   14.3 |    -14 |
-| predicted band            | B2           |  877 |   195 |    312 |   12.6 |    -26 |
-| predicted band            | B3           |  983 |   254 |    395 |   12.3 |    -24 |
-| predicted band            | B4           |  933 |   630 |   1086 |   16.8 |   -119 |
-| realised band             | B1           |  949 |   157 |    218 |   16.4 |     94 |
-| realised band             | B2           |  922 |   182 |    249 |   12.0 |     42 |
-| realised band             | B3           |  911 |   227 |    317 |   11.4 |     18 |
-| realised band             | B4           |  955 |   658 |   1114 |   16.0 |   -330 |
-| urban/rural               | rural        | 1272 |   303 |    627 |   15.1 |    -37 |
-| urban/rural               | intermediate | 1224 |   276 |    548 |   13.2 |    -40 |
-| urban/rural               | urban        | 1241 |   346 |    642 |   13.6 |    -61 |
-| listings per municipality | <5           |  754 |   292 |    499 |   14.9 |    -16 |
-| listings per municipality | 5-20         | 1179 |   291 |    577 |   12.8 |    -50 |
-| listings per municipality | >20          | 1804 |   326 |    666 |   14.4 |    -55 |
+| language region           | de           | 2646 |   274 |    432 |   13.8 |    -23 |
+| language region           | fr           | 1464 |   380 |    861 |   14.7 |    -83 |
+| language region           | it           |  420 |   400 |    870 |   17.9 |    -77 |
+| predicted band            | B1           | 1127 |   151 |    199 |   14.3 |    -20 |
+| predicted band            | B2           | 1096 |   220 |    434 |   13.8 |    -25 |
+| predicted band            | B3           | 1166 |   279 |    428 |   13.3 |    -51 |
+| predicted band            | B4           | 1141 |   625 |   1121 |   16.5 |    -93 |
+| realised band             | B1           | 1191 |   168 |    224 |   17.0 |    101 |
+| realised band             | B2           | 1073 |   182 |    252 |   12.0 |     43 |
+| realised band             | B3           | 1075 |   241 |    333 |   12.1 |     -8 |
+| realised band             | B4           | 1191 |   667 |   1177 |   16.3 |   -314 |
+| urban/rural               | rural        | 1469 |   342 |    803 |   15.7 |    -66 |
+| urban/rural               | intermediate | 1529 |   270 |    456 |   13.5 |    -38 |
+| urban/rural               | urban        | 1532 |   348 |    642 |   14.3 |    -40 |
+| listings per municipality | <5           |  736 |   348 |    730 |   15.3 |    -62 |
+| listings per municipality | 5-20         | 1371 |   301 |    602 |   14.0 |    -35 |
+| listings per municipality | >20          | 2423 |   322 |    644 |   14.5 |    -50 |
