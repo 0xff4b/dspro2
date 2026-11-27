@@ -23,7 +23,7 @@ Return null for unknown, ambiguous or unstated facts. False requires explicit ne
 For each non-null value, quote a short exact substring of the description that supports it.
 Use Swiss floor numbering (ground floor = 0), living area in m², decimal rooms, and the latest
 explicit renovation year (not construction). An unmentioned view, parking or rent regime is null.
-Do not invent details or extract facts about a different dwelling or the surrounding neighbourhood."""
+Do not invent details or extract facts about another dwelling or the surrounding neighbourhood."""
 
 
 def rentlens_schema() -> dict[str, dict[str, Any]]:
@@ -127,9 +127,13 @@ class DescriptionAnalyzer:
             item = result.get(key)
             if isinstance(item, dict):
                 value, quote = item.get("value"), item.get("evidence")
-                if isinstance(quote, str) and quote.strip() and quote in text:
-                    if _valid(value, self.fields[key]):
-                        output[key] = value
+                if (
+                    isinstance(quote, str)
+                    and quote.strip()
+                    and quote in text
+                    and _valid(value, self.fields[key])
+                ):
+                    output[key] = value
         return output
 
 

@@ -41,18 +41,22 @@ class DescriptionAPITest(unittest.TestCase):
 
         def complete(payload):
             requests.append(payload)
-            return completion({
-                "rooms": {"value": 3.5, "evidence": "3.5 Zimmer"},
-                "has_lift": {"value": False, "evidence": "ohne Lift"},
-                "floor": {"value": True, "evidence": "3.5 Zimmer"},
-                "view": {"value": "lake", "evidence": "Seesicht"},
-                "parking": {"value": "unknown", "evidence": "Parkplatz"},
-                "has_garden": {"value": True, "evidence": "Garten"},
-            })
+            return completion(
+                {
+                    "rooms": {"value": 3.5, "evidence": "3.5 Zimmer"},
+                    "has_lift": {"value": False, "evidence": "ohne Lift"},
+                    "floor": {"value": True, "evidence": "3.5 Zimmer"},
+                    "view": {"value": "lake", "evidence": "Seesicht"},
+                    "parking": {"value": "unknown", "evidence": "Parkplatz"},
+                    "has_garden": {"value": True, "evidence": "Garten"},
+                }
+            )
 
         connection = self.start_api(complete)
         features = ["rooms", "has_lift", "floor", "view", "parking", "area_sqm"]
-        status, result = self.post(connection, "3.5 Zimmer ohne Lift, Parkplatz und Garten", features)
+        status, result = self.post(
+            connection, "3.5 Zimmer ohne Lift, Parkplatz und Garten", features
+        )
         self.assertEqual(status, 200)
         self.assertEqual(result, dict.fromkeys(features) | {"rooms": 3.5, "has_lift": False})
         self.assertEqual(list(requests[0]["response_format"]["schema"]["properties"]), features)
@@ -65,5 +69,7 @@ class DescriptionAPITest(unittest.TestCase):
         self.assertEqual(self.post(connection, "Wohnung", []), (200, {}))
 
     def test_supports_an_injected_schema_and_reports_incomplete_inference(self):
-        connection = self.start_api(lambda _: completion({}, "length"), {"custom": {"type": "string"}})
+        connection = self.start_api(
+            lambda _: completion({}, "length"), {"custom": {"type": "string"}}
+        )
         self.assertEqual(self.post(connection, "Wohnung", ["custom"])[0], 503)
