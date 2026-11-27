@@ -49,7 +49,7 @@
     \textbf{Supervisor:}    & Dr.\ Elena Nazarenko \\
     \textbf{Module / Date:} & DSPRO2 HS26 \quad\textbar\quad AI Canvas: 27.11.2026 \quad\textbar\quad due with the first report draft on 04.12.2026 \\
     \textbf{Repository:}    & \texttt{github.com/0xff4b/dspro2} \\
-    \textbf{Dataset:}       & RentLens Comparis Listings, scraped 26.10.--25.11.2026: 75{,}420 listings, cleaned to 23{,}752 rental and 30{,}317 sale objects (\texttt{data/interim/comparis\_cleaned.db}, built 27.11.2026) \\
+    \textbf{Dataset:}       & RentLens Comparis Listings, scraped 26.10.--25.11.2026: 75'420 listings, cleaned to 23'752 rental and 30'317 sale objects (\texttt{data/interim/comparis\_cleaned.db}, built 27.11.2026) \\
 \end{tabularx}
 
 \vspace{0.15cm}
@@ -61,165 +61,168 @@
     \hline
 
     \textbf{\color{accent}Box 1: Problem \& Stakeholders} \newline
-    Asking rents in Switzerland are opaque. A tenant who sees ``CHF 2{,}150, 3.5 rooms, 82\,m$^2$, Lucerne'' cannot tell whether the price is in line with the market, and a landlord has no defensible price band before publishing a listing. In the cleaned data the median asking rent is 1{,}695~CHF (21.4~CHF/m$^2$), but the middle half already spans 1{,}270 to 2{,}350~CHF.
+    Rents in Switzerland are hard to read. Someone who sees ``CHF 2'150, 3.5 rooms, 82\,m$^2$, Lucerne'' has no way of telling whether that is a normal price for this flat, and a landlord who publishes a listing has no defensible range to publish it in. The portals are good at search. They are bad at exactly this comparison.
     \par\smallskip
-    \textbf{Primary users:} prospective tenants (Fair-Rent Check). \textbf{Secondary users:} private landlords and small property managers (price band and what-if). \textbf{Broader context:} rent transparency in housing policy.
+    RentLens was built for that gap. Our \textbf{primary users} are people looking for a flat: they enter an address and an asking rent and get an estimated net rent, an 80\,\% interval, a verdict (below, within or above), a market percentile and the main drivers of the estimate. Our \textbf{secondary users} are private landlords and small property managers. They get a price band before they publish and a what-if view (area now, renovation, balcony and lift planned).
     \par\smallskip
-    \textbf{Decision supported:} \emph{``Is this asking net rent below, within or above the calibrated 80\,\% band of comparable apartments, and what drives the estimate?''}
+    The decision the tool supports: \emph{is this asking rent below, within or above the calibrated 80\,\% band of comparable apartments, and what drives the estimate?} In the cleaned data the median rental object asks about 1'700~CHF per month. What that number hides is the point: the same 82\,m$^2$ are worth very different amounts depending on the municipality, the building and the fit-out.
     \par\smallskip
-    \textbf{Main outcome:} for every apartment an estimated net rent in CHF with a per-apartment 80\,\% interval, a verdict, a market percentile, the main SHAP drivers and the municipality's Quality-of-Life Index (QoLI). The estimate is informational: legal rent assessment (Art.\ 269~ff.\ and 270 OR), tenant screening and credit decisions are out of scope (see the Model Card).
+    Everything the app shows is informational. Legal rent assessment (Art.\ 269~ff.\ and 270~OR), tenant screening and credit decisions are out of scope, and both the app and the model card say so.
     &
 
     \textbf{\color{accent}Box 2: Context \& Project Type} \newline
-    \textbf{Project type:} \emph{Tech Development}. DSPRO2 turns the DSPRO1 Streamlit prototype into RentLens, a reproducible pipeline (Python package \texttt{rentml}, notebooks, tests) and a Plotly Dash app. It carries a research component: four pre-registered research questions are tested on a frozen hold-out set (\texttt{docs/EVALUATION\_PLAN.md}).
+    \textbf{Project type:} Tech Development. DSPRO2 turns the DSPRO1 Streamlit prototype into RentLens: a Python package (\texttt{rentml}) with notebooks and tests, a Plotly Dash app, and a reproducible pipeline behind both. Four research questions run alongside the engineering; hypotheses, metrics and splits are written down in \texttt{docs/EVALUATION\_PLAN.md}, which is still a draft without the formal pre-registration tag.
     \par\smallskip
-    \textbf{Core deliverables (agreed priorities):}
-    \newline $\bullet$ \textbf{P1} spatial mixed-effects boosting (GPBoost) vs.\ LightGBM with target encoding (RQ2)
-    \newline $\bullet$ \textbf{P2} Quality-of-Life Index after OECD/JRC (RQ4)
-    \newline $\bullet$ \textbf{P3} per-apartment intervals: monotone quantile LightGBM + Mondrian CQR (RQ3)
+    DSPRO1 produced a working rent model from listing, building and location features, plus a local Streamlit demo. It had three weaknesses: one global error band for every flat, no use of the listing text, and only about 4'500 usable listings from a single snapshot. DSPRO2 attacks all three and adds the quality-of-life view.
     \par\smallskip
-    \textbf{Secondary:} listing text as a feature (RQ1), value score, the two app entry points (tenant, landlord) and the map. \textbf{Extension:} the same pipeline for purchase prices (\texttt{dspro2\_buy\_model.ipynb}).
+    \textbf{Core priorities, in the order we agreed with our coach:}
+    \newline $\bullet$ \textbf{P1} spatial mixed-effects boosting with GPBoost against LightGBM with target encoding (RQ2)
+    \newline $\bullet$ \textbf{P2} the Quality-of-Life Index after OECD/JRC (RQ4)
+    \newline $\bullet$ \textbf{P3} per-apartment intervals from monotone quantile LightGBM and Mondrian CQR (RQ3)
     \par\smallskip
-    \textbf{Out of scope:} contract (sitting-tenant) rents, cooperative and subsidised rents, commercial property, time-series forecasting, street-level price maps.
+    \textbf{Secondary:} text features (RQ1), the value score, the two app entry points and the map. \textbf{Extension:} the same pipeline for purchase prices (\texttt{dspro2\_buy\_model.ipynb}). \textbf{Out of scope:} contract rents of sitting tenants, cooperative and subsidised rents, commercial property, time-series forecasting and street-level price maps.
     \\ \hline
 
     \textbf{\color{accent}Box 3: Describe the Data} \newline
-    \textbf{Primary source (external):} comparis.ch, which aggregates most Swiss portals (579 source portals among the rental objects; largest: ImmoScout24 5{,}073, Homegate 4{,}275, immobilier.ch 3{,}743). Scraped with our Apify actor (\texttt{comparis-actor}, Zyte API); observations from 26.10.\ to 25.11.2026. No licence was granted: the data is used for training and evaluation only; no listing, text or address is redistributed.
+    The listings come from comparis.ch, which aggregates the offers of most Swiss portals (ImmoScout24, Homegate and immobilier.ch among them). We scraped them with our own Apify actor through the Zyte API between 26 October and 25 November 2026. Comparis granted no licence, so the data is used for training and evaluation only, and no listing text or address from it is published.
     \par\smallskip
-    \textbf{Format:} structured tables in SQLite plus one unstructured field (description in DE/FR/IT, present for 98.7\,\% of the rental objects).
+    \textbf{What survives cleaning} (\texttt{comparis\_cleaning.ipynb}):
+    \newline $\bullet$ 75'420 raw listings; 31'669 rentals with a monthly price and coordinates
+    \newline $\bullet$ 27'760 objects after merging the copies that appear on several portals (3'909 removed, 12.3\,\%)
+    \newline $\bullet$ 23'752 objects after the domain rules of 10 to 500\,m$^2$ and CHF 300 to 15'000; 21'569 of them are market apartments without a price-per-m$^2$ outlier
+    \newline $\bullet$ sale: 43'505 listings, 37'867 objects, 30'317 kept
     \par\smallskip
-    \textbf{Cleaning funnel (rent, \texttt{comparis\_cleaning.ipynb}):}
-    \newline $\bullet$ 75{,}420 raw listings $\rightarrow$ 31{,}669 rentals with a monthly price and coordinates
-    \newline $\bullet$ duplicate merge across portals $\rightarrow$ 27{,}760 objects ($-$3{,}909; 12.1\,\% of the objects were listed more than once)
-    \newline $\bullet$ domain rules (10--500\,m$^2$, CHF 300--15{,}000, rooms) $\rightarrow$ \textbf{23{,}752 objects} ($-$4{,}008); of these 21{,}569 market apartments without a CHF/m$^2$ outlier
-    \newline $\bullet$ sale: 43{,}505 $\rightarrow$ 37{,}867 $\rightarrow$ 30{,}317 objects (median CHF 970{,}000)
+    The result is one SQLite database (\texttt{comparis\_cleaned.db}) with the tables \texttt{listings}, \texttt{rent}, \texttt{buy}, \texttt{cleaning\_log}, \texttt{meta} and \texttt{duplicate\_links}; every dropped listing keeps its reason there. The format is structured apart from one free-text field, the description in German, French or Italian, which about 99\,\% of the cleaned rental objects have.
     \par\smallskip
-    \textbf{Enrichment (open government data):} GWR via BFS MADD (EGID, year built, dwellings, building area), ARE public-transport quality, BFE solar class, STATPOP, elevation, swissBOUNDARIES3D hierarchy (26 cantons, 144 districts, 1{,}694 municipalities; DSPRO1 had 1{,}186), and for the QoLI BAFU noise and air, MeteoSwiss sunshine, BFS land use and vacancy, ESTV tax burden, OSM (ODbL).
+    \textbf{Enrichment with open government data:} GWR via BFS MADD (EGID, year built, dwellings, building area), ARE public-transport quality, BFE solar class, STATPOP, elevation and the swissBOUNDARIES3D hierarchy (26 cantons, 144 districts, 2'110 municipalities, of which 1'694 have rental objects; DSPRO1 had 1'186). For the QoLI we add BAFU noise and air, MeteoSwiss sunshine, BFS land use and vacancy, ESTV tax burden and OSM (ODbL).
     \par\smallskip
-    \textbf{Target:} monthly net rent in CHF (modelled on the log scale); never imputed.
+    \textbf{Target:} the monthly net rent in CHF, modelled on the log scale and never imputed.
     \par\smallskip
     \textbf{Quality} (rental objects):
-    \newline $\bullet$ \emph{Completeness:} area 100\,\% (10.9\,\% filled from the GWR), rooms 97.6\,\%, year built 88.0\,\%, EGID 84.5\,\%, public transport 88.5\,\%, solar 74.3\,\%; side costs missing for 33.5\,\%.
-    \newline $\bullet$ \emph{Accuracy:} placeholder fixes, domain rules, CHF/m$^2$ outlier flags, cross-check against the GWR; 88.6\,\% of the coordinates are building-precise.
-    \newline $\bullet$ \emph{Consistency:} one row per object, LV95 coordinates, ISO canton codes; every dropped listing keeps its reason in \texttt{listings.drop\_reason}.
-    \newline $\bullet$ \emph{Timeliness:} asking rents of one month; the raw file is hashed (SHA-256 in table \texttt{meta}).
-    \newline $\bullet$ \emph{Coverage:} 250 municipalities have $\geq$20 objects, 810 have fewer than 5.
+    \newline $\bullet$ \emph{Completeness:} area for every object, about 11\,\% of it from the GWR; rooms 99.5\,\%, year built 88.7\,\%, EGID about 84\,\%, public transport 89\,\%, solar class 74.8\,\%; no separate side costs for about 40\,\% of the listings.
+    \newline $\bullet$ \emph{Accuracy:} placeholder values fixed, domain rules applied, CHF/m$^2$ outliers flagged (621 objects), cross-check against the GWR; listings that only carry a municipal coordinate are flagged and get the building coordinate from the GWR where possible.
+    \newline $\bullet$ \emph{Consistency:} one row per object, LV95 coordinates, ISO canton codes, and a removal reason for every listing.
+    \newline $\bullet$ \emph{Timeliness:} one month of asking rents, with a SHA-256 hash of the raw file in \texttt{meta}.
+    \newline $\bullet$ \emph{Coverage:} 810 municipalities have fewer than five rental objects. The map hides cells below 20 objects, and the estimate is weakest where the data is thinnest.
     &
 
     \textbf{\color{accent}Box 4: ML Approach} \newline
-    \textbf{Method family:} \emph{Supervised regression} (point and quantile), complemented by a composite indicator without ground truth (QoLI).
+    \textbf{Method family:} supervised regression, once for the point estimate and once for the quantiles, plus a composite indicator without ground truth (the QoLI).
     \par\smallskip
-    \textbf{Rationale:} the target is continuous and every listing carries its label (the asking rent). The features are mostly tabular and spatial, where gradient boosting is the strongest family; location is hierarchical (canton $>$ district $>$ municipality) and sparse in small municipalities, which motivates mixed effects; the description adds unstructured signal.
+    \textbf{Rationale:} the target is continuous and every listing carries its label, the asking rent. The features are mostly tabular and spatial, where gradient boosting is the strongest family, and location is hierarchical (canton $>$ district $>$ municipality) and sparse in small municipalities, which is what mixed effects are for. The description adds signal that a pure feature table cannot see.
     \par\smallskip
-    \textbf{Models (same group-aware split, 5-fold grouped CV, Optuna):}
+    \textbf{Models, all on the same group-aware split with 5-fold grouped CV and Optuna:}
     \newline $\bullet$ \emph{Naive baseline:} median CHF/m$^2$ per municipality.
-    \newline $\bullet$ \emph{DSPRO1 benchmark:} the DSPRO1 recipe (LightGBM with kNN price features, trained on Rentumo data in DSPRO1), rebuilt and retrained on the same split.
-    \newline $\bullet$ \emph{LightGBM-TE:} log rent, LV95 coordinates and cross-fitted target encodings of the three levels; monotone in area and area per room (what-if).
-    \newline $\bullet$ \emph{GPBoost:} boosting + nested random intercepts + Gaussian process on LV95 (Vecchia).
-    \newline $\bullet$ \emph{Intervals:} quantile LightGBM at 7 levels (custom pinball loss, non-crossing), calibrated with Mondrian CQR by language region $\times$ predicted band.
-    \newline $\bullet$ \emph{Text (RQ1):} keywords + TF-IDF-SVD, sentence embeddings, rule-based attributes, optional LLM labels; exploratory fused PyTorch network.
-    \newline $\bullet$ \emph{QoLI:} min--max normalisation, equal weights within dimensions, user weights across dimensions, robustness via Dirichlet weight draws.
+    \newline $\bullet$ \emph{DSPRO1 benchmark:} the DSPRO1 recipe (LightGBM with kNN price features, trained on the Rentumo data in DSPRO1), rebuilt and retrained on the same split.
+    \newline $\bullet$ \emph{LightGBM-TE:} log rent, LV95 coordinates and cross-fitted target encodings of the three levels, monotone in area and area per room so the what-if cannot move the wrong way.
+    \newline $\bullet$ \emph{GPBoost:} boosting with nested random intercepts, plus a Gaussian process on the LV95 coordinates (Vecchia approximation).
+    \newline $\bullet$ \emph{Intervals:} quantile LightGBM at seven levels with a custom pinball loss, calibrated with Mondrian CQR by language region $\times$ predicted band.
+    \newline $\bullet$ \emph{Text (RQ1):} keyword flags and TF-IDF-SVD first, sentence embeddings and rule-based attributes next, and an exploratory fused PyTorch network on top.
+    \newline $\bullet$ \emph{QoLI:} min--max normalisation, equal weights within dimensions, user weights across dimensions, robustness checked with Dirichlet weight draws.
     \par\smallskip
-    \textbf{Hypotheses:} H2 mixed effects lower the MAE in municipalities with few listings and the residual Moran's~$I$; H3 calibrated intervals reach 80\,\% coverage and are narrower than a constant band; H1 text lowers the MAE significantly.
+    \textbf{Hypotheses:} H2: mixed effects lower the MAE in municipalities with few listings and the residual Moran's~$I$. H3: calibrated intervals reach 80\,\% coverage and stay narrower than a constant band. H1: the listing text lowers the MAE significantly.
     \\ \hline
 
     \textbf{\color{accent}Box 5: ML Pipeline} \newline
-    \textbf{1 Collection:} Apify actor $\rightarrow$ \texttt{data/raw/comparis.db} (read-only; the 29.10.\ snapshot is archived in \texttt{data/raw/archive/}).
+    \textbf{1 Collection.} The Apify actor writes \texttt{data/raw/comparis.db}. We do not edit that file; the 29.10.\ snapshot is archived under \texttt{data/raw/archive/}.
     \par\smallskip
-    \textbf{2 Preparation:} \texttt{comparis\_cleaning.ipynb} with \texttt{rentml.comparis}: normalise fields, rent/sale scope, duplicate links (34{,}146 pairs) $\rightarrow$ object IDs, admin match, domain rules. \texttt{rentml.enrichment} adds GWR and geo.admin layers (cached HTTP, resumable). Descriptions are anonymised (contacts, prices masked). \emph{Optional:} the local description service (\texttt{docker/description}, \texttt{POST /analyze-desc}) fills only missing attributes (e.g.\ rooms, lift, area) from the text; non-null answers go into empty fields only. Output: \texttt{comparis\_cleaned.db} with tables \texttt{listings}, \texttt{rent}, \texttt{buy}, \texttt{cleaning\_log}, \texttt{meta}.
+    \textbf{2 Preparation.} \texttt{comparis\_cleaning.ipynb} with \texttt{rentml.comparis} normalises the fields, separates rent and sale, links duplicates (34'146 pairs) into object IDs, matches the admin units and applies the domain rules. \texttt{rentml.enrichment} adds the GWR and geo.admin layers with a cached, resumable HTTP client. Descriptions are anonymised, contacts and prices masked. Optionally, the local description service (\texttt{docker/description}, \texttt{POST /analyze-desc}) fills only missing attributes from the text; answers land in empty fields only. The output is \texttt{comparis\_cleaned.db} with \texttt{listings}, \texttt{rent}, \texttt{buy}, \texttt{cleaning\_log} and \texttt{meta}.
     \par\smallskip
-    \textbf{3 Training:} \texttt{dspro2\_ml\_pipeline\_comparis.ipynb}: 60/20/20 train/calibration/test split grouped by object and stratified by canton $\times$ price quartile; grouped 5-fold CV and Optuna on train only; CQR on the calibration set only.
+    \textbf{3 Training.} \texttt{dspro2\_ml\_pipeline\_comparis.ipynb} splits 60/20/20, grouped by object and stratified by canton $\times$ price quartile. Grouped 5-fold CV and Optuna run on the training set only, CQR on the calibration set only.
     \par\smallskip
-    \textbf{4 Evaluation:} frozen test set; paired bootstrap CI of the MAE difference (primary), Wilcoxon, Holm across ablation stages, Moran's~$I$, spatial CV, coverage per Mondrian cell. Tables and the Model Card are rendered from the runs into \texttt{docs/results/}; every run is logged in MLflow.
+    \textbf{4 Evaluation.} Frozen test set. The paired bootstrap CI of the MAE difference is the primary evidence; Wilcoxon, Holm across the ablation stages, Moran's~$I$, spatial CV and coverage per Mondrian cell fill in the rest. Tables and the model card are rendered from the MLflow runs into \texttt{docs/results/}, so no result number is copied by hand.
     \par\smallskip
-    \textbf{5 Deployment:} \texttt{models/rent\_bundle\_v2.joblib} (point, quantile and calibration models) is loaded by the Dash app (\texttt{rentml.app}): \texttt{/mietcheck}, \texttt{/vermieter}, \texttt{/karte}. Address and dwelling data come live from geo.admin and BFS MADD; inputs are not stored. The app still defaults to the DSPRO1-snapshot bundle (\texttt{rent\_bundle\_v1}); the Comparis demo selects \texttt{rent\_bundle\_v2.joblib} via \texttt{RENTML\_MODEL\_BUNDLE}.
+    \textbf{5 Deployment.} The Dash app (\texttt{rentml.app}) loads the bundle named in \texttt{RENTML\_MODEL\_BUNDLE} and falls back to the DSPRO1-snapshot bundle (\texttt{rent\_bundle\_v1}); the Comparis demo points it at \texttt{models/rent\_bundle\_v2.joblib}, which holds the point, quantile and calibration models. The pages are \texttt{/mietcheck}, \texttt{/vermieter} and \texttt{/karte}. Address and dwelling data come live from geo.admin and BFS MADD; inputs are not stored.
     &
 
     \textbf{\color{accent}Box 6: Success Definition} \newline
-    \textbf{Technical metric:} MAE in CHF on the frozen hold-out test set (pre-registered), with a 95\,\% bootstrap CI. Secondary: RMSE, MedAE, MAPE, R$^2$, MAE per segment, interval coverage and width.
+    \textbf{Technical metric:} MAE in CHF on the frozen hold-out test set, as fixed in the evaluation plan, with a 95\,\% bootstrap CI. Secondary: RMSE, MedAE, MAPE, R$^2$, MAE per segment, interval coverage and width.
     \par\smallskip
-    \textbf{Stakeholder KPI:} share of apartments whose asking rent falls inside the 80\,\% interval (target 80\,\% overall \emph{and} in every language region $\times$ band cell), so that a ``within'' verdict means what it says. Secondary KPI: share of estimates within $\pm$10\,\% of the asking rent. Qualitative KPI (RQ5, proposed, not yet measured): share of test users who read the verdict correctly and understand that it is not a legal ruling.
+    \textbf{Stakeholder KPI:} the share of apartments whose asking rent falls inside the 80\,\% interval. We want 80\,\% overall and in every language region $\times$ band cell, so that a ``within'' verdict means what it says. Secondary KPI: the share of estimates within $\pm$10\,\% of the asking rent. The qualitative KPI (RQ5, proposed but not measured) is the share of test users who read the verdict correctly and understand that it is not a legal ruling.
     \par\smallskip
-    \textbf{Threshold:} beat the naive baseline and the DSPRO1 benchmark with a CI that excludes 0; minimum detectable effect on 4{,}530 test objects: 10~CHF (3.0\,\%).
+    \textbf{Threshold:} a test MAE clearly below the naive baseline and the DSPRO1 recipe, with a paired CI of the model difference that excludes 0. On 4'530 test objects the minimum detectable effect is 10~CHF, or 3.0\,\%.
     \par\smallskip
-    \textbf{Current results} (re-run of 27.11.2026 on the 25.11.\ snapshot: 13{,}589 train / 4{,}530 calibration / 4{,}530 test objects):
-    \newline $\bullet$ LightGBM-TE: MAE \textbf{320~CHF} (CI 304--337), RMSE 647, R$^2$ 0.772, MAPE 14.5\,\%; naive 425, DSPRO1 recipe on the same data 332; on the DSPRO1 Rentumo data both are level (270 vs.\ 275).
-    \newline $\bullet$ RQ2: GPBoost is \emph{worse} overall (MAE 328, $+$8~CHF, CI 2.5--13.7) and not better in municipalities with fewer than 5 listings (351 vs.\ 348~CHF, CI includes 0). Its residual Moran's~$I$ (0.039 vs.\ 0.043) and spatial-CV MAE (377 vs.\ 401) are lower. H2 not supported for the error; LightGBM-TE stays the model of record.
-    \newline $\bullet$ RQ3: Mondrian CQR covers 79.6\,\% (95\,\% CI 78.4--80.7; nominal 80\,\%) with a better interval score than a constant band (1{,}674 vs.\ 1{,}932) and a far better worst cell (67.2\,\% vs.\ 33.8\,\%), but its mean width is 1{,}055~CHF vs.\ 834 at the same coverage. 2 of 12 cells are below nominal (lowest: Ticino, cheapest band).
-    \newline $\bullet$ RQ1: keywords + TF-IDF lower the MAE by 37.8~CHF (11.8\,\%, CI 29--46, significant after Holm); embeddings and rule-based attributes add nothing significant.
-    \newline $\bullet$ RQ4 (QoLI notebook, 08.11.): QoLI correlates with asking CHF/m$^2$ ($\rho$ = 0.38) and OSM accessibility with BFS service distances ($\rho$ = $-$0.74), but not with vacancy or population growth; rank stability under weight draws is moderate (median Spearman 0.95, 5th percentile 0.72).
+    \textbf{Current state} (full run of 27.11.2026 on the 25.11.\ snapshot: 13'589 train, 4'530 calibration, 4'530 test objects):
+    \newline $\bullet$ LightGBM-TE: MAE \textbf{320~CHF} (CI 304--337), RMSE 647, R$^2$ 0.772, MAPE 14.5\,\%; naive 425, the DSPRO1 recipe on the same data 332 (336 with cross-fitted kNN features); on the DSPRO1 Rentumo data both are level (270 vs.\ 275).
+    \newline $\bullet$ RQ2: GPBoost is worse overall (MAE 328, so 8~CHF more, CI 2.5--13.7) and no better in municipalities with fewer than 5 listings (351 against 348~CHF, CI includes 0). It does have the lower residual Moran's~$I$ (0.039 against 0.043) and the better spatial-CV MAE (377 against 401). H2 is not supported for the error, and LightGBM-TE stays the model of record.
+    \newline $\bullet$ RQ3: Mondrian CQR covers 79.6\,\% (95\,\% CI 78.4--80.7 against a nominal 80\,\%) with a better interval score than a constant band (1'674 against 1'932) and a much better worst cell (67.2\,\% against 33.8\,\%). It pays for that with width: 1'055~CHF on average against 834~CHF for the constant band at the same coverage. Two of the twelve cells stay below nominal, the lowest in the Italian-speaking region, cheapest band.
+    \newline $\bullet$ RQ1: keyword flags and TF-IDF lower the MAE by 37.8~CHF (11.8\,\%, CI 29--46, significant after Holm); embeddings and the rule-based attributes add nothing significant.
+    \newline $\bullet$ RQ4 (QoLI notebook of 08.11.): the index correlates with the median asking rent in CHF/m$^2$ ($\rho = 0.38$) and OSM accessibility tracks the BFS service distances ($\rho = -0.74$), but it does not move with vacancy or population growth. Ranks under weight draws miss the pre-registered rule: median Spearman 0.95, but the 5th percentile is 0.72 where the plan requires 0.80. RQ4 is only partly supported.
     \\ \hline
 
     \textbf{\color{accent}Box 7: Risks \& Guardrails} \newline
-    \textbf{EU AI Act:} as an informational tool that does not decide on access to housing, credit or services, RentLens is not expected to fall under the high-risk use cases of Annex III (\emph{limited risk}: transparency duties). It is relevant only if offered in the EU; use for tenant screening would change this assessment and is excluded. \textbf{revDSG} applies in Switzerland.
+    \textbf{EU AI Act:} RentLens is informational and decides nothing about access to housing, credit or services, so we do not expect it to fall under the high-risk use cases of Annex III; it is a limited-risk system with transparency duties. That only matters in the EU; tenant screening would change the assessment and is excluded. In Switzerland the revDSG applies.
     \par\smallskip
     \textbf{Bias risks and mitigation:}
-    \newline $\bullet$ \emph{Price band:} the expensive quartile is underestimated (MAE 667 vs.\ 168~CHF in the cheapest; bias $-$314~CHF). Mitigation: per-band Mondrian intervals, wider bands shown, segment table in the Model Card.
-    \newline $\bullet$ \emph{Language region:} MAE 274 (de) vs.\ 380 (fr) and 400~CHF (it); Ticino has the lowest coverage (67.2\,\% in the cheapest band). Calibration per region, reliability map.
-    \newline $\bullet$ \emph{Sparse municipalities:} 810 municipalities have fewer than 5 objects; they lean on district and canton encodings, and the map hides cells below 20 objects.
-    \newline $\bullet$ \emph{Population:} asking rents only, listings with a photo only, and a market-rent filter removes cooperative rents and shared rooms.
+    \newline $\bullet$ \emph{Price band:} the expensive quartile is underestimated (MAE 667 against 168~CHF in the cheapest, bias $-314$~CHF). The Mondrian intervals widen exactly there, and the model card reports the segments.
+    \newline $\bullet$ \emph{Language region:} MAE 274 in the German-speaking region, 380 in the French-speaking and 400~CHF in the Italian-speaking one, which also has the weakest cell (67.2\,\% in the cheapest band).
+    \newline $\bullet$ \emph{Sparse municipalities:} 810 municipalities have fewer than five objects. They lean on district and canton encodings, and the map hides cells below 20 objects.
+    \newline $\bullet$ \emph{Population:} asking rents only, listings with a photo only, and a market-rent filter that removes cooperative rents and shared rooms.
     \par\smallskip
-    \textbf{Privacy and data rights:} no tenant data; contacts, names and amounts are masked in the descriptions before storage or any LLM call; no licence for Comparis data and no documented approval, so raw data stays local (\texttt{.gitignore}), only models, aggregates and figures are published, and the sharing scope is confirmed with the supervisor before any public demo. The description service runs locally and sends no text to an external LLM.
+    \textbf{Privacy and data rights:} no tenant data is involved. Contacts, names and amounts are masked in the descriptions before storage or any LLM call. There is no licence and no documented approval for the Comparis data, so it stays local (\texttt{.gitignore}), and only models, aggregates and figures derived from it are published; the sharing scope is confirmed with our supervisor before any public demo. The description service runs locally and sends no text to an external LLM.
     \par\smallskip
-    \textbf{Human in the loop:} the app shows the interval, the drivers and a clear ``not a legal assessment'' notice with links to BWO and the tenant associations; the user can correct every input (GWR dwelling picker, area, rooms); decisions stay with the tenant or landlord. Unit tests in \texttt{pytest} check the app contract, e.g.\ monotone quantile models and input validation.
+    \textbf{Human in the loop:} the app shows the interval, the drivers and a clear ``not a legal assessment'' notice with links to BWO and the tenant associations. Users can correct every input (GWR dwelling picker, area, rooms), and the decision stays with the tenant or the landlord. Unit tests check the app contract, for example that quantile models do not cross.
     &
 
     \textbf{\color{accent}Box 8: Infrastructure} \newline
-    \textbf{Strategy: local-first (on-premises), cloud only for collection and hosting.}
+    \textbf{Strategy: local first.} The cloud is used for collection and hosting, nothing else.
     \par\smallskip
-    \textbf{Justification:} the workload is small and bursty. 24k objects and the QoLI hectare grid fit into SQLite and Parquet on a laptop; LightGBM, GPBoost (Vecchia) and Optuna run on CPU; only the sentence embeddings and the optional fused network use the team's own GPU. Keeping the data local is also a governance requirement, because the Comparis data has no licence and must not reach a public cloud bucket or the public repository.
+    \textbf{Why:} the workload is small and bursty. 24k objects and the QoLI grid fit into SQLite and Parquet on a laptop; LightGBM, GPBoost (Vecchia) and Optuna run on the CPU; only the sentence embeddings and the optional fused network need our workstation GPU. Keeping the data local is also a governance requirement: the Comparis data has no licence and must not reach a cloud bucket or the repository.
     \par\smallskip
     \textbf{Components:}
-    \newline $\bullet$ \emph{Collection (cloud):} Apify actor + Zyte API, pay per run.
-    \newline $\bullet$ \emph{Storage (local):} SQLite (\texttt{comparis.db}, \texttt{comparis\_cleaned.db}), Parquet for QoLI and app layers. The DSPRO1 Neon database is only used for the comparison snapshot.
+    \newline $\bullet$ \emph{Collection (cloud):} Apify actor and Zyte API, paid per run.
+    \newline $\bullet$ \emph{Storage (local):} SQLite (\texttt{comparis.db}, \texttt{comparis\_cleaned.db}) and Parquet for the QoLI and app layers. The DSPRO1 Neon database is only used for the comparison snapshot.
     \newline $\bullet$ \emph{Code and environment:} GitHub, uv with \texttt{uv.lock}, Python 3.12, ruff, pytest (one test module per \texttt{rentml} module, no network).
-    \newline $\bullet$ \emph{Tracking:} MLflow with a local SQLite backend (\texttt{mlruns/}).
-    \newline $\bullet$ \emph{Text service (optional):} Docker Compose container with llama.cpp and a 4-bit Qwen3-4B (GGUF) sized for the 8\,GB laptop GPU; API only on \texttt{127.0.0.1:8000}; weights are not part of the image; VRAM use not yet measured.
-    \newline $\bullet$ \emph{Serving:} Plotly Dash, run locally; public hosting on Azure Container Apps is planned, not yet a verified DSPRO2 deployment (Switzerland North, scale 0--1, 0.25 vCPU / 0.5\,GiB), the setup already proven with the DSPRO1 prototype; the model bundle and aggregates are the only data shipped.
-    \newline $\bullet$ \emph{Optional:} Claude API for batch attribute labels (cached, off by default).
+    \newline $\bullet$ \emph{Tracking:} MLflow on a local SQLite backend (\texttt{mlruns/}).
+    \newline $\bullet$ \emph{Text service (optional):} a Docker Compose container with llama.cpp and a 4-bit Qwen3-4B (GGUF), sized for the 8\,GB of our workstation GPU. The weights are not part of the image, the API only listens on \texttt{127.0.0.1:8000}, and the VRAM use is not measured yet.
+    \newline $\bullet$ \emph{Serving:} Plotly Dash, run locally. Public hosting on Azure Container Apps is planned but not verified for DSPRO2; the setup itself is proven from DSPRO1 (Switzerland North, scale 0--1, 0.25 vCPU / 0.5\,GiB). Only the bundle and aggregates would ship.
+    \newline $\bullet$ \emph{Optional:} the Claude API for batch attribute labels, cached and off by default.
     \\ \hline
 
     \textbf{\color{accent}Box 9: Costs \& Timeline} \newline
-    \textbf{Costs (actual and estimated):}
-    \newline $\bullet$ \emph{Data collection:} about USD 58 up to the October scrape (Zyte USD 22, Apify USD 35.84, including test runs); incremental updates about USD 1--3 per week.
-    \newline $\bullet$ \emph{GPU compute:} none rented; own workstation GPU for embeddings.
-    \newline $\bullet$ \emph{Storage:} local, about 1.5\,GB of databases plus 1.8\,GB of QoLI geodata; no cloud storage cost.
-    \newline $\bullet$ \emph{Labelling:} no manual target labelling (the price is the label); optional LLM batch labels for attribute extraction are off by default and billed per token.
-    \newline $\bullet$ \emph{Hosting:} Azure Container Apps scale to zero, so idle time costs nothing; the free monthly grant is shared with other apps and is no cost cap.
+    \textbf{Costs, actual and estimated:}
+    \newline $\bullet$ \emph{Data collection:} about USD 58 up to the October scrape (Zyte USD 22, Apify USD 35.84 including test runs); incremental updates about USD 1--3 per week.
+    \newline $\bullet$ \emph{GPU compute:} none rented; our own workstation GPU handles the embeddings.
+    \newline $\bullet$ \emph{Storage:} local. The cleaned database is 363\,MB and the QoLI geodata about 1.8\,GB; there is no cloud storage bill.
+    \newline $\bullet$ \emph{Labelling:} no manual target labels, the price is the label. The optional LLM batch labels are off by default and billed per token.
+    \newline $\bullet$ \emph{Hosting:} Azure Container Apps scales to zero, so idle time is free; the monthly grant is shared with other apps and no cost cap.
     \par\smallskip
-    \textbf{Timeline (semester, milestones):}
+    \textbf{Timeline:}
     \newline $\bullet$ 09.10.\ project setup \quad 22.10.\ mid-term presentation
     \newline $\bullet$ 06.11.\ data sheet, data cleaning, data freeze
     \newline $\bullet$ 20.11.\ feature engineering \quad 29.11.\ model development
-    \newline $\bullet$ 04.12.\ first report draft + AI canvas \quad 06.12.\ model evaluation
-    \newline $\bullet$ 11.12.\ app \& deployment \quad 17.12.\ final presentation
+    \newline $\bullet$ 04.12.\ first report draft and this canvas \quad 06.12.\ model evaluation
+    \newline $\bullet$ 11.12.\ app and deployment \quad 17.12.\ final presentation
     \newline $\bullet$ 31.12.\ final submission
     &
 
     \textbf{\color{accent}Box 10: Team \& Next Steps} \newline
     \textbf{Roles:}
-    \newline $\bullet$ \emph{Project Owner:} Team 6, scope agreed with the supervisor.
-    \newline $\bullet$ \emph{Domain Expert / Coach:} Dr.\ Elena Nazarenko (methodology, priorities P1--P3); tenancy-law boundaries from BWO and tenant-association sources.
-    \newline $\bullet$ \emph{ML Engineer:} Elias Martinelli (model evaluation, calibration, demo bundle and app).
-    \newline $\bullet$ \emph{Data Engineer:} Timo Schlumpf (data freeze, provenance, datasheet, local description service).
-    \newline Both review and sign off on the canvas.
-    \newline Every task is a GitHub issue on the shared Kanban board (project \#2); the other team member reviews before merging.
+    \newline $\bullet$ \emph{Project owner:} Team 6, scope agreed with the supervisor.
+    \newline $\bullet$ \emph{Domain expert and coach:} Dr.\ Elena Nazarenko (methodology, priorities P1--P3); the tenancy-law boundaries come from BWO and the tenant associations.
+    \newline $\bullet$ \emph{ML engineer:} Elias Martinelli (model evaluation, calibration, demo bundle and app).
+    \newline $\bullet$ \emph{Data engineer:} Timo Schlumpf (data freeze, provenance, datasheet, local description service).
     \par\smallskip
-    \textbf{First concrete action:} fix the 25.11.\ snapshot as the submission snapshot (re-run of 27.11.\ done), update the datasheet to it and switch the app default from \texttt{rent\_bundle\_v1} to the new \texttt{rent\_bundle\_v2}. The new split includes listings after the October freeze; this deviation is recorded in the evaluation plan.
+    Both of us review and sign off on this canvas. Every task is a GitHub issue on the shared Kanban board (project \#2), and the other one reviews before a merge.
     \par\smallskip
-    \textbf{Then:} refit the intervals on the text stage if RQ1 holds again, ship the text features in the app bundle, deploy the Dash app, run the optional usability test (RQ5) and write the final report.
+    \textbf{First concrete action:} fix the 25.11.\ snapshot as the submission snapshot (the re-run of 27.11.\ is done), update the datasheet and switch the app default from \texttt{rent\_bundle\_v1} to \texttt{rent\_bundle\_v2}. The new split contains listings after the early-November freeze; we record that deviation in the plan.
+    \par\smallskip
+    \textbf{After that:} refit the intervals on the text stage if RQ1 holds, ship the text features in the bundle, deploy the Dash app, run the optional usability test (RQ5) and write the final report.
     \\ \hline
 
 \end{xltabular}
 }
 
-\vspace{0.15cm}
+\vspace{-0.25cm}
 \section*{Submission Checklist}
 \begin{itemize}
-    \item \textbf{DSPRO1 Submission:} \textcolor{green!50!black}{$\checkmark$} Boxes 1 to 4, 6 and 7 are complete and updated for DSPRO2.
-    \item \textbf{DSPRO2 Submission:} \textcolor{green!50!black}{$\checkmark$} All 10 boxes are complete. The data figures come from the cleaned database of 27.11.2026; the model results in Box 6 (RQ1--RQ3) come from the re-run of 27.11.2026 on the same data, RQ4 from the QoLI notebook of 08.11.2026.
+    \setlength{\itemsep}{1pt}
+    \item \textbf{DSPRO1 Submission:} \textcolor{green!50!black}{$\checkmark$} Boxes 1 to 4, 6 and 7 were part of the DSPRO1 submission and are updated for DSPRO2.
+    \item \textbf{DSPRO2 Submission:} \textcolor{green!50!black}{$\checkmark$} All 10 boxes are filled. The data figures come from the cleaned database of 27.11.2026, the results in Box 6 (RQ1--RQ3) from the re-run of the same day, RQ4 from the QoLI notebook of 08.11.2026.
+    \item \textbf{Still open:} the evaluation-plan tag, the app switch to \texttt{rent\_bundle\_v2} and the public deployment. All three are tracked on the board.
 \end{itemize}
 
+\vspace{-0.25cm}
 \section*{Supporting Evidence}
 {\small \href{https://github.com/0xff4b/dspro2/blob/main/docs/data-sheet/DSPRO2_DataSheet_Team6_RentLens.pdf}{Datasheet (October)} \textbar{} \href{https://github.com/0xff4b/dspro2/blob/main/docs/results/comparis/cleaning_log.md}{Cleaning log} \textbar{} \href{https://github.com/0xff4b/dspro2/blob/main/docs/results/comparis/model_card.md}{Model card} \textbar{} \href{https://github.com/0xff4b/dspro2/blob/main/docs/results/comparis/rq1_text_ablation.md}{Text ablation} \textbar{} \href{https://github.com/0xff4b/dspro2/blob/main/docs/EVALUATION_PLAN.md}{Evaluation plan} \textbar{} \href{https://github.com/0xff4b/dspro2}{Repository}}
 
