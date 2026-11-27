@@ -42,6 +42,7 @@ data/app/
 models/*.joblib
 models/*.pt
 models/*.gguf
+models/*.gguf.part
 mlruns/
 *.db
 

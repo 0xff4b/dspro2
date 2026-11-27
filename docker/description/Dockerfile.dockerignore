@@ -4,3 +4,4 @@
 !src/rentml/__init__.py
 !src/rentml/description_fields.py
 !src/rentml/description_api.py
+!src/rentml/description_numeric.py
