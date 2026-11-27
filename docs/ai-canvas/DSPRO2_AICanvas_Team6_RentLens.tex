@@ -113,7 +113,7 @@
     \par\smallskip
     \textbf{Models (same group-aware split, 5-fold grouped CV, Optuna):}
     \newline $\bullet$ \emph{Naive baseline:} median CHF/m$^2$ per municipality.
-    \newline $\bullet$ \emph{DSPRO1 benchmark:} GradientBoosting with kNN price features.
+    \newline $\bullet$ \emph{DSPRO1 benchmark:} the DSPRO1 recipe (LightGBM with kNN price features, trained on Rentumo data in DSPRO1), rebuilt and retrained on the same split.
     \newline $\bullet$ \emph{LightGBM-TE:} log rent, LV95 coordinates and cross-fitted target encodings of the three levels; monotone in area and area per room (what-if).
     \newline $\bullet$ \emph{GPBoost:} boosting + nested random intercepts + Gaussian process on LV95 (Vecchia).
     \newline $\bullet$ \emph{Intervals:} quantile LightGBM at 7 levels (custom pinball loss, non-crossing), calibrated with Mondrian CQR by language region $\times$ predicted band.
@@ -143,7 +143,7 @@
     \textbf{Threshold:} beat the naive baseline and the DSPRO1 benchmark with a CI that excludes 0; minimum detectable effect on 4{,}530 test objects: 10~CHF (3.0\,\%).
     \par\smallskip
     \textbf{Current results} (re-run of 27.11.2026 on the 25.11.\ snapshot: 13{,}589 train / 4{,}530 calibration / 4{,}530 test objects):
-    \newline $\bullet$ LightGBM-TE: MAE \textbf{320~CHF} (CI 304--337), RMSE 647, R$^2$ 0.772, MAPE 14.5\,\%; naive 425, DSPRO1 benchmark 332.
+    \newline $\bullet$ LightGBM-TE: MAE \textbf{320~CHF} (CI 304--337), RMSE 647, R$^2$ 0.772, MAPE 14.5\,\%; naive 425, DSPRO1 recipe on the same data 332; on the DSPRO1 Rentumo data both are level (270 vs.\ 275).
     \newline $\bullet$ RQ2: GPBoost is \emph{worse} overall (MAE 328, $+$8~CHF, CI 2.5--13.7) and not better in municipalities with fewer than 5 listings (351 vs.\ 348~CHF, CI includes 0). Its residual Moran's~$I$ (0.039 vs.\ 0.043) and spatial-CV MAE (377 vs.\ 401) are lower. H2 not supported for the error; LightGBM-TE stays the model of record.
     \newline $\bullet$ RQ3: Mondrian CQR covers 79.6\,\% (95\,\% CI 78.4--80.7; nominal 80\,\%) with a better interval score than a constant band (1{,}674 vs.\ 1{,}932) and a far better worst cell (67.2\,\% vs.\ 33.8\,\%), but its mean width is 1{,}055~CHF vs.\ 834 at the same coverage. 2 of 12 cells are below nominal (lowest: Ticino, cheapest band).
     \newline $\bullet$ RQ1: keywords + TF-IDF lower the MAE by 37.8~CHF (11.8\,\%, CI 29--46, significant after Holm); embeddings and rule-based attributes add nothing significant.
