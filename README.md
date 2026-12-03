@@ -84,6 +84,7 @@ data/, models/   Snapshot und Baseline versioniert, sonst lokal
 | `intervals` | Monotone Quantil-LightGBM, (Mondrian-)CQR, Coverage, Modell-Bundle, Fair-Rent-Check |
 | `evaluation` | Metriken, Bootstrap, Wilcoxon, Holm, MDE, Moran's I, Plot-Stil, MLflow |
 | `qoli`, `qoli_data` | Index nach OECD/JRC und Robustheit; Quellen, Downloads, Indikatoren |
+| `tax` | ESTV-Steuerbelastung je Gemeinde (Kanton/Gemeinde getrennt), Steuerfüsse der Kantonshauptorte, CV-Vergleich von Feature-Varianten |
 | `app`, `app_figures` | Plotly-Dash-App |
 
 Abbildungen landen in `docs/fig/`, Tabellen in `docs/results/`, der vorregistrierte
