@@ -80,6 +80,7 @@ data/, models/   Snapshot und Baseline versioniert, sonst lokal
 | `maps` | Kartenebenen der App (Median CHF/m² je Einheit) und Seen-Ebene (BFS, generalisierte Grenzen) |
 | `text`, `llm` | Anonymisierung, Sprache, Keywords, Attributregeln, TF-IDF, Embeddings; Claude-Extraktion |
 | `text_model` | Textmodell für die App: Keyword-Flags, TF-IDF-SVD und Out-of-Fold-Ridge als sklearn-Transformer, Tuning auf festen Fold-Matrizen, Bundle-Auswahl mit/ohne Inseratetext |
+| `images`, `image_embed` | Bild-Manifest, Mittelwert-Vektoren pro Inserat, Foto-Gruppen und Near-Duplicates (Leakage), Out-of-Fold-Bild-Ridge und PCA als sklearn-Transformer; Embeddings mit CLIP/DINOv2 (PyTorch) |
 | `models`, `nn` | Naive Baseline, LightGBM mit Target-Encoding, Optuna, GPBoost, SHAP; PyTorch-Netz |
 | `intervals` | Monotone Quantil-LightGBM, (Mondrian-)CQR, Coverage, Modell-Bundle, Fair-Rent-Check |
 | `evaluation` | Metriken, Bootstrap, Wilcoxon, Holm, MDE, Moran's I, Plot-Stil, MLflow |
