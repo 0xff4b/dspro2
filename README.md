@@ -98,9 +98,12 @@ Evaluationsplan steht in `docs/EVALUATION_PLAN.md`.
 
 - Die Karte legt die Seen (BFS, ab ca. 5 km²) als eigene Ebene über die Gemeinden, weil
   swissBOUNDARIES3D die meisten Seen den Anstössergemeinden zuschlägt.
-- Das ML-Notebook schreibt das Modell nach `models/rent_bundle_v1.joblib` (oder
-  `$RENTML_MODEL_BUNDLE`) und die Kartenebenen nach `data/app/`; das QoLI-Notebook schreibt
-  `data/app/qoli_municipalities.parquet`. Fehlt das Modell, zeigen die Werkzeuge einen Hinweis.
+- Die App nutzt das Comparis-Modell: `dspro2_ml_pipeline_comparis.ipynb` schreibt
+  `models/rent_bundle_v2.joblib` (mit Text-Variante) und die Kartenebenen nach
+  `data/app/comparis/`. Ein anderes Modell lässt sich mit `--model` oder `$RENTML_MODEL_BUNDLE`
+  laden, z. B. das DSPRO1-Vergleichsmodell `models/rent_bundle_v1.joblib`; dessen Karten liegen
+  in `data/app/`. Das QoLI-Notebook schreibt `data/app/qoli_municipalities.parquet`. Fehlt das
+  Modell, zeigen die Werkzeuge einen Hinweis.
 - Adress- und Gebäudedaten kommen live von api3.geo.admin.ch, die Wohnungen eines Gebäudes vom
   BFS-Dienst MADD (eCH-0206). Eingaben werden nicht gespeichert; die App gibt keine rechtliche
   Beurteilung (Art. 269 ff. OR).
