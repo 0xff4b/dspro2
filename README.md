@@ -56,7 +56,7 @@ DSPRO2_RUN_MODE=fast DSPRO2_DATA_SOURCE=csv uv run jupyter nbconvert --to notebo
   BFS Leerwohnungsziffer und City Statistics, OSM (ODbL). Quellen und Lizenzen:
   `rentml.qoli_data.SOURCES` bzw. `docs/results/qoli_sources.md`.
 
-Lokale Daten (`data/raw`, `external`, `interim`, `cache`, `app`), trainierte Modelle und `mlruns/`
+Lokale Daten (`data/raw`, `external`, `interim`, `cache`, `app`, `images*`), trainierte Modelle und `mlruns/`
 sind in `.gitignore`.
 
 ## Aufbau
