@@ -18,6 +18,8 @@ uv run jupyter lab notebooks/dspro2_ml_pipeline_comparis.ipynb  # Mietmodell auf
 uv run jupyter lab notebooks/dspro2_buy_model.ipynb      # Kaufpreismodell (Erweiterung), buy_bundle_v1
 uv run jupyter lab notebooks/dspro2_ml_pipeline.ipynb   # Mietmodell auf dem DSPRO1-Snapshot (Vergleich), rent_bundle_v1
 uv run jupyter lab notebooks/dspro2_qoli.ipynb          # Quality-of-Life-Index (RQ4)
+uv run python -m rentml.image_embed                      # Inseratebilder einbetten (CLIP ViT-B/32 + DINOv2-S, GPU ca. 40 min)
+uv run jupyter lab notebooks/dspro2_image_features.ipynb  # Bilder als Feature-Block (Miete/Kauf, Train-CV + Hold-out)
 uv run --extra app python -m rentml.app                 # App auf http://127.0.0.1:8050
 ```
 
@@ -45,6 +47,13 @@ DSPRO2_RUN_MODE=fast DSPRO2_DATA_SOURCE=csv uv run jupyter nbconvert --to notebo
   nach Bereinigung 23'752 Miete und 30'317 Kauf) in `data/raw/comparis.db`,
   bereinigt und angereichert in `data/interim/comparis_cleaned.db` (Tabellen `rent`, `buy`,
   `listings`, …; lokal, nicht versioniert, Nutzungsbedingungen siehe `docs/DATENBESCHAFFUNG.md`).
+- **Bilder:** Comparis-CDN mit `?width=400` nach `data/images_400/`, Manifest in
+  `data/interim/comparis_images.db` (Tabelle `listing_images`; 477k Bilder, ~12 GB,
+  ~3 h). Download: `tools/download_images.py --width 400 --dedupe --ids-from
+  data/interim/comparis_cleaned.db` im Schwesterprojekt `comparis-actor/`. Urheberrechtlich
+  geschützt: nur lokal auswerten, nicht veröffentlichen (`docs/BILDATEN.md`).
+  `rentml.image_embed` schreibt einen Vektor pro Datei nach `data/interim/image_embeddings/`
+  und den Mittelwert pro Inserat nach `data/interim/image_embeddings.parquet`.
 - **Anreicherung:** `rentml.enrichment` wiederholt die DSPRO1-Anreicherung (EGID über geo.admin,
   GWR über BFS MADD, ÖV-Güteklasse, Solarkataster, STATPOP, Höhe); Antworten im Cache
   `data/cache/geo_enrichment.jsonl`, abgebrochene Läufe setzen dort fort.
