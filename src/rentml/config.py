@@ -18,12 +18,14 @@ SNAPSHOT_DIR = DATA / "dspro1_snapshot"  # versioned DSPRO1 CSVs, offline fallba
 EXTERNAL = DATA / "external"  # downloaded open data
 INTERIM = DATA / "interim"  # frozen exports, splits
 CACHE = DATA / "cache"  # embeddings, LLM extractions, OSM
-APP_DATA = DATA / "app"  # map layers and QoLI table for the Dash app
+APP_DATA = DATA / "app"  # QoLI table for the Dash app; DSPRO1-snapshot map layers
+APP_MAPS = APP_DATA / "comparis"  # map layers and lakes the app shows (Comparis listings)
 MODELS = ROOT / "models"
 FIGURES = ROOT / "docs" / "fig"
 RESULTS = ROOT / "docs" / "results"
 MLRUNS = ROOT / "mlruns"
-BUNDLE_PATH = MODELS / "rent_bundle_v1.joblib"
+BUNDLE_PATH = MODELS / "rent_bundle_v1.joblib"  # written by dspro2_ml_pipeline (DSPRO1 snapshot)
+APP_BUNDLE = MODELS / "rent_bundle_v2.joblib"  # served by the app (Comparis, with text variant)
 
 RANDOM_STATE = 42
 REFERENCE_YEAR = 2026

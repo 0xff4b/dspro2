@@ -9,7 +9,7 @@ import pytest
 from dash import no_update
 from shapely.geometry import box
 
-from rentml import app, geo, maps
+from rentml import app, config, geo, maps
 from rentml.app_figures import map_figure
 from rentml.intervals import (
     CQR,
@@ -284,3 +284,23 @@ def test_load_resources_reads_lake_layer(tmp_path, layers: dict, monkeypatch) ->
     maps.write_lakes_layer(lakes, tmp_path)
     res = app.load_resources(tmp_path / "missing.joblib", tmp_path)
     assert res.layers is not None and list(res.lakes["name"]) == ["See"]
+
+
+def test_load_resources_reads_comparis_maps_by_default(tmp_path, layers: dict, monkeypatch) -> None:
+    monkeypatch.delenv(app.MODEL_ENV, raising=False)
+    app_data, map_dir = tmp_path / "app", tmp_path / "app" / "comparis"
+    monkeypatch.setattr(app, "APP_DATA", app_data)
+    monkeypatch.setattr(app, "APP_MAPS", map_dir)
+    map_dir.mkdir(parents=True)
+    for level, layer in layers.items():
+        layer.to_parquet(map_dir / f"map_{level}.parquet")
+    (map_dir / "map_meta.json").write_text(json.dumps({"min_count": 20}))
+    pd.DataFrame({"municipality_id": [1], "qoli": [0.5]}).to_parquet(app_data / app.QOLI_FILE)
+    res = app.load_resources(tmp_path / "missing.joblib", app_data)
+    assert res.layers is not None and res.qoli is not None
+
+
+def test_app_bundle_is_not_overwritten_by_dspro1_notebook() -> None:
+    # dspro2_ml_pipeline.ipynb saves its snapshot model to BUNDLE_PATH.
+    assert config.APP_BUNDLE != config.BUNDLE_PATH
+    assert config.APP_BUNDLE.name == "rent_bundle_v2.joblib"

@@ -18,6 +18,11 @@ uv run jupyter lab notebooks/dspro2_ml_pipeline_comparis.ipynb  # Mietmodell auf
 uv run jupyter lab notebooks/dspro2_buy_model.ipynb      # Kaufpreismodell (Erweiterung), buy_bundle_v1
 uv run jupyter lab notebooks/dspro2_ml_pipeline.ipynb   # Mietmodell auf dem DSPRO1-Snapshot (Vergleich), rent_bundle_v1
 uv run jupyter lab notebooks/dspro2_qoli.ipynb          # Quality-of-Life-Index (RQ4)
+uv run python -m rentml.image_embed                      # Inseratebilder einbetten (CLIP ViT-B/32 + DINOv2-S, GPU ca. 40 min)
+uv run jupyter lab notebooks/dspro2_image_features.ipynb  # Bilder als Feature-Block (Miete/Kauf, Train-CV + Hold-out)
+uv run python -m rentml.aerial --tables rent              # SWISSIMAGE-Kacheln laden (WMTS, 10 Anfragen/s, ca. 70 min)
+uv run python -m rentml.aerial_embed --tables rent        # Luftbild-Ausschnitte einbetten (CLIP + DINOv2, GPU ca. 3 min)
+uv run jupyter lab notebooks/dspro2_aerial_features.ipynb  # Luftbilder als Feature-Block (Miete, Train-CV; Hold-out nur full)
 uv run --extra app python -m rentml.app                 # App auf http://127.0.0.1:8050
 ```
 
@@ -34,6 +39,7 @@ Notebook-Abschnitte werden übersprungen.
 | `DSPRO2_RUN_LLM` | `0` / `1` | Attributextraktion mit Claude (kostet Geld, braucht `ANTHROPIC_API_KEY`) |
 | `DSPRO2_FETCH_OSM` | `0` / `1` | OSM-Amenities über Overpass laden |
 | `DSPRO2_QOLI_REFRESH` | `0` / `1` | QoLI-Hektarindikatoren neu berechnen (ca. 8 min) |
+| `DSPRO2_AERIAL_STORE` | Pfad | anderer Luftbild-Vektor-Store für das Luftbild-Notebook (Probeläufe mit Teil-Cache) |
 
 ```bash
 DSPRO2_RUN_MODE=fast DSPRO2_DATA_SOURCE=csv uv run jupyter nbconvert --to notebook --execute --inplace notebooks/dspro2_ml_pipeline.ipynb
@@ -45,6 +51,19 @@ DSPRO2_RUN_MODE=fast DSPRO2_DATA_SOURCE=csv uv run jupyter nbconvert --to notebo
   nach Bereinigung 23'752 Miete und 30'317 Kauf) in `data/raw/comparis.db`,
   bereinigt und angereichert in `data/interim/comparis_cleaned.db` (Tabellen `rent`, `buy`,
   `listings`, …; lokal, nicht versioniert, Nutzungsbedingungen siehe `docs/DATENBESCHAFFUNG.md`).
+- **Bilder:** Comparis-CDN mit `?width=400` nach `data/images_400/`, Manifest in
+  `data/interim/comparis_images.db` (Tabelle `listing_images`; 477k Bilder, ~12 GB,
+  ~3 h). Download: `tools/download_images.py --width 400 --dedupe --ids-from
+  data/interim/comparis_cleaned.db` im Schwesterprojekt `comparis-actor/`. Urheberrechtlich
+  geschützt: nur lokal auswerten, nicht veröffentlichen (`docs/BILDATEN.md`).
+  `rentml.image_embed` schreibt einen Vektor pro Datei nach `data/interim/image_embeddings/`
+  und den Mittelwert pro Inserat nach `data/interim/image_embeddings.parquet`.
+- **Luftbilder:** swisstopo SWISSIMAGE (Orthofoto, OGD, Quellenangabe «© swisstopo») über den
+  LV95-WMTS von geo.admin.ch; Kachel-Cache in `data/cache/swissimage/<zoom>/<col>/<row>.jpeg`
+  (Miete: ca. 42k Kacheln, ~1 GB). Der Downloader bleibt mit 10 Anfragen/s bei der Hälfte der
+  Fair-Use-Grenze der FSDI-Nutzungsbedingungen (1'200/min für WMTS). Pro Inserat mit genauer
+  Position ein 224-px-Ausschnitt in zwei Massstäben (`near` 1 m/px, `wide` 2.5 m/px);
+  `rentml.aerial_embed` schreibt die Vektoren nach `data/interim/aerial_embeddings/`.
 - **Anreicherung:** `rentml.enrichment` wiederholt die DSPRO1-Anreicherung (EGID über geo.admin,
   GWR über BFS MADD, ÖV-Güteklasse, Solarkataster, STATPOP, Höhe); Antworten im Cache
   `data/cache/geo_enrichment.jsonl`, abgebrochene Läufe setzen dort fort.
@@ -56,7 +75,7 @@ DSPRO2_RUN_MODE=fast DSPRO2_DATA_SOURCE=csv uv run jupyter nbconvert --to notebo
   BFS Leerwohnungsziffer und City Statistics, OSM (ODbL). Quellen und Lizenzen:
   `rentml.qoli_data.SOURCES` bzw. `docs/results/qoli_sources.md`.
 
-Lokale Daten (`data/raw`, `external`, `interim`, `cache`, `app`), trainierte Modelle und `mlruns/`
+Lokale Daten (`data/raw`, `external`, `interim`, `cache`, `app`, `images*`), trainierte Modelle und `mlruns/`
 sind in `.gitignore`.
 
 ## Aufbau
@@ -79,10 +98,14 @@ data/, models/   Snapshot und Baseline versioniert, sonst lokal
 | `geo` | Gemeinde/Bezirk/Kanton, geo.admin-Adresssuche, GWR-Wohnungen (MADD) |
 | `maps` | Kartenebenen der App (Median CHF/m² je Einheit) und Seen-Ebene (BFS, generalisierte Grenzen) |
 | `text`, `llm` | Anonymisierung, Sprache, Keywords, Attributregeln, TF-IDF, Embeddings; Claude-Extraktion |
+| `text_model` | Textmodell für die App: Keyword-Flags, TF-IDF-SVD und Out-of-Fold-Ridge als sklearn-Transformer, Tuning auf festen Fold-Matrizen, Bundle-Auswahl mit/ohne Inseratetext |
+| `images`, `image_embed` | Bild-Manifest, Mittelwert-Vektoren pro Inserat, Foto-Gruppen und Near-Duplicates (Leakage), Out-of-Fold-Bild-Ridge und PCA als sklearn-Transformer; Embeddings mit CLIP/DINOv2 (PyTorch) |
+| `aerial`, `aerial_embed` | SWISSIMAGE-Kacheln (WMTS, Fair-Use-Drossel, Cache), Ausschnitte um genaue Inseratepositionen, Positionsgruppen; Embeddings der Ausschnitte mit denselben Backbones |
 | `models`, `nn` | Naive Baseline, LightGBM mit Target-Encoding, Optuna, GPBoost, SHAP; PyTorch-Netz |
 | `intervals` | Monotone Quantil-LightGBM, (Mondrian-)CQR, Coverage, Modell-Bundle, Fair-Rent-Check |
 | `evaluation` | Metriken, Bootstrap, Wilcoxon, Holm, MDE, Moran's I, Plot-Stil, MLflow |
 | `qoli`, `qoli_data` | Index nach OECD/JRC und Robustheit; Quellen, Downloads, Indikatoren |
+| `tax` | ESTV-Steuerbelastung je Gemeinde (Kanton/Gemeinde getrennt), Steuerfüsse der Kantonshauptorte, CV-Vergleich von Feature-Varianten |
 | `app`, `app_figures` | Plotly-Dash-App |
 
 Abbildungen landen in `docs/fig/`, Tabellen in `docs/results/`, der vorregistrierte
@@ -98,9 +121,12 @@ Evaluationsplan steht in `docs/EVALUATION_PLAN.md`.
 
 - Die Karte legt die Seen (BFS, ab ca. 5 km²) als eigene Ebene über die Gemeinden, weil
   swissBOUNDARIES3D die meisten Seen den Anstössergemeinden zuschlägt.
-- Das ML-Notebook schreibt das Modell nach `models/rent_bundle_v1.joblib` (oder
-  `$RENTML_MODEL_BUNDLE`) und die Kartenebenen nach `data/app/`; das QoLI-Notebook schreibt
-  `data/app/qoli_municipalities.parquet`. Fehlt das Modell, zeigen die Werkzeuge einen Hinweis.
+- Die App nutzt das Comparis-Modell: `dspro2_ml_pipeline_comparis.ipynb` schreibt
+  `models/rent_bundle_v2.joblib` (mit Text-Variante) und die Kartenebenen nach
+  `data/app/comparis/`. Ein anderes Modell lässt sich mit `--model` oder `$RENTML_MODEL_BUNDLE`
+  laden, z. B. das DSPRO1-Vergleichsmodell `models/rent_bundle_v1.joblib`; dessen Karten liegen
+  in `data/app/`. Das QoLI-Notebook schreibt `data/app/qoli_municipalities.parquet`. Fehlt das
+  Modell, zeigen die Werkzeuge einen Hinweis.
 - Adress- und Gebäudedaten kommen live von api3.geo.admin.ch, die Wohnungen eines Gebäudes vom
   BFS-Dienst MADD (eCH-0206). Eingaben werden nicht gespeichert; die App gibt keine rechtliche
   Beurteilung (Art. 269 ff. OR).

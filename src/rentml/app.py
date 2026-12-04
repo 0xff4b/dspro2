@@ -1,10 +1,9 @@
 """RentLens: Dash app with the Fair-Rent Check, the landlord price band and the rent map.
 
-Start with ``uv run --extra app python -m rentml.app`` (``--help`` for options). The model bundle
-is read from ``$RENTML_MODEL_BUNDLE`` or ``config.BUNDLE_PATH``, the map layers and lakes
-(:func:`rentml.maps.write_map_layers`) and the QoLI table from ``config.APP_DATA``. Without a
-bundle the map still works and the two tools show a notice. Inputs of the tools are only used to
-answer the request and are never stored or logged.
+Start with ``uv run --extra app python -m rentml.app`` (``--help`` for options). The model is
+``$RENTML_MODEL_BUNDLE`` or ``config.APP_BUNDLE``, map layers and lakes come from
+``config.APP_MAPS`` (Comparis), the QoLI table from ``config.APP_DATA``. Without a bundle the map
+works and the tools show a notice. Inputs are only used to answer, never stored or logged.
 """
 
 import argparse
@@ -23,7 +22,7 @@ from dash import Dash, Input, Output, State, dcc, html, no_update
 
 from rentml import data, geo, intervals, maps, models
 from rentml.app_figures import interval_figure, map_figure, what_if_figure
-from rentml.config import APP_DATA, AREA_RANGE, BUNDLE_PATH, MIN_MAP_CELL, ROOMS_RANGE
+from rentml.config import APP_BUNDLE, APP_DATA, APP_MAPS, AREA_RANGE, MIN_MAP_CELL, ROOMS_RANGE
 from rentml.evaluation import chf
 from rentml.intervals import RentModelBundle
 
@@ -56,7 +55,7 @@ DRIVER_LABELS = {
     "oev": "ÖV-Erreichbarkeit", "solar": "Solareignung Dach", "elevation": "Höhe ü. M.",
     "muni_density": "Bevölkerungsdichte Gemeinde", "muni_population": "Einwohner Gemeinde",
     "east": "Lage Ost-West", "north": "Lage Nord-Süd", "rot45_x": "Lage (diagonal)",
-    "rot45_y": "Lage (diagonal)",
+    "rot45_y": "Lage (diagonal)", "rooms_is_integer": "Ganze/halbe Zimmerzahl",
 }  # fmt: skip
 FLAG_LABELS = {"has_lift": "Lift", "has_balcony_or_terrace": "Balkon/Terrasse",
                "is_minergie": "Minergie", "has_garden": "Garten",
@@ -88,9 +87,9 @@ NOTES = {
     "text": "Können einen Aufpreis begründen; die Schätzung nutzt den Text nicht.",
     "what_if": "Nur die Fläche geändert, alles andere gleich. Das Modell ist monoton in der "
     "Fläche: mehr Fläche ergibt nie eine tiefere Schätzung.",
-    "no_model": "Für Schätzungen braucht RentLens das Modell-Bundle (models/rent_bundle_v1.joblib "
+    "no_model": "Für Schätzungen braucht RentLens das Modell-Bundle (models/rent_bundle_v2.joblib "
     "oder $RENTML_MODEL_BUNDLE).",
-    "no_layers": "Es fehlen die Kartenebenen data/app/map_*.parquet und map_meta.json "
+    "no_layers": "Es fehlen die Kartenebenen data/app/comparis/map_*.parquet und map_meta.json "
     "(maps.write_map_layers); sie werden für Karte und Schätzung gebraucht.",
 }
 
@@ -130,15 +129,16 @@ def _load_bundle(path: Path) -> RentModelBundle | None:
 
 
 def load_resources(bundle_path: Path | None = None, app_data: Path = APP_DATA) -> Resources:
-    """Load model bundle, map layers and QoLI table; missing files only disable features."""
-    bundle = _load_bundle(Path(bundle_path or os.environ.get(MODEL_ENV) or BUNDLE_PATH))
+    """Load bundle, maps and QoLI table (another ``app_data`` holds all); gaps disable features."""
+    bundle = _load_bundle(Path(bundle_path or os.environ.get(MODEL_ENV) or APP_BUNDLE))
+    map_dir = APP_MAPS if app_data == APP_DATA else app_data
     layers, meta = None, {}
     try:
-        layers, meta = maps.load_map_layers(app_data)
+        layers, meta = maps.load_map_layers(map_dir)
     except FileNotFoundError as exc:
-        logger.warning("No map layers in %s (%s)", app_data, exc)
+        logger.warning("No map layers in %s (%s)", map_dir, exc)
     qoli = pd.read_parquet(app_data / QOLI_FILE) if (app_data / QOLI_FILE).is_file() else None
-    lakes = maps.load_lakes_layer(app_data)
+    lakes = maps.load_lakes_layer(map_dir)
     return Resources(bundle, layers, meta, qoli, requests.Session(), lakes)
 
 

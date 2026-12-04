@@ -22,6 +22,7 @@ from sklearn.pipeline import Pipeline
 from sklearn.preprocessing import TargetEncoder
 
 from rentml.config import MONOTONE_CONSTRAINTS_METHOD, RANDOM_STATE
+from rentml.folds import fold_predictions
 
 if TYPE_CHECKING:
     import shap
@@ -150,17 +151,19 @@ def fit_predict_cv(
     X: pd.DataFrame,
     y: pd.Series | np.ndarray,
     folds: Folds,
+    parallel: bool = True,
 ) -> np.ndarray:
     """Out-of-fold predictions: a fresh ``factory()`` model per positional ``(train, val)`` fold.
 
-    Rows in no validation fold stay NaN.
+    Rows in no validation fold stay NaN. LightGBM folds train in parallel
+    (:func:`rentml.folds.fold_predictions`); ``parallel=False`` forces the sequential loop.
     """
     y = np.asarray(y, float)
     oof = np.full(len(X), np.nan)
-    for train_idx, val_idx in folds:
-        model = factory()
-        model.fit(X.iloc[train_idx], y[train_idx])
-        oof[val_idx] = model.predict(X.iloc[val_idx])
+    for (_, val_idx), pred in zip(
+        folds, fold_predictions(factory, X, y, folds, parallel), strict=True
+    ):
+        oof[val_idx] = pred
     return oof
 
 
@@ -184,23 +187,24 @@ def tune_lgbm_optuna(
     n_trials: int = 60,
     model_factory: Callable[[dict[str, object]], Regressor] = make_lgbm,
     seed: int = RANDOM_STATE,
+    parallel: bool = True,
 ) -> tuple[dict[str, object], optuna.Study]:
     """Tune LightGBM with seeded TPE on the mean CV MAE in CHF (``exp`` of log predictions).
 
     ``model_factory`` maps the trial's parameters to an unfitted model, e.g.
     ``lambda p: make_te_lgbm(..., params=p)``; a median pruner stops weak trials after a fold.
+    With ``parallel`` the folds of a trial train side by side and are reported to the pruner
+    afterwards in fold order, so the study matches the sequential run.
     """
     y = np.asarray(y, float)
     y_chf = np.exp(y)
 
     def objective(trial: optuna.Trial) -> float:
         params = _suggest_lgbm_params(trial)
+        preds = fold_predictions(lambda: model_factory(params), X, y, folds, parallel)
         maes: list[float] = []
-        for step, (train_idx, val_idx) in enumerate(folds):
-            model = model_factory(params)
-            model.fit(X.iloc[train_idx], y[train_idx])
-            pred = np.exp(model.predict(X.iloc[val_idx]))
-            maes.append(float(np.mean(np.abs(y_chf[val_idx] - pred))))
+        for step, ((_, val_idx), pred) in enumerate(zip(folds, preds, strict=True)):
+            maes.append(float(np.mean(np.abs(y_chf[val_idx] - np.exp(pred)))))
             trial.report(float(np.mean(maes)), step)
             if trial.should_prune():
                 raise optuna.TrialPruned()

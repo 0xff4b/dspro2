@@ -372,6 +372,8 @@ class RentModelBundle:
         calibrator: :class:`CQR` fitted on the quantile model's calibration predictions.
         band_cutpoints: Log-scale cutpoints of the predicted-rent band (q50 of the quantiles).
         metadata: Free-form info (version, data source, metrics, disclaimer).
+        text_variant: Bundle of the text model, served for rows with a usable description
+            (``rentml.text_model.select_bundle``); ``None`` serves this bundle for every row.
     """
 
     encoder: TransformerMixin
@@ -380,6 +382,7 @@ class RentModelBundle:
     calibrator: CQR
     band_cutpoints: np.ndarray
     metadata: dict[str, object] = field(default_factory=dict)
+    text_variant: "RentModelBundle | None" = None
 
     def save(self, path: Path) -> Path:
         """Write the bundle with joblib."""
