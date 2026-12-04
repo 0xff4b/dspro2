@@ -20,6 +20,9 @@ uv run jupyter lab notebooks/dspro2_ml_pipeline.ipynb   # Mietmodell auf dem DSP
 uv run jupyter lab notebooks/dspro2_qoli.ipynb          # Quality-of-Life-Index (RQ4)
 uv run python -m rentml.image_embed                      # Inseratebilder einbetten (CLIP ViT-B/32 + DINOv2-S, GPU ca. 40 min)
 uv run jupyter lab notebooks/dspro2_image_features.ipynb  # Bilder als Feature-Block (Miete/Kauf, Train-CV + Hold-out)
+uv run python -m rentml.aerial --tables rent              # SWISSIMAGE-Kacheln laden (WMTS, 10 Anfragen/s, ca. 70 min)
+uv run python -m rentml.aerial_embed --tables rent        # Luftbild-Ausschnitte einbetten (CLIP + DINOv2, GPU ca. 3 min)
+uv run jupyter lab notebooks/dspro2_aerial_features.ipynb  # Luftbilder als Feature-Block (Miete, Train-CV; Hold-out nur full)
 uv run --extra app python -m rentml.app                 # App auf http://127.0.0.1:8050
 ```
 
@@ -36,6 +39,7 @@ Notebook-Abschnitte werden übersprungen.
 | `DSPRO2_RUN_LLM` | `0` / `1` | Attributextraktion mit Claude (kostet Geld, braucht `ANTHROPIC_API_KEY`) |
 | `DSPRO2_FETCH_OSM` | `0` / `1` | OSM-Amenities über Overpass laden |
 | `DSPRO2_QOLI_REFRESH` | `0` / `1` | QoLI-Hektarindikatoren neu berechnen (ca. 8 min) |
+| `DSPRO2_AERIAL_STORE` | Pfad | anderer Luftbild-Vektor-Store für das Luftbild-Notebook (Probeläufe mit Teil-Cache) |
 
 ```bash
 DSPRO2_RUN_MODE=fast DSPRO2_DATA_SOURCE=csv uv run jupyter nbconvert --to notebook --execute --inplace notebooks/dspro2_ml_pipeline.ipynb
@@ -54,6 +58,12 @@ DSPRO2_RUN_MODE=fast DSPRO2_DATA_SOURCE=csv uv run jupyter nbconvert --to notebo
   geschützt: nur lokal auswerten, nicht veröffentlichen (`docs/BILDATEN.md`).
   `rentml.image_embed` schreibt einen Vektor pro Datei nach `data/interim/image_embeddings/`
   und den Mittelwert pro Inserat nach `data/interim/image_embeddings.parquet`.
+- **Luftbilder:** swisstopo SWISSIMAGE (Orthofoto, OGD, Quellenangabe «© swisstopo») über den
+  LV95-WMTS von geo.admin.ch; Kachel-Cache in `data/cache/swissimage/<zoom>/<col>/<row>.jpeg`
+  (Miete: ca. 42k Kacheln, ~1 GB). Der Downloader bleibt mit 10 Anfragen/s bei der Hälfte der
+  Fair-Use-Grenze der FSDI-Nutzungsbedingungen (1'200/min für WMTS). Pro Inserat mit genauer
+  Position ein 224-px-Ausschnitt in zwei Massstäben (`near` 1 m/px, `wide` 2.5 m/px);
+  `rentml.aerial_embed` schreibt die Vektoren nach `data/interim/aerial_embeddings/`.
 - **Anreicherung:** `rentml.enrichment` wiederholt die DSPRO1-Anreicherung (EGID über geo.admin,
   GWR über BFS MADD, ÖV-Güteklasse, Solarkataster, STATPOP, Höhe); Antworten im Cache
   `data/cache/geo_enrichment.jsonl`, abgebrochene Läufe setzen dort fort.
@@ -90,6 +100,7 @@ data/, models/   Snapshot und Baseline versioniert, sonst lokal
 | `text`, `llm` | Anonymisierung, Sprache, Keywords, Attributregeln, TF-IDF, Embeddings; Claude-Extraktion |
 | `text_model` | Textmodell für die App: Keyword-Flags, TF-IDF-SVD und Out-of-Fold-Ridge als sklearn-Transformer, Tuning auf festen Fold-Matrizen, Bundle-Auswahl mit/ohne Inseratetext |
 | `images`, `image_embed` | Bild-Manifest, Mittelwert-Vektoren pro Inserat, Foto-Gruppen und Near-Duplicates (Leakage), Out-of-Fold-Bild-Ridge und PCA als sklearn-Transformer; Embeddings mit CLIP/DINOv2 (PyTorch) |
+| `aerial`, `aerial_embed` | SWISSIMAGE-Kacheln (WMTS, Fair-Use-Drossel, Cache), Ausschnitte um genaue Inseratepositionen, Positionsgruppen; Embeddings der Ausschnitte mit denselben Backbones |
 | `models`, `nn` | Naive Baseline, LightGBM mit Target-Encoding, Optuna, GPBoost, SHAP; PyTorch-Netz |
 | `intervals` | Monotone Quantil-LightGBM, (Mondrian-)CQR, Coverage, Modell-Bundle, Fair-Rent-Check |
 | `evaluation` | Metriken, Bootstrap, Wilcoxon, Holm, MDE, Moran's I, Plot-Stil, MLflow |
