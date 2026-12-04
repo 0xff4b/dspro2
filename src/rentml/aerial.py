@@ -62,7 +62,9 @@ class Scale:
     resolution: float  # metres per pixel
 
 
-SCALES = {"near": Scale(25, 1.0), "wide": Scale(22, 2.5)}
+SCALES = {"near": Scale(25, 1.0), "wide": Scale(22, 2.5)}  # the embedded feature block
+HOUSE = Scale(27, 0.25)  # 56 m crop for pools and gardens of houses (rentml.aerial_house)
+ALL_SCALES = SCALES | {"house": HOUSE}
 
 
 def position_keys(df: pd.DataFrame) -> pd.Series:
@@ -258,9 +260,19 @@ def listing_vectors(
     return out
 
 
-def table_positions(tables: Sequence[str]) -> pd.DataFrame:
-    """Distinct precise positions of the listings in the given cleaned tables."""
-    parts = [positions(comparis.load_cleaned(t)) for t in tables]
+def table_positions(tables: Sequence[str], category: str | None = None) -> pd.DataFrame:
+    """Distinct precise positions of the listings in the given cleaned tables.
+
+    Args:
+        tables: Cleaned tables (``rent``, ``buy``).
+        category: Keep only listings of this ``property_category`` (e.g. ``house``).
+    """
+    parts = []
+    for table in tables:
+        df = comparis.load_cleaned(table)
+        if category is not None:
+            df = df[df["property_category"].eq(category)]
+        parts.append(positions(df))
     return pd.concat(parts).drop_duplicates(POS_KEY).sort_values(POS_KEY).reset_index(drop=True)
 
 
@@ -268,7 +280,8 @@ def main() -> None:
     """Fill the tile cache for the precise positions of the chosen cleaned tables."""
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--tables", nargs="+", default=["rent"], choices=["rent", "buy"])
-    parser.add_argument("--scales", nargs="+", default=list(SCALES), choices=list(SCALES))
+    parser.add_argument("--scales", nargs="+", default=list(SCALES), choices=list(ALL_SCALES))
+    parser.add_argument("--category", default=None, help="property_category filter, e.g. house")
     parser.add_argument("--rate", type=float, default=MAX_RATE, help="requests per second")
     parser.add_argument("--workers", type=int, default=8)
     parser.add_argument("--limit", type=int, default=None, help="first N positions only")
@@ -276,12 +289,12 @@ def main() -> None:
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
     if args.rate > 20:
         parser.error("--rate above 20/s exceeds the FSDI fair-use limit of the WMTS")
-    pos = table_positions(args.tables)
+    pos = table_positions(args.tables, args.category)
     if args.limit:
         pos = pos.iloc[: args.limit]
-    logger.info("%d precise positions in %s", len(pos), args.tables)
+    logger.info("%d precise positions in %s (%s)", len(pos), args.tables, args.category or "all")
     for name in args.scales:
-        tiles = tile_keys(pos["east"], pos["north"], SCALES[name])
+        tiles = tile_keys(pos["east"], pos["north"], ALL_SCALES[name])
         logger.info("%s: %d tiles", name, len(tiles))
         status = download_tiles(tiles, rate=args.rate, workers=args.workers)
         logger.info("%s done: %s", name, status.value_counts().to_dict())
