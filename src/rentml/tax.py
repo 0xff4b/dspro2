@@ -13,6 +13,8 @@ burden in % of gross income is. The ESTV publishes the burden per municipality u
 (cantonal, municipal and church tax together) and the multipliers of the cantonal capitals up to
 the current year. :func:`municipal_tax_table` splits the 2018 burden into a cantonal level and the
 municipal deviation from it; :func:`load_capital_multipliers` reads the current multipliers.
+:func:`tax_levels_2026` moves that split to 2026 with the multipliers of all municipalities
+(steuerlandschaft.ch, CC BY 4.0, prepared from the ESTV tax calculator).
 """
 
 import re
@@ -38,6 +40,9 @@ BURDEN_PROFILES: dict[str, tuple[str, int]] = {
 F_TAX_BURDEN = list(BURDEN_PROFILES)
 F_TAX_LEVELS = ["tax_income_canton_pct", "tax_income_muni_rel_pct"]
 F_TAX_MULTIPLIER = ["canton_multiplier"]
+F_TAX_2026 = ["tax_income_canton_pct_2026", "tax_income_muni_rel_pct_2026"]
+# CC BY 4.0, cite as "ESTV-Steuerrechner, aufbereitet durch steuerlandschaft.ch"
+MUNICIPAL_MULTIPLIERS_URL = "https://steuerlandschaft.ch/data/2026/municipalities.json"
 MULTIPLIER_COLS = ["canton_multiplier", "municipal_multiplier", "church_reformed",
                    "church_catholic"]  # fmt: skip
 _PLAIN_NUMBER = re.compile(r"\d+(?:[.,]\d+)?")
@@ -150,6 +155,77 @@ def multiplier_change(old: pd.DataFrame, new: pd.DataFrame) -> pd.DataFrame:
     return out.dropna(subset=["total_change_pct"])
 
 
+def fetch_municipal_multipliers(dest_dir: Path) -> Path:
+    """Download the 2026 multipliers of all municipalities (steuerlandschaft.ch) unless cached.
+
+    Args:
+        dest_dir: Folder of the cached file.
+
+    Returns:
+        Path of the JSON file.
+    """
+    target = dest_dir / "steuerlandschaft_municipalities_2026.json"
+    return download(MUNICIPAL_MULTIPLIERS_URL, target, headers=HTTP_HEADERS)
+
+
+def load_municipal_multipliers(path: Path) -> pd.DataFrame:
+    """Income-tax multipliers per municipality from the steuerlandschaft.ch table.
+
+    The file lists the ESTV tax rates (in %) of every municipality. In Valais the municipal
+    coefficient applies to a tariff indexed per municipality; dividing it by ``communeIndex``
+    ranks the municipalities like the ESTV 2018 burdens (Spearman 0.92, 0.81 without the index,
+    -0.35 when multiplied). Church taxes are left out: their base differs between cantons (a
+    multiple, a share, or none at all).
+
+    Args:
+        path: JSON of :func:`fetch_municipal_multipliers` (``columns`` and ``rows``).
+
+    Returns:
+        ``canton``, ``canton_multiplier``, ``municipal_multiplier`` and their sum
+        ``total_multiplier`` (all in %) per ``municipality_id`` (BFS number).
+    """
+    raw = pd.read_json(path, typ="series")
+    table = pd.DataFrame(raw["rows"], columns=raw["columns"])
+    index = pd.to_numeric(table["communeIndex"], errors="coerce").fillna(1.0)
+    out = pd.DataFrame({
+        "canton": table["canton"].astype("string").to_numpy(),
+        "canton_multiplier": table["incomeCanton"].astype(float).to_numpy(),
+        "municipal_multiplier": (table["incomeCity"].astype(float) / index).to_numpy(),
+    }, index=pd.Index(table["bfsId"].astype("int64"), name="municipality_id"))  # fmt: skip
+    out["total_multiplier"] = out["canton_multiplier"] + out["municipal_multiplier"]
+    return out
+
+
+def tax_levels_2026(
+    table: pd.DataFrame, multipliers: pd.DataFrame, change: pd.DataFrame
+) -> pd.DataFrame:
+    """Cantonal level and municipal deviation of the single-person burden, moved to 2026.
+
+    Within a canton every municipality applies its multiplier to the same simple tax, so the
+    burden scales with the total multiplier. The 2026 cantonal level is the 2018 median burden
+    times the change of the capital's multipliers (:func:`multiplier_change`, unchanged where it
+    is unknown); the municipal deviation is that level times the municipality's total multiplier
+    relative to the canton median, minus the level. Tariff reforms since 2018 are not captured.
+
+    Args:
+        table: :func:`municipal_tax_table` (2018 burdens, current municipality numbers).
+        multipliers: :func:`load_municipal_multipliers`.
+        change: :func:`multiplier_change` of 2018 vs 2026.
+
+    Returns:
+        :data:`F_TAX_2026` per ``municipality_id`` of ``multipliers``.
+    """
+    level_2018 = table.groupby("canton")["tax_income_canton_pct"].first()
+    factor = (1 + change["total_change_pct"] / 100).reindex(level_2018.index).fillna(1.0)
+    level = multipliers["canton"].map(level_2018 * factor).astype(float)
+    total = multipliers["total_multiplier"]
+    relative = total / total.groupby(multipliers["canton"]).transform("median")
+    return pd.DataFrame({
+        "tax_income_canton_pct_2026": level,
+        "tax_income_muni_rel_pct_2026": level * (relative - 1),
+    })  # fmt: skip
+
+
 def load_burden_cantons(xlsx: Path, profile: str = "Ledig") -> pd.Series:
     """Canton abbreviation per municipality number of the ESTV burden file.
 
@@ -198,7 +274,10 @@ def municipal_tax_table(burden_xlsx: Path, correspondence: pd.DataFrame) -> pd.D
 
 
 def add_tax_features(
-    df: pd.DataFrame, table: pd.DataFrame, capitals: pd.DataFrame | None = None
+    df: pd.DataFrame,
+    table: pd.DataFrame,
+    capitals: pd.DataFrame | None = None,
+    levels_2026: pd.DataFrame | None = None,
 ) -> pd.DataFrame:
     """Join the municipal tax features, and optionally the cantonal multiplier, onto listings.
 
@@ -206,11 +285,14 @@ def add_tax_features(
         df: Listings with ``municipality_id`` (current BFS number) and ``canton``.
         table: :func:`municipal_tax_table`.
         capitals: :func:`load_capital_multipliers`; adds ``canton_multiplier``.
+        levels_2026: :func:`tax_levels_2026`; adds :data:`F_TAX_2026`.
 
     Returns:
-        A copy of ``df`` with the tax columns; municipalities missing in the ESTV file get NaN.
+        A copy of ``df`` with the tax columns; municipalities missing in a source get NaN.
     """
     out = df.join(table[F_TAX_BURDEN + F_TAX_LEVELS], on="municipality_id")
+    if levels_2026 is not None:
+        out = out.join(levels_2026[F_TAX_2026], on="municipality_id")
     if capitals is not None:
         out["canton_multiplier"] = out["canton"].map(capitals["canton_multiplier"]).astype(float)
     return out

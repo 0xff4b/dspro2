@@ -9,6 +9,7 @@ import pytest
 from rentml import models
 from rentml.config import CANTON_ABBR
 from rentml.tax import (
+    F_TAX_2026,
     F_TAX_BURDEN,
     F_TAX_LEVELS,
     add_tax_features,
@@ -16,11 +17,13 @@ from rentml.tax import (
     cv_variants,
     load_burden_cantons,
     load_capital_multipliers,
+    load_municipal_multipliers,
     multiplier_change,
     municipal_tax_table,
     parse_multiplier,
     seed_gains,
     segment_gain,
+    tax_levels_2026,
     variant_summary,
 )
 
@@ -195,3 +198,45 @@ def test_average_seeds_and_seed_gains() -> None:
     gains = seed_gains(y, runs, "base")
     assert list(gains.columns) == [1, 2] and (gains.loc["base"] == 0).all()
     assert gains.loc["+x", 1] == pytest.approx(10.0 - 40.0 / 3)
+
+
+def _municipalities_json(tmp_path: Path) -> Path:
+    columns = ["id", "bfsId", "name", "canton", "incomeCanton", "incomeCity", "communeIndex"]
+    rows = [[1, 261, "Zürich", "ZH", 95, 119, None], [2, 6002, "Brig-Glis", "VS", 100, 100, 1.0],
+            [3, 6004, "Eggerberg", "VS", 100, 130, 0.5]]  # fmt: skip
+    path = tmp_path / "municipalities.json"
+    pd.Series({"meta": {"taxYear": 2026}, "columns": columns, "rows": rows}).to_json(path)
+    return path
+
+
+def test_load_municipal_multipliers_scales_the_valais_index(tmp_path: Path) -> None:
+    out = load_municipal_multipliers(_municipalities_json(tmp_path))
+    assert out.index.tolist() == [261, 6002, 6004]
+    assert out["municipal_multiplier"].tolist() == [119.0, 100.0, 260.0]
+    assert out["total_multiplier"].tolist() == [214.0, 200.0, 360.0]
+    assert out["canton"].tolist() == ["ZH", "VS", "VS"]
+
+
+def test_tax_levels_2026_scales_level_and_deviation() -> None:
+    table = pd.DataFrame({"canton": ["ZH", "BE"], "tax_income_canton_pct": [10.0, 20.0]},
+                         index=[1, 2])  # fmt: skip
+    multipliers = pd.DataFrame({
+        "canton": ["ZH", "ZH", "ZH", "BE"], "total_multiplier": [200.0, 220.0, 180.0, 300.0],
+    }, index=pd.Index([1, 3, 4, 2], name="municipality_id"))  # fmt: skip
+    change = pd.DataFrame({"total_change_pct": [-10.0]}, index=["ZH"])  # BE unknown: unchanged
+    out = tax_levels_2026(table, multipliers, change)
+    assert list(out.columns) == F_TAX_2026
+    assert out["tax_income_canton_pct_2026"].to_dict() == pytest.approx({1: 9, 3: 9, 4: 9, 2: 20})
+    assert out["tax_income_muni_rel_pct_2026"].to_dict() == pytest.approx(
+        {1: 0.0, 3: 0.9, 4: -0.9, 2: 0.0}
+    )
+
+
+def test_add_tax_features_joins_the_2026_levels(burden_xlsx: Path) -> None:
+    corr = pd.DataFrame({"initial_id": [1, 2, 3, 4, 5], "terminal_id": [1, 2, 3, 4, 5]})
+    table = municipal_tax_table(burden_xlsx, corr)
+    levels = pd.DataFrame({F_TAX_2026[0]: [9.0], F_TAX_2026[1]: [0.5]},
+                          index=pd.Index([3], name="municipality_id"))  # fmt: skip
+    listings = pd.DataFrame({"municipality_id": [3, 4], "canton": ["ZH", "BE"]})
+    out = add_tax_features(listings, table, levels_2026=levels)
+    assert out.loc[0, F_TAX_2026[1]] == 0.5 and np.isnan(out.loc[1, F_TAX_2026[0]])
