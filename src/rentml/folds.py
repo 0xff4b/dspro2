@@ -1,4 +1,4 @@
-"""Fold-parallel cross-validation for LightGBM models.
+"""Fold-parallel cross-validation for LightGBM models, and carrying a frozen split forward.
 
 On the ~30k-row listing tables a single LightGBM fit barely profits from more than 4-8
 threads (16 threads are slower than 8), so the cores are better spent training the CV folds
@@ -117,3 +117,29 @@ def encoded_fold_predictions(
     return Parallel(n_jobs=len(folds), backend="threading")(
         delayed(run)(k) for k in range(len(folds))
     )
+
+
+def extend_frozen_split(
+    frozen: pd.Series, df: pd.DataFrame, listing_objects: pd.Series
+) -> pd.Series:
+    """Carry a frozen train/calib/test split over to changed data (new or re-linked objects).
+
+    An object takes the side of its frozen listings, ``test`` before ``calib`` before ``train``,
+    so a test object never moves into training when the linking merges it with other listings.
+    Objects without a frozen listing (e.g. recovered by the data-quality pass) are training
+    objects, so the hold-out set stays the same.
+
+    Args:
+        frozen: Split label per listing id of the frozen data.
+        df: Objects of the new data (index = representative listing id, ``object_id``).
+        listing_objects: ``object_id`` per listing id of the new data (all member listings).
+
+    Returns:
+        The split label per row of ``df``.
+    """
+    rank = {"test": 0, "calib": 1, "train": 2}
+    member = listing_objects.reindex(frozen.index).dropna()
+    side = frozen[member.index].map(rank).groupby(member.to_numpy()).min()
+    label = df["object_id"].map(side).fillna(rank["train"]).astype(int)
+    names = {v: k for k, v in rank.items()}
+    return label.map(names).rename("split")

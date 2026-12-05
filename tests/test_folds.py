@@ -6,7 +6,7 @@ import pytest
 from sklearn.linear_model import Ridge
 from sklearn.model_selection import KFold
 
-from rentml.folds import encoded_fold_predictions, fold_predictions
+from rentml.folds import encoded_fold_predictions, extend_frozen_split, fold_predictions
 from rentml.models import make_lgbm, make_te_lgbm
 
 
@@ -67,3 +67,12 @@ def test_encoded_fold_predictions_rejects_mismatched_folds() -> None:
     folds = list(KFold(3, shuffle=True, random_state=0).split(X))
     with pytest.raises(ValueError, match="matrix pairs"):
         encoded_fold_predictions(lambda: Ridge(), [(X, X)], y, folds)
+
+
+def test_extend_frozen_split_keeps_test_side() -> None:
+    frozen = pd.Series(["train", "test", "calib", "train"], index=[1, 2, 3, 4])
+    new = pd.DataFrame({"object_id": ["o1", "o3", "o5"]}, index=[1, 3, 5])
+    members = pd.Series(["o1", "o1", "o3", "o5", "o5"], index=[1, 2, 3, 5, 6])
+    out = extend_frozen_split(frozen, new, members)
+    assert out.tolist() == ["test", "calib", "train"]  # o1 merged a test listing; o5 is new
+    assert out.name == "split" and out.index.tolist() == [1, 3, 5]
