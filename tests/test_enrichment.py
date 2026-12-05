@@ -91,3 +91,46 @@ def test_combine_fills_and_flags(cache_path: Path) -> None:
     assert out.loc[4, "plot_area"] == 800.0 and out.loc[4, "land_area"] == 150.0
     assert out.loc[4, "coord_source"] == "building" and out.loc[4, "east"] == 2690500.0
     assert out.loc[1, "coord_source"] == "listing" and out["coord_precise"].all()
+
+
+def test_description_addresses_are_validated(tmp_path: Path) -> None:
+    listings = pd.DataFrame(
+        {
+            "street": [None, None, "Seeweg", None],
+            "street_number": [None, None, None, None],
+            "zip": ["8001", "8001", "8003", "8004"],
+            "city": ["Zürich"] * 4,
+            "east": [2683000.0, 2683000.0, 2690000.0, 2700000.0],
+            "north": [1247000.0, 1247000.0, 1250000.0, 1260000.0],
+            "coord_precise": [False, True, False, False],
+        },
+        index=pd.Index([1, 2, 3, 4], name="listing_id"),
+    )
+    cands = pd.Series(
+        [[("Feldweg", "2")], [("Feldweg", "2")], [("Feldweg", "2")], [("Frauenfeld", "10")]],
+        index=listings.index,
+    )
+    cache = ResponseCache(tmp_path / "cache.jsonl")
+    far = {"label": "Feldweg 2 8001 Zürich", "east": 2685000.0, "north": 1249000.0, "egid": 7}
+    cache.put("address", "Feldweg 2, 8001 Zürich", far)
+    cache.put("address", "Feldweg 2, 8003 Zürich", {"label": "Feldweg 2 8003 Zürich",
+                                                    "east": 2690000.0, "north": 1250000.0,
+                                                    "egid": 8})  # fmt: skip
+    cache.put("address", "Frauenfeld 10, 8004 Zürich", {"label": "Frauenfelderstrasse 10 8004 "
+                                                        "Zürich", "east": 1.0, "north": 1.0,
+                                                        "egid": 9})  # fmt: skip
+    out = enrichment.resolve_buildings(listings, cache, fetch=False, desc_addresses=cands)
+    assert out.loc[1, "egid"] == 7 and out.loc[1, "egid_source"] == "description"
+    assert out.loc[1, "address_desc"] == "Feldweg 2"
+    assert pd.isna(out.loc[2, "egid"])  # precise coordinate 2.8 km away
+    assert pd.isna(out.loc[3, "egid"])  # the listing names another street
+    assert pd.isna(out.loc[4, "egid"])  # "Frauenfeld" is not "Frauenfelderstrasse"
+
+
+def test_combine_takes_confirmed_description_address(cache_path: Path) -> None:
+    enriched = enrichment.enrich(LISTINGS, cache_path=cache_path, fetch=False)
+    enriched.loc[3, "address_desc"] = "Sonnenweg 4"
+    out = enrichment.combine(LISTINGS, enriched)
+    assert out.loc[3, "street_number"] == "4" and out.loc[3, "address_source"] == "description"
+    assert out.loc[3, "address"] == "Sonnenweg 4, 8002 Zürich"
+    assert out.loc[1, "address_source"] == "listing"
