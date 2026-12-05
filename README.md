@@ -25,6 +25,9 @@ uv run jupyter lab notebooks/dspro2_data_quality.ipynb   # Qualitätsschritt vor
 uv run python -m rentml.aerial --tables rent              # SWISSIMAGE-Kacheln laden (WMTS, 10 Anfragen/s, ca. 70 min)
 uv run python -m rentml.aerial_embed --tables rent        # Luftbild-Ausschnitte einbetten (CLIP + DINOv2, GPU ca. 3 min)
 uv run jupyter lab notebooks/dspro2_aerial_features.ipynb  # Luftbilder als Feature-Block (Miete, Train-CV; Hold-out nur full)
+uv run python -m rentml.aerial --tables buy --category house --scales house  # 0.25-m-Kacheln der Kaufhäuser (ca. 19k, 30 min)
+uv run python -m rentml.aerial_house                       # Pool-Fläche und Grünanteil je Hausposition (ca. 3 min)
+uv run jupyter lab notebooks/dspro2_aerial_house.ipynb     # Pool/Garten aus Luftbild vs. Inserat, Kauf-CV (Hold-out nur full)
 uv run --extra app python -m rentml.app                 # App auf http://127.0.0.1:8050
 ```
 
@@ -42,6 +45,7 @@ Notebook-Abschnitte werden übersprungen.
 | `DSPRO2_FETCH_OSM` | `0` / `1` | OSM-Amenities über Overpass laden |
 | `DSPRO2_QOLI_REFRESH` | `0` / `1` | QoLI-Hektarindikatoren neu berechnen (ca. 8 min) |
 | `DSPRO2_AERIAL_STORE` | Pfad | anderer Luftbild-Vektor-Store für das Luftbild-Notebook (Probeläufe mit Teil-Cache) |
+| `DSPRO2_AERIAL_HOUSE` | Pfad | andere Pool/Garten-Merkmalsdatei für das Pool/Garten-Notebook (Probeläufe mit Teil-Cache) |
 | `DSPRO2_CLEANED_DB` | Dateiname in `data/interim/` | Cleaning-Notebook schreibt die bereinigte DB dorthin statt nach `comparis_cleaned.db` (Vergleich vorher/nachher) |
 
 ```bash
@@ -67,6 +71,8 @@ DSPRO2_RUN_MODE=fast DSPRO2_DATA_SOURCE=csv uv run jupyter nbconvert --to notebo
   Fair-Use-Grenze der FSDI-Nutzungsbedingungen (1'200/min für WMTS). Pro Inserat mit genauer
   Position ein 224-px-Ausschnitt in zwei Massstäben (`near` 1 m/px, `wide` 2.5 m/px);
   `rentml.aerial_embed` schreibt die Vektoren nach `data/interim/aerial_embeddings/`.
+  Für Kaufhäuser zusätzlich 0.25 m/px (`house`, ca. 19k Kacheln): `rentml.aerial_house` misst
+  Pool-Fläche und Grünanteil im Umkreis von 25 m (`data/interim/aerial_house.parquet`).
 - **Anreicherung:** `rentml.enrichment` wiederholt die DSPRO1-Anreicherung (EGID über geo.admin,
   GWR über BFS MADD, ÖV-Güteklasse, Solarkataster, STATPOP, Höhe); Antworten im Cache
   `data/cache/geo_enrichment.jsonl`, abgebrochene Läufe setzen dort fort.
@@ -106,6 +112,7 @@ data/, models/   Snapshot und Baseline versioniert, sonst lokal
 | `images`, `image_embed` | Bild-Manifest, Mittelwert-Vektoren pro Inserat, Foto-Gruppen und Near-Duplicates (Leakage), Out-of-Fold-Bild-Ridge und PCA als sklearn-Transformer; Embeddings mit CLIP/DINOv2 (PyTorch) |
 | `photo_labels` | Lesbare Foto-Labels pro Inserat (Raumtyp, Aussicht, Zustand) per CLIP-Zero-Shot aus den gespeicherten Vektoren |
 | `aerial`, `aerial_embed` | SWISSIMAGE-Kacheln (WMTS, Fair-Use-Drossel, Cache), Ausschnitte um genaue Inseratepositionen, Positionsgruppen; Embeddings der Ausschnitte mit denselben Backbones |
+| `aerial_house` | Pools und Gärten von Kaufhäusern aus 0.25-m-Ausschnitten (Pixelregeln: türkise Wasserflächen mit Garten ringsum, Vegetationsanteil) |
 | `models`, `nn` | Naive Baseline, LightGBM mit Target-Encoding, Optuna, GPBoost, SHAP; PyTorch-Netz |
 | `intervals` | Monotone Quantil-LightGBM, (Mondrian-)CQR, Coverage, Modell-Bundle, Fair-Rent-Check |
 | `evaluation` | Metriken, Bootstrap, Wilcoxon, Holm, MDE, Moran's I, Plot-Stil, MLflow |
