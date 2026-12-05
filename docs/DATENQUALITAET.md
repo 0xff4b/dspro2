@@ -128,10 +128,11 @@ Hold-out, fester Testsatz (Miete 4'492, Kauf 5'810 gemeinsame Testobjekte; MAE a
 ## Übernahme in die Pipeline (04.12.2026)
 
 - `data/interim/comparis_cleaned.db` enthält jetzt den Qualitätsschritt. Sie ist Tabelle für
-  Tabelle identisch mit der oben ausgewerteten `comparis_cleaned_quality.db`. Der alte Stand liegt
-  als `comparis_cleaned_pre_quality.db` daneben, die alten Splits als
-  `split_v1_comparis_pre_quality.parquet` und `split_buy_v1_pre_quality.parquet`;
-  `dspro2_data_quality.ipynb` vergleicht gegen diese Dateien.
+  Tabelle identisch mit der oben ausgewerteten `comparis_cleaned_quality.db` (am 05.12.2026
+  gelöscht, weil doppelt). Der alte Stand liegt als `comparis_cleaned_pre_quality.db` daneben,
+  die alten Splits als `split_v1_comparis_pre_quality.parquet` und
+  `split_buy_v1_pre_quality.parquet`; `dspro2_data_quality.ipynb` vergleicht diese Dateien mit
+  `comparis_cleaned.db`.
 - Die eingefrorenen Splits wurden mit `folds.extend_frozen_split` übertragen
   (`tmp/runs/extend_splits.py`; im Split-Abschnitt beider Notebooks als Rückfallebene). Kein
   Testobjekt wechselt ins Training, neue Objekte kommen ins Training. Die fehlenden Testobjekte
