@@ -20,6 +20,8 @@ uv run jupyter lab notebooks/dspro2_ml_pipeline.ipynb   # Mietmodell auf dem DSP
 uv run jupyter lab notebooks/dspro2_qoli.ipynb          # Quality-of-Life-Index (RQ4)
 uv run python -m rentml.image_embed                      # Inseratebilder einbetten (CLIP ViT-B/32 + DINOv2-S, GPU ca. 40 min)
 uv run jupyter lab notebooks/dspro2_image_features.ipynb  # Bilder als Feature-Block (Miete/Kauf, Train-CV + Hold-out)
+uv run python -m rentml.photo_labels                     # CLIP-Zero-Shot-Labels der Fotos pro Inserat (ca. 1 min)
+uv run jupyter lab notebooks/dspro2_data_quality.ipynb   # Qualitätsschritt vorher/nachher (Adressen, Fläche, GWR-Check)
 uv run python -m rentml.aerial --tables rent              # SWISSIMAGE-Kacheln laden (WMTS, 10 Anfragen/s, ca. 70 min)
 uv run python -m rentml.aerial_embed --tables rent        # Luftbild-Ausschnitte einbetten (CLIP + DINOv2, GPU ca. 3 min)
 uv run jupyter lab notebooks/dspro2_aerial_features.ipynb  # Luftbilder als Feature-Block (Miete, Train-CV; Hold-out nur full)
@@ -40,6 +42,7 @@ Notebook-Abschnitte werden übersprungen.
 | `DSPRO2_FETCH_OSM` | `0` / `1` | OSM-Amenities über Overpass laden |
 | `DSPRO2_QOLI_REFRESH` | `0` / `1` | QoLI-Hektarindikatoren neu berechnen (ca. 8 min) |
 | `DSPRO2_AERIAL_STORE` | Pfad | anderer Luftbild-Vektor-Store für das Luftbild-Notebook (Probeläufe mit Teil-Cache) |
+| `DSPRO2_CLEANED_DB` | Dateiname in `data/interim/` | Cleaning-Notebook schreibt die bereinigte DB dorthin statt nach `comparis_cleaned.db` (Vergleich vorher/nachher) |
 
 ```bash
 DSPRO2_RUN_MODE=fast DSPRO2_DATA_SOURCE=csv uv run jupyter nbconvert --to notebook --execute --inplace notebooks/dspro2_ml_pipeline.ipynb
@@ -94,12 +97,14 @@ data/, models/   Snapshot und Baseline versioniert, sonst lokal
 | `config` | Pfade und Konstanten des Evaluationsplans |
 | `data` | Laden (DB/CSV), Schema, Dublettenprüfung, Cleaning, Splits, Feature-Engineering |
 | `comparis` | Comparis-Rohdaten normalisieren, Miet-/Kauf-Scope, Kauf-Domainregeln, bereinigte DB lesen/schreiben |
-| `enrichment`, `geo_batch` | Batch-Anreicherung (EGID, GWR, Standort-Layer, GWR-Fläche); HTTP-Cache und parallele Abfragen |
+| `enrichment`, `geo_batch` | Batch-Anreicherung (EGID über Inserat- oder Beschreibungsadresse, GWR, Standort-Layer, GWR-Fläche); HTTP-Cache und parallele Abfragen |
+| `quality` | Datenqualität: Adressen und Wohnfläche aus der Beschreibung, Flächenprüfung gegen GWR-Wohnungen, Lücken aus Geschwister-Inseraten, Text-Widersprüche (`docs/DATENQUALITAET.md`) |
 | `geo` | Gemeinde/Bezirk/Kanton, geo.admin-Adresssuche, GWR-Wohnungen (MADD) |
 | `maps` | Kartenebenen der App (Median CHF/m² je Einheit) und Seen-Ebene (BFS, generalisierte Grenzen) |
 | `text`, `llm` | Anonymisierung, Sprache, Keywords, Attributregeln, TF-IDF, Embeddings; Claude-Extraktion |
 | `text_model` | Textmodell für die App: Keyword-Flags, TF-IDF-SVD und Out-of-Fold-Ridge als sklearn-Transformer, Tuning auf festen Fold-Matrizen, Bundle-Auswahl mit/ohne Inseratetext |
 | `images`, `image_embed` | Bild-Manifest, Mittelwert-Vektoren pro Inserat, Foto-Gruppen und Near-Duplicates (Leakage), Out-of-Fold-Bild-Ridge und PCA als sklearn-Transformer; Embeddings mit CLIP/DINOv2 (PyTorch) |
+| `photo_labels` | Lesbare Foto-Labels pro Inserat (Raumtyp, Aussicht, Zustand) per CLIP-Zero-Shot aus den gespeicherten Vektoren |
 | `aerial`, `aerial_embed` | SWISSIMAGE-Kacheln (WMTS, Fair-Use-Drossel, Cache), Ausschnitte um genaue Inseratepositionen, Positionsgruppen; Embeddings der Ausschnitte mit denselben Backbones |
 | `models`, `nn` | Naive Baseline, LightGBM mit Target-Encoding, Optuna, GPBoost, SHAP; PyTorch-Netz |
 | `intervals` | Monotone Quantil-LightGBM, (Mondrian-)CQR, Coverage, Modell-Bundle, Fair-Rent-Check |
