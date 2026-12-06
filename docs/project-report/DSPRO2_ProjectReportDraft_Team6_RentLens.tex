@@ -52,7 +52,7 @@ A household comparing rental listings needs to know how unusual an asking rent i
 
 In the evaluated tenant configuration, a description with at least 50 usable characters activates the text model. Shorter descriptions use a location-aware LightGBM model. This rule achieved a mean absolute error of CHF 255.6 per month, compared with CHF 290.6 without text and CHF 397.9 for a local price-per-square-metre baseline. On 4,244 test objects with usable descriptions, adding text narrowed the mean nominal 80\% interval from CHF 968 to CHF 824. Its observed coverage fell from 80.1\% to 78.6\%.
 
-The model population now contains apartments only; houses and villas, 4.3\% of the objects, are a different product and leave the analysis. Listing photos lowered error by a further CHF 11.3 in a separate three-seed rental experiment. The revised app can use optional listing details and up to six photos when the loaded bundle includes the matching variants. Municipal tax features, an additional listing source and the pilot aerial imagery gave smaller gains for rents. Pools and gardens detected in aerial images showed that portal amenity flags are often missing but did not lower purchase-price error. The location index was replicated on 20,174 Comparis properties. Accessibility agreed with federal service-distance data, while some municipal ranks were sensitive to how a household weighted the four dimensions.
+The model population now contains apartments only; houses and villas, 4.3\% of the objects, are a different product and leave the analysis. Listing photos lowered error by a further CHF 11.3 in a separate three-seed rental experiment. The revised app can use optional listing details and up to six photos when the loaded bundle includes the matching variants. Municipal tax features, an additional listing source and the pilot aerial imagery gave smaller gains for rents. Pools and gardens detected in aerial images showed that portal amenity flags are often missing but did not lower purchase-price error. The location index was replicated on 19,711 Comparis apartments. Accessibility agreed with federal service-distance data, while some municipal ranks were sensitive to how a household weighted the four dimensions. Within municipalities the index did not explain asking rents.
 
 
 \clearpage
@@ -187,7 +187,7 @@ For the S0 fallback model the median absolute error was CHF 176 and R\textsupers
 
 
 \subhead{What the municipal quality-of-life index measures}
-The 3 December QoLI analysis applies the four-dimension index to 20,174 Comparis rental objects and compares them with 8,155 Rentumo objects. These are the QoLI analysis populations. The rent prediction experiment uses its own 22,024-apartment cohort. The reference grid covers 346,837 inhabited hectares and 2,110 municipalities. The property samples determine how many municipalities have enough observations for the rent criterion.
+The 5 December QoLI analysis applies the four-dimension index to 19,711 Comparis rental apartments and compares them with 8,155 Rentumo objects. The Comparis set is the 22,024-apartment cohort of the rent prediction experiment without 2,144 apartments located only by a municipality or postcode centroid and 208 serviced or short-stay flats priced per stay. Modelled road noise exceeds a legal limit for 11\% of residents, close to the federal figure of 8.5\%. The reference grid covers 346,837 inhabited hectares and 2,110 municipalities. The property samples determine how many municipalities have enough observations for the rent criterion.
 
 \par\addvspace{4pt}{\small\textbf{Table 5.} RQ4. Spearman rank correlation with external criteria. Each row uses the geographic unit and sample available for that test.\par}\nopagebreak
 {\small\noindent\begin{tabular}{>{\raggedright\arraybackslash}p{\dimexpr 0.34\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.29\linewidth-2\tabcolsep\relax}>{\raggedleft\arraybackslash}p{\dimexpr 0.12\linewidth-2\tabcolsep\relax}>{\raggedleft\arraybackslash}p{\dimexpr 0.25\linewidth-2\tabcolsep\relax}}
@@ -195,14 +195,14 @@ The 3 December QoLI analysis applies the four-dimension index to 20,174 Comparis
 \textbf{Criterion} & \textbf{Unit and sample} & \textbf{\ensuremath{\rho}} & \textbf{95\% CI} \\ \midrule
 Vacancy rate & 2,110 municipalities & \ensuremath{-}0.014 & \ensuremath{-}0.057 to 0.029 \\
 Population growth & 2,026 municipalities & \ensuremath{-}0.055 & \ensuremath{-}0.099 to \ensuremath{-}0.012 \\
-Median asking rent per m\textsuperscript{2} & 807 municipalities\textsuperscript{1} & 0.353 & 0.289 to 0.414 \\
+Median asking rent per m\textsuperscript{2} & 770 municipalities\textsuperscript{1} & 0.368 & 0.303 to 0.429 \\
 OSM access vs official service distance & 346,701 hectares & \ensuremath{-}0.736 & \ensuremath{-}0.738 to \ensuremath{-}0.734 \\
 \bottomrule
 \end{tabular}\par}
 
-\minor{\textsuperscript{1} Municipalities with at least five rental objects. The OSM row tests the amenities component. The other rows use the core index.}
+\minor{\textsuperscript{1} Municipalities with at least five Comparis apartments. The OSM row tests the amenities component. The other rows use the core index.}
 
-Areas scored as more accessible using OpenStreetMap generally had shorter service distances in the federal data. Higher-scoring municipalities also tended to have higher asking rents per m\textsuperscript{2}. The rent correlation was 0.353 across 807 eligible Comparis municipalities and 0.379 across 354 Rentumo municipalities. Where both sources met the threshold, their municipal median rents per m\textsuperscript{2} ranked similarly ($\rho=0.85$, 338 municipalities). Vacancy showed no clear association, and population growth had a weak association in the opposite direction to the hypothesis. These indicators provide partial evidence for the index. None directly measures residents’ satisfaction.
+Areas scored as more accessible using OpenStreetMap generally had shorter service distances in the federal data. Higher-scoring municipalities also tended to have higher asking rents per m\textsuperscript{2}. The rent correlation was 0.368 across 770 eligible Comparis municipalities and 0.379 across 354 Rentumo municipalities. Where both sources met the threshold, their municipal median rents per m\textsuperscript{2} ranked similarly ($\rho=0.85$, 336 municipalities). Within municipalities the association vanished ($\rho=-0.01$, 95\% CI $-0.03$ to $0.01$), and the component scores did not improve a cross-validated rent model (CHF 0.35, 0.1\%). Vacancy showed no clear association, and population growth had a weak association in the opposite direction to the hypothesis. These indicators provide partial evidence for the index. None directly measures residents’ satisfaction.
 
 Across 500 weight draws the median municipal rank correlation with the baseline was 0.949. Its 5th percentile was 0.719, below the project threshold of 0.80. On average, 73.6\% of the baseline top decile remained in the top decile. Removing amenities reduced the rank correlation to 0.648. A household interpreting a municipality’s position needs to see the component profile and the weights used.
 
@@ -220,7 +220,7 @@ For a given dwelling, the application can explain which observed features moved 
 Figure 4 shows why two municipalities with similar total scores can suit different households. Transport and amenities describe access. Noise and green space describe other aspects of the environment. Comparing the four component scores preserves information that disappears in the overall rank.
 
 {\centering\includegraphics[width=\linewidth,height=7.3cm,keepaspectratio]{comparis/qoli_dimension_maps.png}\par}\nopagebreak
-{\small\textbf{Figure 4.} Municipal component scores. Lighter colours indicate more favourable conditions on the 0–100 scale. Data from ARE, BAFU, BFS and © OpenStreetMap contributors. Municipal boundaries from swisstopo (swissBOUNDARIES3D). QoLI run of 3 December 2026.\par}
+{\small\textbf{Figure 4.} Municipal component scores. Lighter colours indicate more favourable conditions on the 0–100 scale. Data from ARE, BAFU, BFS and © OpenStreetMap contributors. Municipal boundaries from swisstopo (swissBOUNDARIES3D). QoLI run of 5 December 2026.\par}
 
 \clearpage
 
