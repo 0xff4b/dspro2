@@ -379,3 +379,56 @@ def text_conflicts(df: pd.DataFrame, attr: pd.DataFrame) -> pd.DataFrame:
          "lift_text_conflict": lift},
         index=df.index,
     )  # fmt: skip
+
+
+# Serviced, business and short-stay apartments quote an all-in price per stay (rent, utilities,
+# furniture, Wi-Fi, often cleaning): not a net rent of an ordinary tenancy. Found in Cham (ARIV
+# Zug, City Stay), where they make up half of the municipality's listings and pass the CHF/m²
+# outlier filter. Strong cues suffice; a business apartment or inclusive services count only for
+# furnished flats ("suitable as a business apartment" also appears in ordinary listings). The
+# Italian "zona notte" is the sleeping area, not a price per night.
+_SHORT_STAY_RE = re.compile(
+    r"\bserviced[\s-]?apartments?\b|\baparthotel|\bcity\s?stay\b|short[\s-]?stays?"
+    r"|kurz(?:zeit|aufenthalt|fristig\w* (?:mieten|vermiet))"
+    r"|\b\d+\s+(?:nächte|nights|nuits|notti)\b|\b(?:1|one|eine?r?|une) (?:night|nacht|nuit|notte)\b"
+    r"|\bpro nacht\b|\bper night\b|\bpar nuit\b|\b(?:a|per) notte\b(?<!zona notte)"
+    r"|séjour(?:s)? (?:de )?courte durée|soggiorni? brevi?",
+    re.I,
+)
+_FURNISHED_RE = re.compile(
+    r"(?<!un)(?<!nicht )m(?:ö|oe|o)bliert|(?<!non )meubl[ée]|arredat"
+    r"|(?<!un)furnished",
+    re.I,
+)
+_BUSINESS_RE = re.compile(r"\bbusiness[\s-]?apartments?\b", re.I)
+# "nicht für Kurzzeitvermietung", "keine Kurzzeitvermietung", "no short stays" exclude the cue.
+_NEGATED_RE = re.compile(
+    r"\b(?:nicht|keine?|no|not|pas de|non|kein)\W+(?:\w+\W+){0,2}?(?:kurz\w*|short[\s-]?stays?"
+    r"|séjours? (?:de )?courte durée)",
+    re.I,
+)
+_ALL_IN_RE = re.compile(
+    r"all[\s-]?inclusive|tout compris|tutto incluso|inkl(?:usive|\.)?\s+(?:nebenkosten|strom"
+    r"|wlan|internet|reinigung)|(?:wlan|wifi|wi-fi|internet)\W+(?:inkl|inbegriffen|inclus)"
+    r"|reinigungsservice|wöchentliche reinigung|weekly cleaning|ménage hebdomadaire",
+    re.I,
+)
+
+
+def short_stay_mask(texts: pd.Series) -> pd.Series:
+    """Flag serviced, business and short-stay apartments in listing descriptions.
+
+    A listing is flagged by a strong cue (serviced apartment, aparthotel, stays counted in nights,
+    short stay) or by a furnished flat that is offered as a business apartment or whose price
+    includes utilities, Wi-Fi or cleaning. Such prices are all-in prices per stay, not net rents.
+
+    Args:
+        texts: Descriptions (NA counts as no cue).
+
+    Returns:
+        Boolean series ``short_stay`` on the index of ``texts``.
+    """
+    t = texts.fillna("").astype(str).str.replace(_NEGATED_RE, " ", regex=True)
+    strong = t.str.contains(_SHORT_STAY_RE)
+    extras = t.str.contains(_ALL_IN_RE) | t.str.contains(_BUSINESS_RE)
+    return (strong | (t.str.contains(_FURNISHED_RE) & extras)).rename("short_stay")

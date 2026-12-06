@@ -131,3 +131,41 @@ def test_text_conflicts() -> None:
     assert out["rooms_text_conflict"].tolist() == [True, False]
     assert out["floor_text_conflict"].tolist() == [True, False]
     assert out["lift_text_conflict"].tolist() == [True, False]
+
+
+def test_short_stay_mask_strong_cues_and_furnished_all_in() -> None:
+    texts = pd.Series(
+        {
+            1: "Available from 1 night up to 3 months by inquiry through website.",
+            2: "Willkommen bei CITY STAY – pro Monat für einen Aufenthalt über 91 Nächte.",
+            3: "Möbliertes Studio, inklusive Nebenkosten, Strom und WLAN.",
+            4: "Möblierte Business Apartments in Zug.",
+            5: "Helle 3.5-Zimmer-Wohnung, Nebenkosten akonto CHF 200.",
+            6: "Unmöbliert, inklusive Nebenkosten pauschal.",
+            7: "Appartement meublé, séjour de courte durée possible.",
+            8: None,
+            9: "La zona notte comprende due camere da letto.",
+            10: "Eignet sich auch als Business-Apartment oder Firmenwohnung.",
+            11: "Prezzo per notte su richiesta, minimo 7 notti.",
+            12: "Erstwohnung: KEINE KURZZEITVERMIETUNG. Nicht für Kurzzeitvermietung.",
+            13: "Befristete Zwischennutzung bis 31.05.2027.",
+        }
+    )
+    flags = quality.short_stay_mask(texts)
+    assert flags.name == "short_stay"
+    expected = {
+        1: True,
+        2: True,
+        3: True,
+        4: True,
+        5: False,
+        6: False,
+        7: True,
+        8: False,
+        9: False,
+        10: False,
+        11: True,
+        12: False,
+        13: False,
+    }
+    assert flags.to_dict() == expected
