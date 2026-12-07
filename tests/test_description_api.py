@@ -59,7 +59,26 @@ class DescriptionAPITest(unittest.TestCase):
         )
         self.assertEqual(status, 200)
         self.assertEqual(result, dict.fromkeys(features) | {"rooms": 3.5, "has_lift": False})
-        self.assertEqual(list(requests[0]["response_format"]["schema"]["properties"]), features)
+        self.assertEqual(
+            list(requests[0]["response_format"]["schema"]["properties"]),
+            ["has_lift", "floor", "view", "parking"],
+        )
+
+    def test_numeric_fields_require_unambiguous_dwelling_measurements(self):
+        connection = self.start_api(lambda _: self.fail("Numeric fields should not call the model"))
+        cases = [
+            ("Appartement de 3,5 pièces, surface habitable : 82 m². Balcon 12 m².", 3.5, 82),
+            ("2½ Zimmer, 75 m² Wohnfläche und 12 m² Terrasse", 2.5, 75),
+            ("2 bis 3 Zimmer; Balkon 14 m²", None, None),
+            ("3 Zimmer oder 4 Zimmer; Wohnfläche 70 m² oder Wohnfläche 95 m²", None, None),
+            ("Maison de 4 chambres et terrasse de 35 m²", None, None),
+        ]
+        for text, rooms, area in cases:
+            with self.subTest(text=text):
+                self.assertEqual(
+                    self.post(connection, text, ["rooms", "area_sqm"]),
+                    (200, {"rooms": rooms, "area_sqm": area}),
+                )
 
     def test_rejects_invalid_fields_and_skips_inference_on_empty_requests(self):
         connection = self.start_api(lambda _: self.fail("Called the model"))

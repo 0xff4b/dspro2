@@ -13,6 +13,9 @@ from urllib.error import HTTPError
 from urllib.request import ProxyHandler, Request, build_opener
 
 from rentml.description_fields import ATTRIBUTE_FIELDS, ENUM_VALUES
+from rentml.description_numeric import area_in_description, rooms_in_description
+
+NUMERIC_EXTRACTORS = {"rooms": rooms_in_description, "area_sqm": area_in_description}
 
 MAX_BODY = 32_768
 MAX_DESCRIPTION = 2_000
@@ -23,7 +26,16 @@ Return null for unknown, ambiguous or unstated facts. False requires explicit ne
 For each non-null value, quote a short exact substring of the description that supports it.
 Use Swiss floor numbering (ground floor = 0), living area in m², decimal rooms, and the latest
 explicit renovation year (not construction). An unmentioned view, parking or rent regime is null.
-Do not invent details or extract facts about another dwelling or the surrounding neighbourhood."""
+Do not invent details or extract facts about another dwelling or the surrounding neighbourhood.
+For each requested field, output {"value": <typed value>, "evidence": "exact quote"}.
+If unknown, use {"value": null, "evidence": ""}.
+Boolean examples (include only requested keys):
+"Wohnung mit Aufzug und Balkon" -> {"has_lift":{"value":true,"evidence":"mit Aufzug"},
+"has_balcony_or_terrace":{"value":true,"evidence":"Balkon"}}.
+"Keine Haustiere erlaubt" -> {"pets_allowed":{"value":false,"evidence":"Keine Haustiere erlaubt"}}.
+"Haustiere erlaubt" -> {"pets_allowed":{"value":true,"evidence":"Haustiere erlaubt"}}.
+"kein Lift" -> {"has_lift":{"value":false,"evidence":"kein Lift"}}.
+"""
 
 
 def rentlens_schema() -> dict[str, dict[str, Any]]:
@@ -86,29 +98,38 @@ class DescriptionAnalyzer:
         if not text.strip() or not features:
             return dict.fromkeys(features)
 
+        output = dict.fromkeys(features)
+        model_features = []
+        for key in features:
+            if key in NUMERIC_EXTRACTORS and self.fields[key] == {"type": "number"}:
+                output[key] = NUMERIC_EXTRACTORS[key](text)
+            else:
+                model_features.append(key)
+        if not model_features:
+            return output
+
         properties = {
             key: {
-                "anyOf": [
-                    {"type": "null"},
-                    {
-                        "type": "object",
-                        "properties": {"value": self.fields[key], "evidence": {"type": "string"}},
-                        "required": ["value", "evidence"],
-                        "additionalProperties": False,
-                    },
-                ]
+                "type": "object",
+                "properties": {
+                    "value": {"anyOf": [self.fields[key], {"type": "null"}]},
+                    "evidence": {"type": "string"},
+                },
+                "required": ["value", "evidence"],
+                "additionalProperties": False,
             }
-            for key in features
+            for key in model_features
         }
+        model_request = {"state": text, "features": model_features}
         completion = self.complete({
             "messages": [
                 {"role": "system", "content": SYSTEM},
-                {"role": "user", "content": json.dumps(request, ensure_ascii=False)},
+                {"role": "user", "content": json.dumps(model_request, ensure_ascii=False)},
             ],
             "temperature": 0,
             "max_tokens": 1024,
             "response_format": {"type": "json_object", "schema": {
-                "type": "object", "properties": properties, "required": features,
+                "type": "object", "properties": properties, "required": model_features,
                 "additionalProperties": False,
             }},
         })  # fmt: skip
@@ -122,8 +143,7 @@ class DescriptionAnalyzer:
         except (KeyError, IndexError, TypeError, ValueError) as exc:
             raise AnalysisUnavailable from exc
 
-        output = dict.fromkeys(features)
-        for key in features:
+        for key in model_features:
             item = result.get(key)
             if isinstance(item, dict):
                 value, quote = item.get("value"), item.get("evidence")

@@ -169,7 +169,10 @@ Evaluationsplan steht in `docs/EVALUATION_PLAN.md`.
 Ein separater Docker-Container bietet `POST /analyze-desc` an. Der Aufrufer übergibt den
 Inseratetext in `state` (max. 2'000 Zeichen) und nur die fehlenden Feature-Namen in `features`.
 Die API verwendet das [RentLens-Attributschema](src/rentml/description_fields.py), kann aber mit
-anderen Schemata konfiguriert werden. Ein nicht belegtes Attribut bleibt `null`; `false` steht
+anderen Schemata konfiguriert werden. Zimmerzahl und explizit als Wohnfläche bezeichnete
+Messwerte werden direkt aus dem Text gelesen; mehrdeutige Angaben bleiben `null` und werden
+nicht vom LLM geschätzt. Die übrigen Attribute wertet das lokale LLM aus.
+Ein nicht belegtes Attribut bleibt `null`; `false` steht
 für eine explizite Verneinung. Unbekannte oder doppelte Feldnamen ergeben `400`, ein nicht
 verfügbares Modell oder eine abgebrochene Antwort `503`. Der Dienst schreibt nicht in die DB;
 der Aufrufer übernimmt nur Nicht-`null`-Werte in noch leere Felder (z. B. `area_sqm` → `area`).
@@ -181,8 +184,8 @@ docker compose -f docker/description/compose.yaml config --quiet
 docker compose -f docker/description/compose.yaml build
 ```
 
-**Erst für einen späteren Live-Test:** Die Datei `Qwen3-4B-Instruct-2507-Q4_K_M.gguf` aus dem
-[GGUF-Repository](https://huggingface.co/unsloth/Qwen3-4B-Instruct-2507-GGUF) unter `models/`
+**Erst für einen späteren Live-Test:** Die Datei `qwen2.5-1.5b-instruct-q4_k_m.gguf` aus dem
+[GGUF-Repository](https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct-GGUF) unter `models/`
 ablegen oder `RENTLENS_GGUF_FILE` auf ihren Pfad setzen. Mit NVIDIA-GPU und CUDA-fähigem Docker
 startet `docker compose -f docker/description/compose.yaml up` API und llama.cpp im selben
 Container. Nur die API ist auf Host-Port `127.0.0.1:8000` erreichbar. Die 4-Bit-Quantisierung,

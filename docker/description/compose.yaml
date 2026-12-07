@@ -9,8 +9,8 @@ services:
       - "127.0.0.1:8000:8000"
     volumes:
       - type: bind
-        source: ${RENTLENS_GGUF_FILE:-../../models/Qwen3-4B-Instruct-2507-Q4_K_M.gguf}
-        target: /models/Qwen3-4B-Instruct-2507-Q4_K_M.gguf
+        source: ${RENTLENS_GGUF_FILE:-../../models/qwen2.5-1.5b-instruct-q4_k_m.gguf}
+        target: /models/qwen2.5-1.5b-instruct-q4_k_m.gguf
         read_only: true
         bind:
           create_host_path: false

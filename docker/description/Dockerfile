@@ -5,9 +5,10 @@ RUN apt-get update \
     && rm -rf /var/lib/apt/lists/*
 
 WORKDIR /opt/rentlens
-COPY src/rentml/__init__.py src/rentml/description_fields.py src/rentml/description_api.py rentml/
+COPY src/rentml/__init__.py src/rentml/description_fields.py src/rentml/description_api.py src/rentml/description_numeric.py rentml/
 ENV PYTHONDONTWRITEBYTECODE=1 \
-    RENTLENS_GGUF=/models/Qwen3-4B-Instruct-2507-Q4_K_M.gguf
+    LD_LIBRARY_PATH=/app:${LD_LIBRARY_PATH} \
+    RENTLENS_GGUF=/models/qwen2.5-1.5b-instruct-q4_k_m.gguf
 USER 65532:65532
 EXPOSE 8000
 HEALTHCHECK NONE
