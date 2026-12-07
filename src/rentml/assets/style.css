@@ -54,3 +54,10 @@ button.primary {
 .chips { display: flex; flex-wrap: wrap; gap: 6px; }
 .chip { background: #e6f1fa; border-radius: 999px; padding: 3px 10px; font-size: 13px; }
 .segmented label { margin-right: 14px; font-weight: 600; }
+
+.checks { display: grid; grid-template-columns: repeat(auto-fill, minmax(215px, 1fr)); gap: 2px 18px; }
+.check, .check label { font-size: 13px; }
+.check label { display: flex; align-items: center; gap: 6px; }
+.upload { border: 1px dashed var(--line); border-radius: 10px; padding: 14px; text-align: center;
+  color: var(--muted); cursor: pointer; margin-top: 6px; }
+.upload a { color: var(--accent); }

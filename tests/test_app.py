@@ -1,5 +1,5 @@
 import json
-from dataclasses import asdict
+from dataclasses import asdict, replace
 
 import geopandas as gpd
 import numpy as np
@@ -9,7 +9,7 @@ import pytest
 from dash import no_update
 from shapely.geometry import box
 
-from rentml import app, config, geo, maps
+from rentml import app, config, geo, images, maps, models, qoli
 from rentml.app_figures import map_figure
 from rentml.intervals import (
     CQR,
@@ -192,6 +192,15 @@ def test_address_options_keep_selection(res, monkeypatch) -> None:
     assert app.decode_address(options[1]["value"]) == other
 
 
+def test_prepare_sets_the_gwr_area_flag(res, payload, monkeypatch) -> None:
+    monkeypatch.setattr(geo, "lookup_location", lambda *a, **k: pytest.fail("no lookup needed"))
+    address = app.encode_address(INSIDE)
+    _loc, typed = app.prepare(res, address, payload, 80.0, 3.5)
+    assert typed["area_from_gwr"].iloc[0] == 0.0
+    _loc, from_gwr = app.prepare(res, address, payload, 80.0, 3.5, dwelling=0)
+    assert from_gwr["area_from_gwr"].iloc[0] == 1.0
+
+
 def test_build_row_has_admin_units_keys_and_features(layers: dict) -> None:
     location = geo.LocationData(year_built=1990, apartments=4, land_area=200.0, oev=60.0)
     row = app.build_row(INSIDE, location, 80.0, 3.5, layers["municipality"])
@@ -200,6 +209,21 @@ def test_build_row_has_admin_units_keys_and_features(layers: dict) -> None:
     assert r["re_municipality"] == "ZH/101/1"
     assert r["area_per_room"] == pytest.approx(80 / 3.5)
     assert r["land_area_per_apartment"] == 50.0 and np.isnan(r["solar"])
+
+
+def test_build_row_adds_portal_columns_from_details(layers: dict) -> None:
+    cols = ["floor", "has_lift", "has_garden"]
+    row = app.build_row(
+        INSIDE,
+        geo.LocationData(),
+        80.0,
+        3.5,
+        layers["municipality"],
+        details={"floor": 2.0, "has_lift": 1.0},
+        portal_cols=cols,
+    )
+    assert row["floor"].iloc[0] == 2.0 and row["has_lift"].iloc[0] == 1.0
+    assert np.isnan(row["has_garden"].iloc[0])  # not stated stays missing
 
 
 def test_build_row_rejects_bad_input(layers: dict) -> None:
@@ -222,11 +246,103 @@ def test_tenant_result_shows_verdict_drivers_qoli_and_legal(res, payload, monkey
     assert "Unter der erwarteten Spanne" in low
 
 
+def test_tenant_and_landlord_show_the_qoli_of_the_location(res, payload, monkeypatch) -> None:
+    monkeypatch.setattr(geo, "lookup_location", lambda *a, **k: pytest.fail("no lookup needed"))
+    hectares = pd.DataFrame(
+        {
+            "east": [INSIDE.east + 20],
+            "north": [INSIDE.north - 30],
+            "qoli": [58.0],
+            "transport": [91.0],
+            "noise": [22.0],
+        }
+    )
+    res = replace(res, hectares=qoli.HectareLookup(hectares))
+    address = app.encode_address(INSIDE)
+    out = _text(app.tenant_result(res, address, payload, 80.0, 3.5, 2000.0, None))
+    assert "Lebensqualität der Wohnlage: 58" in out and "Gemeinde insgesamt: 70" in out
+    assert "ÖV-Anbindung: 91" in out and "Ruhe (Strassen- und Bahnlärm): 22" in out
+    landlord = _text(app.landlord_result(res, address, payload, 80.0, 3.5))
+    assert "Lebensqualität der Wohnlage: 58" in landlord
+    far = replace(res, hectares=qoli.HectareLookup(hectares.assign(east=INSIDE.east + 5_000)))
+    out = _text(app.tenant_result(far, address, payload, 80.0, 3.5, 2000.0, None))
+    assert "Lebensqualität der Gemeinde: 70" in out  # no inhabited hectare nearby
+
+
+def test_details_from_form_builds_the_payload() -> None:
+    empty = [None] * len(app.DETAIL_FIELDS)
+    assert app.details_from_form(None, empty) is None
+    assert app.details_from_form("", empty) is None
+    boxes = [None] * len(app.DETAIL_FIELDS)
+    boxes[0] = ["1"]
+    assert app.details_from_form(2, boxes) == {"floor": 2.0, "has_lift": 1.0}
+    with pytest.raises(ValueError):
+        app.details_from_form(1, boxes[:2])  # one value per field
+
+
+def test_portal_columns_and_listing_inputs(bundle: RentModelBundle) -> None:
+    assert app.has_listing_inputs(bundle) is False and app.portal_columns(bundle) == []
+    variant = replace(bundle, metadata={"variant": "portal", "portal_cols": ["floor", "has_lift"]})
+    with_variant = replace(bundle, portal_variant=variant)
+    assert app.has_listing_inputs(with_variant)
+    assert app.portal_columns(with_variant) == ["floor", "has_lift"]
+
+
+def test_add_photos_is_a_noop_without_a_photo_variant(bundle: RentModelBundle) -> None:
+    row = pd.DataFrame([{"area": 80.0}])
+    assert app.add_photos(row, ["data:image/jpeg;base64,AAAA"], bundle) is row
+
+
+def test_add_photos_writes_the_vectors(bundle: RentModelBundle, monkeypatch) -> None:
+    variant = replace(bundle, metadata={"variant": "photos", "vector_cols": ["clipv_0", "clipv_1"]})
+    res_bundle = replace(bundle, photo_variant=variant)
+    monkeypatch.setattr(app, "embed_uploads", lambda _c: {"clipv_": np.array([0.6, 0.8])})
+    row = app.add_photos(pd.DataFrame([{"area": 80.0}]), ["data:image/jpeg;base64,AAAA"],
+                          res_bundle)  # fmt: skip
+    assert row["clipv_0"].iloc[0] == pytest.approx(0.6)
+    assert row["clipv_1"].iloc[0] == pytest.approx(0.8)
+    assert row["n_images"].iloc[0] == 1.0
+    assert row[images.GROUP_COL].iloc[0] == 0.0
+    too_many = ["data:image/jpeg;base64,AAAA"] * (app.MAX_PHOTOS + 1)
+    with pytest.raises(app.InputError, match="Höchstens"):
+        app.add_photos(pd.DataFrame([{"area": 80.0}]), too_many, res_bundle)
+
+
 def test_tenant_result_reports_input_errors(res, payload) -> None:
     out = _text(app.tenant_result(res, None, payload, 80.0, 3.5, 1500.0, None))
     assert "Keine Schätzung möglich" in out and "Bitte Adresse" in out
     out = _text(app.tenant_result(res, app.encode_address(INSIDE), payload, 80, 3.5, None, None))
     assert "positive Nettomiete" in out
+
+
+def test_tenant_result_serves_text_variant_with_description(res, payload) -> None:
+    text_variant = replace(res.bundle, metadata={"variant": "text"})
+    res.bundle = replace(res.bundle, text_variant=text_variant)
+    address = app.encode_address(INSIDE)
+    desc = "Renovierte Wohnung mit Lift und Balkon, Seesicht, ruhige Lage. Kontakt 079 123 45 67"
+    out = _text(app.tenant_result(res, address, payload, 80.0, 3.5, 1800.0, desc))
+    assert "Textmodell" in out and "Lift" in out
+    short = _text(app.tenant_result(res, address, payload, 80.0, 3.5, 1800.0, "Mit Lift"))
+    assert "Textmodell" not in short and "nutzt den Text nicht" in short
+
+
+def test_tenant_result_with_details_serves_the_portal_variant(res, payload) -> None:
+    variant = replace(res.bundle, metadata={"variant": "portal", "portal_cols": ["floor"]})
+    res.bundle = replace(res.bundle, portal_variant=variant)
+    out = _text(app.tenant_result(res, app.encode_address(INSIDE), payload, 80.0, 3.5, 1800.0,
+                                  None, {"floor": 2.0}))  # fmt: skip
+    assert "Die Schätzung nutzt die Inserat-Details" in out
+
+
+def test_tool_page_shows_listing_blocks_only_with_variants(res) -> None:
+    plain = _text(app.render_page("/mietcheck", res))
+    assert '"tenant-d-floor"' not in plain
+    assert "enthält noch keine Inserat-Details" in plain
+    variant = replace(res.bundle, metadata={"variant": "portal", "portal_cols": ["floor"]})
+    res.bundle = replace(res.bundle, portal_variant=variant)
+    page = _text(app.render_page("/mietcheck", res))
+    assert '"tenant-d-floor"' in page and '"tenant-d-has_lift"' in page
+    assert '"landlord-d-floor"' in _text(app.render_page("/vermieter", res))
 
 
 def test_attribute_labels_from_extraction_dict() -> None:
@@ -245,6 +361,14 @@ def test_attributes_block_uses_rule_based_extract(monkeypatch) -> None:
     text = pytest.importorskip("rentml.text")
     monkeypatch.setattr(text, "rule_based_extract", lambda s: {"has_lift": True, "evidence": {}})
     assert "Lift" in _text(app.attributes_block("Wohnung mit Lift"))
+
+
+def test_tenant_result_works_with_a_tail_blend(res, payload) -> None:
+    base = res.bundle.point_model
+    res.bundle = replace(res.bundle, point_model=models.TailBlend(base, base, 0.0, 0.5))
+    out = _text(app.tenant_result(res, app.encode_address(INSIDE), payload, 80.0, 3.5, 1800.0,
+                                  None))  # fmt: skip
+    assert "Keine Schätzung" not in out and "am stärksten beeinflusst" in out
 
 
 def test_landlord_result_has_band_and_what_if(res, payload) -> None:
