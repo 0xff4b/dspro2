@@ -15,6 +15,7 @@ import logging
 import time
 from collections.abc import Sequence
 from dataclasses import dataclass
+from functools import lru_cache
 from pathlib import Path
 
 import numpy as np
@@ -101,6 +102,7 @@ def default_device() -> str:
     return "cuda" if torch.cuda.is_available() else "cpu"
 
 
+@lru_cache(maxsize=2)  # the app embeds uploads on demand: keep CLIP and DINOv2 in memory
 def _encoder(name: str, device: str) -> "torch.nn.Module":
     hub_id = BACKBONES[name].hub_id
     loader = CLIPModel if name.startswith("clip") else AutoModel

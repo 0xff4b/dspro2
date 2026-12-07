@@ -11,6 +11,7 @@ from rentml.images import (
     GROUP_COL,
     IMG_RATE,
     ImageFeatures,
+    add_photo_block,
     choose_alpha,
     image_feature_names,
     listing_vectors,
@@ -19,6 +20,7 @@ from rentml.images import (
     max_similarity,
     near_duplicate_files,
     photo_groups,
+    photo_groups_for,
     shares_photo,
     vector_frame,
     zero_shot_probs,
@@ -200,6 +202,35 @@ def test_make_image_te_lgbm_extra_block_gets_its_own_prefix() -> None:
                                     "area"]  # fmt: skip
     assert not np.allclose(matrix[IMG_RATE].fillna(0), matrix["aer_rate"].fillna(0))
     assert image_feature_names(2, prefix="aer") == ["aer_rate", "aer_pc_0", "aer_pc_1"]
+
+
+def test_photo_groups_for_skips_files_without_a_vector() -> None:
+    manifest = pd.DataFrame({"listing_id": [1, 2], "position": [0, 0], "sha256": ["a", "missing"]})
+    files = pd.DataFrame({"sha256": ["a"], "ok": [True]})
+    groups = photo_groups_for([1, 2], manifest, files, np.ones((1, 2), dtype=np.float32))
+    assert len(groups) == 2 and groups[0] != groups[1]
+
+
+def test_add_photo_block_joins_vectors_count_and_groups() -> None:
+    manifest = pd.DataFrame(
+        {"listing_id": [1, 1, 2], "position": [0, 1, 0], "sha256": ["a", "b", "a"]}
+    )
+    files = pd.DataFrame({"sha256": ["a", "b"], "ok": [True, True]})
+    vectors = np.eye(2, dtype=np.float32)
+    frame = pd.DataFrame({"area": [50.0, 60.0, 70.0]}, index=pd.Index([1, 2, 3]))
+    out = add_photo_block(
+        frame,
+        manifest=manifest,
+        files=files,
+        vectors={"dino": vectors},
+        backbones={"dino": "dinov2_s"},
+    )
+    assert out.loc[1, "n_images"] == 2 and out.loc[3, "n_images"] == 0
+    assert out.loc[3, ["dinov_0", "dinov_1"]].isna().all()
+    np.testing.assert_allclose(out.loc[2, ["dinov_0", "dinov_1"]], [1.0, 0.0])
+    assert out.loc[1, GROUP_COL] == out.loc[2, GROUP_COL]  # shared photo file
+    assert out.loc[3, GROUP_COL] != out.loc[1, GROUP_COL]
+    pd.testing.assert_index_equal(out.index, frame.index)
 
 
 def test_make_image_te_lgbm_rejects_duplicate_prefixes() -> None:

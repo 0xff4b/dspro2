@@ -40,6 +40,8 @@ STORE = INTERIM / "image_embeddings"  # files.parquet + <backbone>.npy from rent
 LISTING_FILE = INTERIM / "image_embeddings.parquet"  # one mean vector per listing and backbone
 MIN_BYTES = 2000  # smaller files are placeholders and icons (docs/BILDATEN.md)
 VECTOR_PREFIX = "imgv_"
+BACKBONES = {"clip": "clip_b32", "dino": "dinov2_s"}  # store names of rentml.image_embed
+NEAR_DUPLICATE = 0.97  # DINOv2 cosine from which two files count as the same photo
 IMG_RATE = "img_rate"
 N_IMAGES = "n_images"
 GROUP_COL = "img_group"
@@ -190,6 +192,70 @@ def photo_groups(
     size = n + len(file_index)
     graph = sparse.coo_matrix((np.ones(len(src)), (src, dst)), shape=(size, size))
     return connected_components(graph, directed=False)[1][:n]
+
+
+def photo_groups_for(
+    ids: Sequence[int],
+    manifest: pd.DataFrame,
+    files: pd.DataFrame,
+    vectors: np.ndarray,
+    threshold: float = NEAR_DUPLICATE,
+) -> np.ndarray:
+    """Photo groups of ``ids``, counting re-encoded copies (cosine >= ``threshold``) as shared.
+
+    Files without a vector in the store (placeholders, failed downloads) are ignored; they still
+    link listings through :func:`photo_groups` by their file name.
+    """
+    shas = manifest.loc[manifest["listing_id"].isin(pd.Index(ids)), "sha256"]
+    known = shas[shas.isin(pd.Index(files["sha256"]))]
+    links = near_duplicate_files(files, vectors, known, threshold) if len(known) else None
+    return photo_groups(manifest, ids, links)
+
+
+def add_photo_block(
+    frame: pd.DataFrame,
+    manifest: pd.DataFrame | None = None,
+    files: pd.DataFrame | None = None,
+    vectors: dict[str, np.ndarray] | None = None,
+    backbones: dict[str, str] | None = None,
+    threshold: float = NEAR_DUPLICATE,
+) -> pd.DataFrame:
+    """``frame`` plus the mean photo vectors, the photo count and the photo group per object.
+
+    A thin wrapper around :func:`listing_vectors`, :func:`vector_frame` and
+    :func:`photo_groups_for` so the rent pipeline needs one call: the frame is indexed by
+    listing id (the object's representative listing), the returned frame adds
+    ``<backbone>v_<i>`` vector columns, ``n_images`` and ``img_group`` (the column
+    :class:`ImageFeatures` expects).
+
+    Args:
+        frame: Objects, indexed by listing id.
+        manifest: Output of :func:`load_manifest` (loaded from disk when None).
+        files: Distinct photo files (loaded from the first backbone's store when None).
+        vectors: Backbone vectors keyed like ``backbones`` (loaded when None, needs the
+            vector store on disk).
+        backbones: Mapping of column prefix to store name (default :data:`BACKBONES`).
+        threshold: Near-duplicate cosine for :func:`photo_groups_for`.
+
+    Returns:
+        A copy of ``frame`` with the photo columns; rows without a photo keep NaN for the
+        vectors and count 0.
+    """
+    backbones = BACKBONES if backbones is None else backbones
+    manifest = load_manifest() if manifest is None else manifest
+    files = load_store(next(iter(backbones.values())))[0] if files is None else files
+    vectors = (
+        {name: load_store(name)[1] for name in backbones.values()} if vectors is None else vectors
+    )
+    parts, counts = [], None
+    for key in backbones:
+        matrix, counts = listing_vectors(manifest, files, vectors[key], frame.index)
+        parts.append(vector_frame(matrix, frame.index, prefix=f"{key}v_"))
+    out = frame.join(parts)
+    out[N_IMAGES] = counts
+    dino = vectors["dino"] if "dino" in vectors else next(iter(vectors.values()))
+    out[GROUP_COL] = photo_groups_for(frame.index, manifest, files, dino, threshold)
+    return out
 
 
 def shares_photo(
