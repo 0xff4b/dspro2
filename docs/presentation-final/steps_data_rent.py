@@ -146,13 +146,14 @@ DATA = [
         "What did the new source change?",
         (
             ("DSPRO1: 9,384", "One Rentumo snapshot from April 2026."),
-            ("Comparis: 21,816", "2.3 times more flats, 1,630 instead of 1,186 municipalities."),
+            ("Comparis: 22,024", "2.3 times more flats, 1,630 instead of 1,186 municipalities."),
             ("99 % with text", "DSPRO1 had no descriptions at all."),
         ),
         "Similar rent level, more data, better coverage, and finally text.",
         "Median rent and CHF per m² are almost the same in both sources, so the new data are "
         "comparable. The canton bars show that Comparis covers French- and Italian-speaking "
-        "Switzerland better.",
+        "Switzerland better. This profile is from the cleaning notebook; the rent model later "
+        "also drops 214 serviced or short-stay flats (21,816 apartments).",
     ),
 ]
 
