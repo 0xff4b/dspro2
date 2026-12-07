@@ -25,7 +25,7 @@ from pptx.enum.text import MSO_ANCHOR, PP_ALIGN
 
 def answers(deck: Deck) -> None:
     """Answers to the research questions."""
-    s = deck.content("Answers to the Research Questions", "Frozen test set: 4,305 apartments")
+    s = deck.content("Answers to the Research Questions", "Frozen test set: 4,267 apartments")
     rows = [
         (
             "RQ1 · Text",
@@ -43,7 +43,7 @@ def answers(deck: Deck) -> None:
             "RQ3 · Intervals",
             "Partly",
             CREAM,
-            "80 % holds in 10 of 12 groups; not narrower",
+            "80 % holds in 9 of 12 groups; not narrower",
         ),
         (
             "RQ4 · QoLI",
@@ -59,10 +59,10 @@ def answers(deck: Deck) -> None:
         box(s, 3.3, y, 2.0, 0.64, verdict, style=style, size=13, bold=True)
         text(s, 5.5, y, 6.9, 0.64, detail, size=17, anchor=MSO_ANCHOR.MIDDLE)
     cards = [
-        ("CHF 398", "naive rule of thumb"),
+        ("CHF 392", "naive rule of thumb"),
         ("CHF 304", "DSPRO1 recipe"),
-        ("CHF 291", "LightGBM-TE (S0)"),
-        ("CHF 256", "with listing text"),
+        ("CHF 287", "LightGBM-TE (S0)"),
+        ("CHF 257", "with listing text"),
     ]
     for i, (value, label) in enumerate(cards):
         style = INK if i == 3 else NEUTRAL

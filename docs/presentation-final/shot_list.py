@@ -106,7 +106,7 @@ RENT_SHOTS = [
         (31,),
         outputs={31: (0,)},
         code_lines={31: (0, 9)},
-        marks=("22,024 apartments", "987 houses/villas excluded"),
+        marks=("21,816 apartments", "981 houses/villas excluded"),
     ),
     Shot(
         "r4_split",
@@ -114,30 +114,30 @@ RENT_SHOTS = [
         (34,),
         outputs={34: (1, 2)},
         max_code_lines=10,
-        marks=("13388", "4331", "4305", "5 grouped and 5 spatial folds"),
+        marks=("13254", "4295", "4267", "5 grouped and 5 spatial folds"),
     ),
-    Shot("r5_naive", RENT, (42,), outputs={42: (0,)}, marks=("test MAE 398",)),
+    Shot("r5_naive", RENT, (42,), outputs={42: (0,)}, marks=("test MAE 392",)),
     Shot(
         "r6_dspro1_leak",
         RENT,
         (45, 46),
         outputs={45: (1,)},
         hide_input=(45, 46),
-        marks=("289.2", "303.7", "29.5"),
+        marks=("285.7", "300.0", "30.2"),
     ),
     Shot(
         "r7_tuning",
         RENT,
         (52,),
         code_lines={52: (0, 13)},
-        marks=("60 trials", "best CV RMSE 586.2791"),
+        marks=("60 trials", "best CV RMSE 576.2063"),
     ),
     Shot(
         "r8_lgbm_te",
         RENT,
         (53,),
         code_lines={53: (0, 12)},
-        marks=("LightGBM-TE 306.6", "F_TAB only 347.5", "DSPRO1 with clean kNN 314.6"),
+        marks=("LightGBM-TE 302.4", "F_TAB only 344.3", "DSPRO1 with clean kNN 314.1"),
     ),
     Shot(
         "r9_gpboost",
@@ -145,7 +145,7 @@ RENT_SHOTS = [
         (57,),
         outputs={57: (0, 1)},
         code_lines={57: (0, 10)},
-        marks=("CV MAE 311.9", "14.7%", "21.8%", "51.2%"),
+        marks=("CV MAE 309.8", "30.2%", "15.0%", "41.0%"),
     ),
     Shot(
         "r10_rq2_table",
@@ -154,7 +154,7 @@ RENT_SHOTS = [
         outputs={62: (1,), 64: (0, 1)},
         hide_input=(62, 64),
         width=1100,
-        marks=("-8.106", "-3.463", "0.0223", "364.6"),
+        marks=("-8.651", "-1.123", "0.0239", "360.8"),
     ),
     Shot("r11_rq2_plot", RENT, (63,), outputs={63: (1,)}, hide_input=(63,)),
     Shot(
@@ -165,7 +165,7 @@ RENT_SHOTS = [
         hide_input=(75,),
         width=1100,
         css=cols(11),
-        marks=("256.019", "34.617", "-2.620", "1.979"),
+        marks=("256.908", "30.119", "-1.410", "0.529"),
     ),
     Shot("r13_quantiles", RENT, (79,), hide_input=(79,)),
     Shot(
@@ -176,7 +176,7 @@ RENT_SHOTS = [
         hide_input=(85,),
         width=1100,
         css=cols(14) + hide(3, 5, 6, 10, 11, 13),
-        marks=("0.799", "981.223", "803.254"),
+        marks=("0.796", "965.676", "808.023"),
     ),
     Shot(
         "r15_rq3",
@@ -185,7 +185,7 @@ RENT_SHOTS = [
         outputs={86: (0,), 89: (0,)},
         hide_input=(86, 89),
         width=1100,
-        marks=("10 of 12 cells pass", "981 vs 802 CHF"),
+        marks=("9 of 12 cells pass", "966 vs 787 CHF"),
     ),
     Shot(
         "r16_textmodel",
@@ -194,7 +194,7 @@ RENT_SHOTS = [
         outputs={93: (0,), 94: (0,)},
         hide_input=(93, 94),
         width=1100,
-        marks=("35.022", "248.211", "823.725"),
+        marks=("30.249", "249.353", "820.271"),
     ),
     Shot(
         "r17_r2",
@@ -203,7 +203,7 @@ RENT_SHOTS = [
         hide_input=(101,),
         width=1150,
         css=cols(9),
-        marks=("0.797", "0.840", "0.852"),
+        marks=("0.799", "0.833", "0.844"),
     ),
     Shot(
         "r18_shap",
@@ -211,7 +211,7 @@ RENT_SHOTS = [
         (103, 104),
         outputs={103: (0,)},
         hide_input=(103, 104),
-        marks=("base value 1,745 CHF",),
+        marks=("base value 1,742 CHF",),
     ),
     Shot(
         "r19_errors",
@@ -220,10 +220,10 @@ RENT_SHOTS = [
         outputs={109: (1,)},
         hide_input=(109,),
         css=rows(11),
-        marks=("375.8", "563.2", "-257.6"),
+        marks=("366.4", "554.5", "-264.6"),
     ),
     Shot(
-        "r20_summary", RENT, (130,), hide_input=(130,), width=1250, marks=("RQ2", "RQ1->app", "RQ3")
+        "r20_summary", RENT, (131,), hide_input=(131,), width=1250, marks=("RQ2", "RQ1->app", "RQ3")
     ),
 ]
 
@@ -250,7 +250,7 @@ QOLI_SHOTS = [
         (8,),
         code_lines={8: (0, 10)},
         width=1100,
-        marks=("19,880 objects in 1,606 municipalities", "346,837 hectares"),
+        marks=("19,711 objects in 1,602 municipalities", "346,837 hectares"),
     ),
     Shot("q2_indicators", QOLI, (14,), hide_input=(14,)),
     Shot(
@@ -286,10 +286,10 @@ QOLI_SHOTS = [
         hide_input=(32,),
         width=1100,
         css=cols(8),
-        marks=("-0.014", "-0.055", "0.367", "-0.736"),
+        marks=("-0.014", "-0.055", "0.368", "-0.736"),
     ),
     Shot("q7_maps", QOLI, (45,), outputs={45: (0,)}, hide_input=(45,)),
-    Shot("q8_value", QOLI, (42,), hide_input=(42,), css=rows(6), marks=("+0.28", "Cham")),
+    Shot("q8_value", QOLI, (42,), hide_input=(42,), css=rows(6), marks=("+0.28", "Gibloux")),
 ]
 
 EXTRA_SHOTS = [

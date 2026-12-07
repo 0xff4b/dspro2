@@ -23,11 +23,11 @@ SCRIPTS: dict[str, list[tuple[str, str]]] = {
         (
             "At the mid-term we promised five things. Left the plan, right what we "
             "delivered. We collected our own Comparis data and froze a test set. The text "
-            "features worked: 12 percent lower error. GPBoost was tested once on the test "
+            "features worked: 10 percent lower error. GPBoost was tested once on the test "
             "set. The quality-of-life index passed two of four validity checks. The app "
             "runs; only the public deployment is still open. New since the mid-term are "
             "purchase prices, listing photos and four more experiments.",
-            "Data 26.10.–25.11.2026. Text −34.6 CHF (−11.9 %). Building ID for 80.3 % of the "
+            "Data 26.10.–25.11.2026. Text −30.1 CHF (−10.5 %). Building ID for 80.3 % of the "
             "rental listings.",
         )
     ],
@@ -82,12 +82,12 @@ SCRIPTS: dict[str, list[tuple[str, str]]] = {
     "answers": [
         (
             "To sum up the research questions. One, text: supported, the description lowers "
-            "the error by 35 francs. Two, spatial model: not supported, LightGBM stays. "
+            "the error by 30 francs. Two, spatial model: not supported, LightGBM stays. "
             "Three, ranges: partly, they keep the 80 percent promise but are not narrower. "
             "Four, quality of life: partly, the ranking is stable but only two of four "
             "validity checks pass. Five, usability: still open. Bottom row: from the rule "
-            "of thumb at 398 francs to 256 with our text model.",
-            "All numbers on the frozen test set of 4,305 apartments.",
+            "of thumb at 392 francs to 257 with our text model.",
+            "All numbers on the frozen test set of 4,267 apartments.",
         )
     ],
     "lessons": [

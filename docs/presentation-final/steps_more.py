@@ -46,7 +46,7 @@ QOLI_STEPS = [
         "QoLI 1 · Where do we measure?",
         "Units of the quality-of-life index (RQ4)",
         (
-            ("19,880 flats", "Apartments with a precise coordinate in 1,606 municipalities."),
+            ("19,711 flats", "Apartments with a precise coordinate in 1,602 municipalities."),
             ("346,837 hectares", "Every inhabited 100 m cell of Switzerland is the reference."),
         ),
         "Quality of life is measured where people live, not at postcode centroids.",
@@ -152,7 +152,7 @@ QOLI_STEPS = [
         "Where do you get more for your money?",
         (
             ("ρ +0.28", "Quality of life and rent per m² are only weakly linked."),
-            ("Cham", "Lowest value score: expensive for its index."),
+            ("Gibloux", "Lowest value score: from its low index, not its rent."),
         ),
         "A high value score is a hint to look closer, not a verdict.",
         "The value score combines the QoLI percentile with the reversed price percentile "

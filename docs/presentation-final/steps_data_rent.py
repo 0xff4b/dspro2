@@ -132,11 +132,11 @@ DATA = [
             ("31,669", "Rentals with a monthly price and coordinates."),
             ("27,707", "One row per flat after deduplication."),
             ("24,152", "After the domain rules (area, rent, rooms)."),
-            ("23,515", "After outliers; minus 504 non-market rents and 987 houses = 22,024."),
+            ("23,515", "After outliers; minus 718 non-market rents and 981 houses = 21,816."),
         ),
         "Every removal is logged: the funnel is reproducible.",
         "The cleaning log is our audit trail and goes straight into the report. In the end "
-        "22,024 apartments remain for the model.",
+        "21,816 apartments remain for the model.",
     ),
     NbStep(
         "d7_dspro1",
@@ -146,7 +146,7 @@ DATA = [
         "What did the new source change?",
         (
             ("DSPRO1: 9,384", "One Rentumo snapshot from April 2026."),
-            ("Comparis: 22,024", "2.3 times more flats, 1,630 instead of 1,186 municipalities."),
+            ("Comparis: 21,816", "2.3 times more flats, 1,630 instead of 1,186 municipalities."),
             ("99 % with text", "DSPRO1 had no descriptions at all."),
         ),
         "Similar rent level, more data, better coverage, and finally text.",
@@ -198,8 +198,8 @@ RENT_STEPS = [
         "Step 3 · Choose the population",
         "Which objects do we model?",
         (
-            ("22,024 apartments", "This is the population we train and evaluate on."),
-            ("987 houses out", "Houses and villas are another product: R² 0.55 instead of 0.80."),
+            ("21,816 apartments", "This is the population we train and evaluate on."),
+            ("981 houses out", "Houses and villas are another product: R² 0.55 instead of 0.80."),
         ),
         "A clear population makes the error meaningful.",
         "Houses made up only 4 % of the objects but a third of the squared error. They now "
@@ -214,7 +214,7 @@ RENT_STEPS = [
         (
             ("Training: 13,388", "The model learns here; tuning uses grouped 5-fold CV."),
             ("Calibration: 4,331", "Used only to calibrate the 80 % intervals."),
-            ("Test: 4,305", "Frozen hold-out, opened once for the final numbers."),
+            ("Test: 4,267", "Frozen hold-out, opened once for the final numbers."),
             (
                 "Grouped + spatial folds",
                 "Copies of a flat never sit on both sides; spatial folds hold out municipalities.",
@@ -231,10 +231,10 @@ RENT_STEPS = [
         "§12 Baselines",
         "Step 5 · The landlord's rule of thumb",
         "What is the bar to beat?",
-        (("Test MAE CHF 398", "Median CHF per m² of the municipality times living area."),),
-        "Every model has to clearly beat CHF 398 per month.",
+        (("Test MAE CHF 392", "Median CHF per m² of the municipality times living area."),),
+        "Every model has to clearly beat CHF 392 per month.",
         "The naive baseline needs no machine learning. MAE means: on average the estimate is "
-        "398 francs off the asking rent.",
+        "392 francs off the asking rent.",
     ),
     NbStep(
         "r6_dspro1_leak",
@@ -275,8 +275,8 @@ RENT_STEPS = [
         "Step 8 · Location via target encoding",
         "How much is location worth?",
         (
-            ("LightGBM-TE: 306.6", "Flat and building data, coordinates, rent level of the area."),
-            ("No location: 347.5", "Location is worth about CHF 41 of error."),
+            ("LightGBM-TE: 302.4", "Flat and building data, coordinates, rent level of the area."),
+            ("No location: 344.3", "Location is worth about CHF 42 of error."),
             ("DSPRO1 recipe: 314.6", "Even with clean kNN features the old recipe loses."),
         ),
         "LightGBM-TE becomes our base model S0.",
@@ -290,7 +290,7 @@ RENT_STEPS = [
         "Step 9 · GPBoost, the spatial challenger",
         "Can a spatial model do better? (RQ2)",
         (
-            ("CV MAE 311.9", "Close to, but not better than, LightGBM-TE (306.6)."),
+            ("CV MAE 309.8", "Close to, but not better than, LightGBM-TE (302.4)."),
             ("Canton 14.7 %", "Share of variance explained by the canton effect."),
             ("Spatial 21.8 %", "Nearby flats share a smooth price surface."),
             ("Residual 51.2 %", "Half of the variance belongs to the single flat."),
@@ -306,13 +306,13 @@ RENT_STEPS = [
         "Step 10 · RQ2: the paired test",
         "GPBoost or LightGBM-TE?",
         (
-            ("−8.1 CHF", "GPBoost is significantly worse overall."),
+            ("−8.7 CHF", "GPBoost is significantly worse overall."),
             ("Sparse: −3.5", "No advantage in municipalities with < 5 flats."),
             ("Moran's I 0.022", "But its errors cluster less in space (0.034)."),
             ("Unseen: 364.6", "For new municipalities GPBoost wins (390.3)."),
         ),
         "RQ2 not supported: LightGBM-TE stays.",
-        "Both models are tested on the same 4,305 flats, with bootstrap confidence intervals. "
+        "Both models are tested on the same 4,267 flats, with bootstrap confidence intervals. "
         "GPBoost is only useful for municipalities the model has never seen.",
     ),
     NbStep(
@@ -326,7 +326,7 @@ RENT_STEPS = [
             ("Naive far behind", "Every learned model beats the rule of thumb by about CHF 100."),
             ("Green ≈ orange", "LightGBM-TE and GPBoost overlap in every bucket."),
         ),
-        "Same picture as the mid-term pilot, now on 22,024 Comparis flats.",
+        "Same picture as the mid-term pilot, now on 21,816 Comparis flats.",
         "This is the plot from the mid-term, now with the final data. The spatial model "
         "still buys no accuracy in sparse municipalities.",
         marked=0,
@@ -338,8 +338,8 @@ RENT_STEPS = [
         "Step 12 · RQ1: does the listing text help?",
         "Adding text features stage by stage",
         (
-            ("S1: CHF 256", "Keywords + TF-IDF of the description."),
-            ("−34.6 CHF", "11.9 % better than without text, significant."),
+            ("S1: CHF 257", "Keywords + TF-IDF of the description."),
+            ("−30.1 CHF", "10.5 % better than without text, significant."),
             ("Embeddings: −2.6", "Sentence embeddings add nothing on top."),
             ("Rules: +2.0", "Rule-based attributes: small, not significant."),
         ),
@@ -371,9 +371,9 @@ RENT_STEPS = [
         "Step 14 · RQ3: calibrate the 80 % interval",
         "Does the range keep its promise?",
         (
-            ("Coverage 79.9 %", "Mondrian CQR holds the promised 80 % on the test set."),
-            ("Width CHF 981", "Average width of the 80 % range."),
-            ("Constant band: 803", "A single ± band is narrower at the same coverage …"),
+            ("Coverage 79.6 %", "Mondrian CQR holds the promised 80 % on the test set."),
+            ("Width CHF 966", "Average width of the 80 % range."),
+            ("Constant band: 808", "A single ± band is narrower at the same coverage …"),
         ),
         "… but is it fair to every flat? Next slide.",
         "Conformal calibration uses the calibration set to stretch or shrink the quantile "
@@ -388,10 +388,10 @@ RENT_STEPS = [
         "Fair to every group? Narrower?",
         (
             (
-                "10 of 12 cells pass",
+                "9 of 12 cells pass",
                 "All language × price cells hold 80 % except two small Italian-speaking ones.",
             ),
-            ("981 vs 802 CHF", "Wider than a constant band: hypothesis not supported."),
+            ("966 vs 787 CHF", "Wider than a constant band: hypothesis not supported."),
         ),
         "But the constant band covers only 54.8 % of the most expensive flats; ours 79.4 %.",
         "Both hypotheses fail formally. The value is fairness: a constant band is far too "
@@ -404,9 +404,9 @@ RENT_STEPS = [
         "Step 16 · The text model in the app",
         "What does the tenant get?",
         (
-            ("−35.0 CHF", "The served text model beats S0 on all 4,305 test flats."),
+            ("−30.2 CHF", "The served text model beats S0 on all 4,267 test flats."),
             ("MAE 248", "With a usable description (≥ 50 characters)."),
-            ("Width 824", "Narrower intervals (968 before); coverage 78.6 %."),
+            ("Width 820", "Narrower intervals (952 before); coverage 79.0 %."),
         ),
         "Text pasted in the app → text model; otherwise S0.",
         "The research winner S1 is rebuilt as a model the app can serve, with its own "
@@ -419,9 +419,9 @@ RENT_STEPS = [
         "Step 17 · How much do we explain?",
         "R² on the frozen test set",
         (
-            ("S0: R² 0.797", "Structure and location explain 80 % of the variance."),
-            ("Text: 0.840", "The description adds four points."),
-            ("+ Photos: 0.852", "Photos add a little more (research only)."),
+            ("S0: R² 0.799", "Structure and location explain 80 % of the variance."),
+            ("Text: 0.833", "The description adds three points."),
+            ("+ Photos: 0.844", "Photos add a little more (research only)."),
         ),
         "The rest sits in the expensive tail.",
         "R² tells how much of the rent differences we explain. The bootstrap intervals show "
@@ -434,7 +434,7 @@ RENT_STEPS = [
         "Step 18 · Why this estimate?",
         "SHAP explains each prediction",
         (
-            ("Start: CHF 1,745", "Every estimate starts at the average training rent."),
+            ("Start: CHF 1,742", "Every estimate starts at the average training rent."),
             ("Area pushes most", "Then district and municipality rent level and rooms."),
             ("One dot = one flat", "Red = high feature value; right = higher rent."),
         ),
@@ -465,9 +465,9 @@ RENT_STEPS = [
         "Step 20 · The notebook's own verdict",
         "Decision log at the end of the notebook",
         (
-            ("RQ2", "LightGBM-TE beats GPBoost by CHF 8.1."),
-            ("RQ1 → app", "Text model served: MAE 256, −12.1 % vs S0."),
-            ("RQ3", "Coverage 79.9 %; 10 of 12 cells; wider than a constant band."),
+            ("RQ2", "LightGBM-TE beats GPBoost by CHF 8.7."),
+            ("RQ1 → app", "Text model served: MAE 257, −10.5 % vs S0."),
+            ("RQ3", "Coverage 79.6 %; 9 of 12 cells; wider than a constant band."),
         ),
         "Every number on the last slides comes from this run.",
         "The last cell prints the answers to the research questions, so report and slides "

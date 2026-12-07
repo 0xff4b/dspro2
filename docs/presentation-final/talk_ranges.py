@@ -125,25 +125,25 @@ def rq3(deck: Deck) -> None:
         "The 80 % range keeps its promise, but it is wide",
         f"{PIPE} §18–19 (quantile models and conformal calibration, test set)",
     )
-    big_number(s, LEFT, 2.0, 3.6, "79.9 %", "of test flats lie inside their 80 % range", BLACK, 54)
-    big_number(s, 4.9, 2.0, 3.6, "10 of 12", "groups (region × price level) reach 80 %", BLACK, 54)
+    big_number(s, LEFT, 2.0, 3.6, "79.6 %", "of test flats lie inside their 80 % range", BLACK, 54)
+    big_number(s, 4.9, 2.0, 3.6, "9 of 12", "groups (region × price level) reach 80 %", BLACK, 54)
     big_number(
-        s, 8.95, 2.0, 3.5, "CHF 981", "average width, wider than one fixed band (803)", RED, 54
+        s, 8.95, 2.0, 3.5, "CHF 966", "average width, wider than one fixed band (808)", RED, 54
     )
     chip(s, LEFT, 5.0, 3.2, "RQ3: partly", LIGHT_ORANGE, RGBColor(0x6B, 0x45, 0x00))
     say(
         s,
         "Research question 3: can we trust these ranges? We promised 80 percent. On the test "
-        "set 79.9 percent of the flats are inside their range, so the promise holds. It also "
-        "holds in 10 of 12 groups, when we split by language region and price level; the two "
+        "set 79.6 percent of the flats are inside their range, so the promise holds. It also "
+        "holds in 9 of 12 groups, when we split by language region and price level; the three "
         "misses are small Italian-speaking groups. But our hypothesis was also that the "
         "ranges are narrower than one fixed plus-minus band, and that is not the case: on "
-        "average they are 981 francs wide. So RQ3 is partly supported: reliable, but not "
+        "average they are 966 francs wide. So RQ3 is partly supported: reliable, but not "
         "sharper.",
         "Method: Mondrian conformalized quantile regression (CQR), calibrated separately per "
         "language region × predicted price band. The constant band reaches the same coverage "
-        "with width 803, but it is unfair: too wide for cheap and too narrow for expensive "
-        "flats. Text model in the app: width 824, coverage 78.6 %.",
+        "with width 808, but it is unfair: too wide for cheap and too narrow for expensive "
+        "flats. Text model in the app: width 820, coverage 79.0 %.",
     )
 
 
@@ -204,7 +204,7 @@ def why(deck: Deck) -> None:
         "the average flat. The rent level and the size of the municipality push it up by 6 "
         "percent each, because Bern is an expensive city. Over all flats, size is the "
         "strongest driver, then the location.",
-        "TreeSHAP on 2,000 test flats; base value CHF 1,745 (geometric mean training rent). "
+        "TreeSHAP on 2,000 test flats; base value CHF 1,742 (geometric mean training rent). "
         "Order of mean |SHAP|: area, district rent level, rooms, municipality rent level, "
         "year built. The notebook plot is in the backup.",
     )

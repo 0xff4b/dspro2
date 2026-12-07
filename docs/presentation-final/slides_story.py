@@ -32,7 +32,7 @@ from pptx.slide import Slide
 
 AGENDA = [
     "The Question and the Mid-Term",
-    "Data: 75,420 Listings → 22,024 Flats",
+    "Data: 75,420 Listings → 21,816 Flats",
     "Rent Model (RQ1, RQ2)",
     "Price Ranges and Explanations (RQ3)",
     "Purchase Prices and Quality of Life (RQ4)",
@@ -122,7 +122,7 @@ def recap(deck: Deck) -> None:
     rows = [
         ("Comparis data", "75,420 listings, frozen test set"),
         ("Text features (RQ1)", "Text lowers the error by 12 %"),
-        ("GPBoost (RQ2, RQ3)", "Tested once on 4,305 flats"),
+        ("GPBoost (RQ2, RQ3)", "Tested once on 4,267 flats"),
         ("QoLI validation (RQ4)", "2 of 4 checks hold"),
         ("Dash app + deployment", "App runs; public deployment open"),
     ]
@@ -149,7 +149,7 @@ def recap(deck: Deck) -> None:
         s,
         "Left the plan from the mid-term, right what happened. Everything planned is "
         "done except the public deployment. Details: data 26.10.–25.11. with a frozen train / "
-        "calibration / test split; text −34.6 CHF (−11.9 %); building ID for 86.6 % of the "
+        "calibration / test split; text −30.1 CHF (−10.5 %); building ID for 87 % of the "
         "flats. In addition we tested six ideas that were "
         "not in the plan; they come in section six.",
     )
@@ -433,12 +433,12 @@ def rent_map(deck: Deck) -> None:
         "Where is rent expensive?",
         "Median net rent per m² and month, units with at least 20 flats",
         "rent_ppsqm_map",
-        ("Zug CHF 40, Geneva 36", "Jura CHF 13.5", "Median CHF 21.2"),
-        "Location alone triples the price per m².",
-        "Median asking net rent per m² of the 22,024 apartments (all splits). Left: the 225 "
+        ("Zug CHF 36.5, Geneva 36", "Jura CHF 13.5", "Median CHF 21.1"),
+        "Location alone almost triples the price per m².",
+        "Median asking net rent per m² of the 21,816 apartments (all splits). Left: the 223 "
         "municipalities with at least 20 flats, right: 127 of 144 districts. Grey: fewer than "
-        "20 flats (data licence) or none. Canton medians: Zug 40.2, Geneva 36.2, Zurich 31.5; "
-        "Jura 13.5, Neuchâtel 15.6; Ticino 19.5. This is why the model needs the location "
+        "20 flats (data licence) or none. Canton medians: Zug 36.5, Geneva 36.2, Zurich 31.2; "
+        "Jura 13.5, Neuchâtel 15.6; Ticino 19.4. This is why the model needs the location "
         "(target encodings of canton, district and municipality plus coordinates).",
     )
 
@@ -450,13 +450,13 @@ def error_map(deck: Deck) -> None:
         "Where does the base model miss?",
         "Test error (MAPE) of S0 = LightGBM-TE, units with at least 20 test flats",
         "error_region_map",
-        ("Ticino 18.3 %", "Valais 19.7 %", "German part 13.5 %"),
+        ("Ticino 17.9 %", "Valais 20.1 %", "German part 13.5 %"),
         "Fewer flats, larger error: the south is hardest.",
-        "Mean absolute error in % of the actual rent on the frozen test set (4,305 flats) for "
-        "the base model S0 (LightGBM with target encodings, test MAE CHF 291). Language "
-        "regions: German 13.5 %, French 14.4 %, Italian 18.2 %. Cantons: Valais 19.7 %, "
-        "Ticino 18.3 %, Lucerne 16.8 %; Zug 22.6 % rests on only 25 test flats. Fribourg "
-        "10.1 % and Basel-Land 10.6 % are best. The Italian region has the fewest training "
+        "Mean absolute error in % of the actual rent on the frozen test set (4,267 flats) for "
+        "the base model S0 (LightGBM with target encodings, test MAE CHF 287). Language "
+        "regions: German 13.5 %, French 14.3 %, Italian 17.7 %. Cantons: Valais 20.1 %, "
+        "Ticino 17.9 %, Lucerne 16.0 %; Zug 29.3 % rests on only 21 test flats. Fribourg "
+        "10.2 % and Basel-Land 10.9 % are best. The Italian region has the fewest training "
         "flats (9 %) and many holiday and lake properties, so similar flats differ more in "
         "price. The Mondrian intervals are calibrated per language region and widen there.",
     )

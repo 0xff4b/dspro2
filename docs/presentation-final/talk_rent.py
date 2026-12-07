@@ -71,7 +71,7 @@ def data_funnel(deck: Deck) -> None:
     s = statement(
         deck,
         "Data",
-        "From 75,420 listings to 22,024 flats",
+        "From 75,420 listings to 21,816 flats",
         f"{CLEAN} §2–9 and {PIPE} §4–6 (cleaning log)",
     )
     rows = [
@@ -90,13 +90,13 @@ def data_funnel(deck: Deck) -> None:
         "rentals with a monthly rent and a location. Comparis collects ads from many portals, "
         "so the same flat appears several times; we keep each flat once. Then we drop "
         "impossible values, like 5 square metres or a rent of CHF 50, and extreme prices per "
-        "square metre. At the end we keep apartments only, no houses and no shared rooms. "
-        "22,024 flats are left. Every removed row is written to a log, so the funnel can be "
-        "checked.",
+        "square metre. At the end we keep apartments only, no houses, no shared rooms and no "
+        "serviced flats priced per stay. 21,816 flats are left. Every removed row is written "
+        "to a log, so the funnel can be checked.",
         "Duplicates: 2,344 flats were on several portals. Domain rules removed 3,555 rows "
         "(mostly missing area: 3,299). Price-per-m² outliers: 637. Houses and villas "
-        "excluded: 987. Shared flats and cooperative flats are marked, not mixed with market "
-        "rents.",
+        "excluded: 981. Shared, cooperative and 214 serviced or short-stay flats are marked, "
+        "not mixed with market rents.",
     )
 
 
@@ -249,7 +249,7 @@ def error_ladder(deck: Deck) -> None:
         deck,
         "Rent model",
         "Each idea makes the error smaller",
-        f"{PIPE} §12, §13, §17 (frozen test set, 4,305 flats)",
+        f"{PIPE} §12, §13, §17 (frozen test set, 4,267 flats)",
     )
     text(
         s,
@@ -262,24 +262,24 @@ def error_ladder(deck: Deck) -> None:
         color=GREY,
     )
     rows = [
-        ("Rule of thumb", 398, LIGHT_GREY_BAR),
+        ("Rule of thumb", 392, LIGHT_GREY_BAR),
         ("Last semester (DSPRO1)", 304, LIGHT_GREY_BAR),
-        ("LightGBM + location", 291, PALE),
-        ("+ listing text", 256, BLACK),
+        ("LightGBM + location", 287, PALE),
+        ("+ listing text", 257, BLACK),
     ]
     hbars(s, rows, y=TOP + 0.55, label_w=4.0, row_h=1.0, size=20)
     say(
         s,
-        "Our measure is the average error in francs, the MAE. CHF 256 means: on average our "
-        "estimate is 256 francs away from the asking rent. The rule of thumb, price per "
-        "square metre of the municipality times the size, is off by 398. Last semester's "
+        "Our measure is the average error in francs, the MAE. CHF 257 means: on average our "
+        "estimate is 257 francs away from the asking rent. The rule of thumb, price per "
+        "square metre of the municipality times the size, is off by 392. Last semester's "
         "model, tested honestly, 304. Our base model is LightGBM, a fast tree model, plus "
-        "the rent level of the area: 291. And when the model also reads the description of "
-        "the listing, the error drops to 256. That is our best model and the one in the "
+        "the rent level of the area: 287. And when the model also reads the description of "
+        "the listing, the error drops to 257. That is our best model and the one in the "
         "app.",
         "Base model S0 = LightGBM with coordinates and out-of-fold target encoding of canton, "
         "district and municipality, tuned with Optuna (60 trials). Without location the CV "
-        "error is 347.5 instead of 306.6. R² on the test set: 0.797 (S0), 0.840 (text).",
+        "error is 344.3 instead of 302.4. R² on the test set: 0.799 (S0), 0.833 (text).",
     )
 
 
@@ -298,7 +298,7 @@ def rq2(deck: Deck) -> None:
     text(s, LEFT, TOP + 0.45, 7.5, 0.4, "All test flats", size=18, bold=True)
     hbars(
         s,
-        [("LightGBM", 291, BLACK), ("GPBoost", 299, PALE)],
+        [("LightGBM", 287, BLACK), ("GPBoost", 296, PALE)],
         y=TOP + 0.9,
         label_w=2.0,
         w=7.6,
@@ -330,13 +330,13 @@ def rq2(deck: Deck) -> None:
         s,
         "Research question 2 asked: is a spatial model better? GPBoost combines boosting with "
         "a smooth price map over Switzerland, so nearby flats can share information. We "
-        "compared both models on the same test flats. Overall GPBoost is 8 francs worse, and "
+        "compared both models on the same test flats. Overall GPBoost is 9 francs worse, and "
         "that difference is significant. It only wins for municipalities the model has never "
         "seen, which is rare in practice. So RQ2 is not supported, and LightGBM stays.",
-        "Exact: LightGBM-TE 290.6 vs GPBoost 298.7 (−8.1 CHF, bootstrap CI excludes 0). "
-        "Sparse municipalities (< 5 flats): −3.5, no advantage. Unseen municipalities: 364.6 "
-        "(GPBoost) vs 390.3. GPBoost variance split: canton 14.7 %, spatial 21.8 %, residual "
-        "51.2 %. Its errors cluster slightly less in space (Moran's I 0.022 vs 0.034).",
+        "Exact: LightGBM-TE 287.0 vs GPBoost 295.7 (−8.7 CHF, bootstrap CI excludes 0). "
+        "Sparse municipalities (< 5 flats): −1.1, no advantage. Unseen municipalities: 360.8 "
+        "(GPBoost) vs 374.3. GPBoost variance split: canton 30.2 %, spatial 15.0 %, residual "
+        "41.0 %. Its errors cluster slightly less in space (Moran's I 0.024 vs 0.032).",
     )
 
 
@@ -393,12 +393,12 @@ def rq1_text(deck: Deck) -> None:
         "The model turns the text into word features: which words appear, and how unusual "
         "they are. One important detail: we replace prices, names and phone numbers in the "
         "text with placeholders, otherwise the model could simply read the rent from the "
-        "text. Result: the error drops by 35 francs, 12 percent, and the gain is "
+        "text. Result: the error drops by 30 francs, 10 percent, and the gain is "
         "significant. So RQ1 is supported.",
-        "Text stages on the test set: S0 290.6 → S1 (keywords + TF-IDF) 256.0 (−34.6, "
-        "bootstrap CI 26.7–42.5). Sentence embeddings on top: −2.6 (no gain). Rule-based "
-        "attributes: +2.0, not significant. A fused neural network was clearly worse "
-        "(CV 314.5). Price leak in the demo texts: 100 % before, 0 % after anonymising. The "
+        "Text stages on the test set: S0 287.0 → S1 (keywords + TF-IDF) 256.9 (−30.1, "
+        "bootstrap CI 22.7–38.1). Sentence embeddings on top: −1.4 (no gain). Rule-based "
+        "attributes: +0.5, not significant. A fused neural network was clearly worse "
+        "(CV 313.7). Price leak in the demo texts: 100 % before, 0 % after anonymising. The "
         "word premiums are raw medians (not causal): with a lake view the median CHF/m² is "
         "about 21 % higher. Some words even go the other way (balcony −5 %, garage −6 %), "
         "because they are typical of cheaper suburban flats.",
