@@ -267,6 +267,28 @@ def test_cv_folds_are_group_disjoint(objects: pd.DataFrame) -> None:
         assert sorted(np.concatenate([va for _, va in folds])) == list(range(len(objects)))
 
 
+def test_portal_features_keeps_structured_columns_and_drops_constants() -> None:
+    df = pd.DataFrame(
+        {
+            "floor": [1.0, np.nan],
+            "renovation_year": [2000.0, np.nan],
+            "balcony_count": [0.0, 1.0],
+            "area_from_gwr": [1.0, 0.0],
+            "has_lift": [0.0, 1.0],
+            "has_pool": [0.0, 0.0],
+            "is_quiet": [1.0, 1.0],
+            "is_house": [0.0, 1.0],
+            "is_flat_share": [0.0, 1.0],
+            "area": [50.0, 60.0],
+        }
+    )
+    cols = data.portal_features(df)
+    assert cols[:4] == ["floor", "renovation_year", "balcony_count", "area_from_gwr"]
+    assert {"has_lift", "is_quiet"} <= set(cols)
+    assert "has_pool" not in cols  # never present: pure noise for the trees
+    assert {"is_house", "is_flat_share", "area"} & set(cols) == set()
+
+
 def test_add_engineered_features_on_one_row() -> None:
     row = pd.DataFrame([{"area": 70.0, "rooms": 3.5, "year_built": 2030, "apartments": 0}])
     out = data.add_engineered_features(row.assign(east=2_601_000.0, north=1_200_000.0))

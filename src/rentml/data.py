@@ -85,6 +85,12 @@ COORDS = ["east", "north"]
 ROT_COORDS = ["rot45_x", "rot45_y"]
 _LV95_ORIGIN = (2_600_000.0, 1_200_000.0)
 
+# Structured portal fields that describe the flat itself (known at listing time). They are not
+# GWR inputs the app can read, hence a separate block for the listing-level model.
+PORTAL_COLUMNS = ("floor", "renovation_year", "balcony_count", "area_from_gwr")
+PORTAL_FLAG_PREFIXES = ("has_", "is_")
+PORTAL_FLAG_EXCLUDE = ("is_flat_share", "is_house")  # not a flat attribute (regime / product)
+
 Folds = list[tuple[np.ndarray, np.ndarray]]
 
 
@@ -422,6 +428,32 @@ def spatial_cv_folds(df: pd.DataFrame, n_splits: int = 5) -> Folds:
     """CV folds that hold out whole municipalities (positions into ``df``)."""
     splitter = GroupKFold(n_splits=n_splits, shuffle=True, random_state=RANDOM_STATE)
     return list(splitter.split(df, groups=df["municipality_id"]))
+
+
+def portal_features(df: pd.DataFrame, min_share: float = 0.01) -> list[str]:
+    """Structured portal columns usable as model features (``floor``, lift, parking, ...).
+
+    Keeps :data:`PORTAL_COLUMNS` plus the boolean ``has_*``/``is_*`` flags that occur for at
+    least ``min_share`` of the rows. ``is_house`` and ``is_flat_share`` are excluded: with the
+    apartment population (:func:`rentml.comparis.rent_population`) the first is constant and
+    the second describes the market regime, not the flat.
+
+    Args:
+        df: Objects with the portal columns.
+        min_share: Minimum share of non-zero rows for a boolean flag to enter the model.
+
+    Returns:
+        Column names in a stable order that exist in ``df``.
+    """
+    flags = sorted(
+        c
+        for c in df.columns
+        if c.startswith(PORTAL_FLAG_PREFIXES)
+        and c not in PORTAL_FLAG_EXCLUDE
+        and pd.api.types.is_numeric_dtype(df[c])
+        and float(df[c].mean()) >= min_share
+    )
+    return [c for c in (*PORTAL_COLUMNS, *flags) if c in df.columns]
 
 
 def add_engineered_features(df: pd.DataFrame, reference_year: int = REFERENCE_YEAR) -> pd.DataFrame:
