@@ -7,7 +7,7 @@ from sklearn.linear_model import Ridge
 from sklearn.model_selection import KFold
 
 from rentml.folds import encoded_fold_predictions, extend_frozen_split, fold_predictions
-from rentml.models import make_lgbm, make_te_lgbm
+from rentml.models import make_lgbm, make_te_lgbm, price_weights
 
 
 def _data(n: int = 400, seed: int = 42) -> tuple[pd.DataFrame, np.ndarray]:
@@ -45,6 +45,34 @@ def test_non_lgbm_model_and_single_fold_run_sequentially() -> None:
     assert [len(p) for p in preds] == [len(v) for _, v in folds]
     one = fold_predictions(lambda: make_lgbm({"n_estimators": 10}), X[["area"]], y, folds[:1])
     assert len(one) == 1 and np.isfinite(one[0]).all()
+
+
+def test_sample_weight_matches_a_sequential_fit_per_fold() -> None:
+    X, y = _data()
+    X = X[["area", "rooms"]]
+    folds = list(KFold(3, shuffle=True, random_state=0).split(X))
+    w = price_weights(np.exp(y))
+    preds = fold_predictions(lambda: make_lgbm({"n_estimators": 25}), X, y, folds, sample_weight=w)
+    for pred, (tr, va) in zip(preds, folds, strict=True):
+        expected = (
+            make_lgbm({"n_estimators": 25})
+            .fit(X.iloc[tr], y[tr], sample_weight=w[tr])
+            .predict(X.iloc[va])
+        )
+        np.testing.assert_allclose(pred, expected, rtol=1e-12)  # threads change the summation
+
+
+def test_sample_weight_length_is_checked() -> None:
+    X, y = _data(120)
+    folds = list(KFold(3, shuffle=True, random_state=0).split(X))
+    with pytest.raises(ValueError, match="weights for"):
+        fold_predictions(
+            lambda: make_lgbm({"n_estimators": 5}),
+            X[["area"]],
+            y,
+            folds,
+            sample_weight=np.ones(5),
+        )
 
 
 def test_encoded_fold_predictions_match_a_sequential_loop() -> None:

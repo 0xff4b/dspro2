@@ -24,9 +24,22 @@ MAX_THREADS_PER_FOLD = 2
 
 
 class _Regressor(Protocol):
-    def fit(self, X: pd.DataFrame, y: np.ndarray) -> object: ...
+    def fit(self, X: pd.DataFrame, y: np.ndarray, **kwargs: object) -> object: ...
 
     def predict(self, X: pd.DataFrame) -> np.ndarray: ...
+
+
+def weight_kwargs(model: object, weights: np.ndarray | None) -> dict[str, np.ndarray]:
+    """Fit keyword for row weights: plain for LightGBM, ``<step>__sample_weight`` in a Pipeline.
+
+    scikit-learn pipelines do not route an unprefixed ``sample_weight`` to their final step
+    (metadata routing is off in this project), so the step name has to be part of the key.
+    """
+    if weights is None:
+        return {}
+    if isinstance(model, Pipeline):
+        return {f"{model.steps[-1][0]}__sample_weight": weights}
+    return {"sample_weight": weights}
 
 
 def _lgbm_step(model: object) -> lgb.LGBMModel | None:
@@ -40,6 +53,7 @@ def fold_predictions(
     y: np.ndarray,
     folds: Folds,
     parallel: bool = True,
+    sample_weight: np.ndarray | None = None,
 ) -> list[np.ndarray]:
     """Validation predictions of a fresh ``factory()`` model per ``(train, val)`` fold.
 
@@ -53,10 +67,13 @@ def fold_predictions(
         y: Target as an array.
         folds: Positional ``(train, val)`` index pairs.
         parallel: False forces the sequential loop.
+        sample_weight: Optional row weights (same length as ``y``), sliced per training fold.
 
     Returns:
         One prediction array per fold, in fold order.
     """
+    if sample_weight is not None and len(sample_weight) != len(y):
+        raise ValueError(f"{len(sample_weight)} weights for {len(y)} rows")
     n_folds = len(folds)
     # More than 2 threads per fold lost time in benchmarks (OpenMP teams contend for cores).
     threads = max(1, min(MAX_THREADS_PER_FOLD, (os.cpu_count() or 1) // max(n_folds, 1)))
@@ -66,7 +83,8 @@ def fold_predictions(
         model = factory()
         if use_threads:
             _lgbm_step(model).set_params(n_jobs=threads)
-        model.fit(X.iloc[train_idx], y[train_idx])
+        weights = None if sample_weight is None else sample_weight[train_idx]
+        model.fit(X.iloc[train_idx], y[train_idx], **weight_kwargs(model, weights))
         return np.asarray(model.predict(X.iloc[val_idx]))
 
     if not use_threads:

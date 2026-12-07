@@ -361,6 +361,89 @@ def interval_score(y: np.ndarray, lo: np.ndarray, hi: np.ndarray, alpha: float =
     return float(np.mean(np.asarray(hi) - lo + 2.0 / alpha * miss))
 
 
+def log_normal_factor(y_log: np.ndarray, pred_log: np.ndarray) -> float:
+    """``exp(sigma^2 / 2)``: log-normal mean factor from the residual variance of the log model.
+
+    An L2 model on ``log rent`` predicts the conditional median; the expected rent — the
+    R^2-optimal point estimate and what the app should show as "expected rent" — is
+    ``median * exp(sigma^2 / 2)``. Fitted on the calibration split and stored as
+    ``metadata["point_correction"]`` (applied by :func:`predict_frame`).
+    """
+    resid = np.asarray(y_log, float) - np.asarray(pred_log, float)
+    return float(np.exp(np.mean(resid**2) / 2.0))
+
+
+def fit_bundle(
+    encoder: TransformerMixin,
+    point_model: object,
+    X_train: pd.DataFrame,
+    y_train_log: np.ndarray,
+    X_calib: pd.DataFrame,
+    y_calib_log: np.ndarray,
+    lang_region: Sequence[str],
+    *,
+    params: dict[str, object] | None = None,
+    monotone: Sequence[int] | None = None,
+    groups: Sequence[object] | None = None,
+    metadata: dict[str, object] | None = None,
+    levels: Sequence[float] = QUANTILE_LEVELS,
+    alpha: float = ALPHA,
+    min_group_size: int = MIN_MONDRIAN_GROUP,
+    validation_fraction: float = 0.2,
+    random_state: int = RANDOM_STATE,
+) -> "RentModelBundle":
+    """Quantile models, Mondrian CQR and the mean correction around a fitted point model.
+
+    One call per app variant: the monotone quantile models are refitted on the variant's matrix,
+    the intervals are calibrated on the calibration rows (Mondrian cells language region ×
+    predicted band) and the log-normal mean factor is fitted on the same rows. The caller keeps
+    the fitted ``encoder`` and ``point_model``; this function only adds what the bundle needs.
+
+    Args:
+        encoder: Fitted transformer from raw rows to ``X_train``/``X_calib``.
+        point_model: Fitted log-rent model (LightGBM) of the variant.
+        X_train: Model matrix of the training objects.
+        y_train_log: Log rent of the training objects.
+        X_calib: Model matrix of the calibration objects.
+        y_calib_log: Log rent of the calibration objects.
+        lang_region: Language region per calibration object (Mondrian cells).
+        params: LightGBM parameters of the quantile models (default: ``QUANTILE_PARAMS``).
+        monotone: Monotone constraints per column of ``X_train``.
+        groups: Object ids of the training rows (keeps an object in one validation split).
+        metadata: Stored in the bundle (variant name, feature columns, lgbm parameters, ...);
+            ``point_correction`` is always added from the calibration residuals.
+        levels: Quantile levels of the interval model.
+        alpha: Two-sided conformal level (0.2 for a nominal 80 % interval).
+        min_group_size: Calibration objects a Mondrian cell needs before it is used.
+        validation_fraction: Share of the training rows used for early stopping per level.
+        random_state: Seed of the quantile models.
+
+    Returns:
+        The fitted bundle, ready to serve via :func:`predict_frame`.
+    """
+    quantile = MonotoneQuantileLGBM(
+        levels=levels,
+        params=QUANTILE_PARAMS | (params or {}),
+        monotone=monotone,
+        validation_fraction=validation_fraction,
+        random_state=random_state,
+    ).fit(X_train, y_train_log, groups=groups)
+    q_calib = quantile.predict(X_calib)
+    cutpoints = fit_band_cutpoints(quantile_columns(q_calib, quantile.levels_, (MEDIAN,))[:, 0])
+    lo, q50, hi = quantile_columns(q_calib, quantile.levels_, (0.1, MEDIAN, 0.9)).T
+    cells = pd.DataFrame(
+        {
+            "lang_region": pd.Series(lang_region).astype(str).to_numpy(),
+            "band": assign_band(q50, cutpoints),
+        }
+    )
+    calibrator = CQR(alpha, min_group_size).fit(lo, hi, np.asarray(y_calib_log, float), cells)
+    meta = dict(metadata or {})
+    meta["point_correction"] = log_normal_factor(y_calib_log, point_model.predict(X_calib))
+    meta.setdefault("interval_levels", calibrator.levels)
+    return RentModelBundle(encoder, point_model, quantile, calibrator, cutpoints, metadata=meta)
+
+
 @dataclass
 class RentModelBundle:
     """Everything the app needs to serve estimates, intervals, the rent check and the what-if.
@@ -371,18 +454,44 @@ class RentModelBundle:
         quantile_model: Fitted :class:`MonotoneQuantileLGBM`.
         calibrator: :class:`CQR` fitted on the quantile model's calibration predictions.
         band_cutpoints: Log-scale cutpoints of the predicted-rent band (q50 of the quantiles).
-        metadata: Free-form info (version, data source, metrics, disclaimer).
-        text_variant: Bundle of the text model, served for rows with a usable description
-            (``rentml.text_model.select_bundle``); ``None`` serves this bundle for every row.
+        metadata: Free-form info (version, data source, metrics, ``variant``, ``portal_cols``,
+            ``vector_cols``, disclaimer).
+        text_variant: Text model, served for rows with a usable description.
+        portal_variant: Model with the listing's structured fields (floor, lift, ...).
+        text_portal_variant: Text model plus the structured fields.
+        photo_variant: Text model plus structured fields and the photo vectors.
+        The variants are chosen by :func:`rentml.text_model.select_bundle`; ``None`` means the
+        variant was not trained in this run and the next best bundle answers.
     """
 
     encoder: TransformerMixin
-    point_model: lgb.LGBMRegressor
+    point_model: object  # log-rent regressor; a ``rentml.models.TailBlend`` or a LightGBM
     quantile_model: MonotoneQuantileLGBM
     calibrator: CQR
     band_cutpoints: np.ndarray
     metadata: dict[str, object] = field(default_factory=dict)
     text_variant: "RentModelBundle | None" = None
+    portal_variant: "RentModelBundle | None" = None
+    text_portal_variant: "RentModelBundle | None" = None
+    photo_variant: "RentModelBundle | None" = None
+
+    def variants(self) -> dict[str, "RentModelBundle"]:
+        """The named variants of this bundle, ``S0`` (the bundle itself) first.
+
+        Old bundles that predate a variant simply do not contain it; ``getattr`` keeps them
+        loadable instead of failing on the missing field.
+        """
+        out = {"S0": self}
+        for name, attr in (
+            ("text", "text_variant"),
+            ("portal", "portal_variant"),
+            ("text_portal", "text_portal_variant"),
+            ("photos", "photo_variant"),
+        ):
+            variant = getattr(self, attr, None)
+            if variant is not None:
+                out[name] = variant
+        return out
 
     def save(self, path: Path) -> Path:
         """Write the bundle with joblib."""
@@ -410,8 +519,13 @@ def predict_frame(bundle: RentModelBundle, raw_frame: pd.DataFrame) -> pd.DataFr
     band = assign_band(q50, bundle.band_cutpoints)
     groups = pd.DataFrame({"lang_region": raw_frame["lang_region"].to_numpy(), "band": band})
     lo, hi, cell = calibrator.predict(q_lo, q_hi, groups)
+    correction = float(bundle.metadata.get("point_correction", 1.0))  # median -> mean
     out = pd.DataFrame(
-        {"expected": np.exp(bundle.point_model.predict(X)), "lo": np.exp(lo), "hi": np.exp(hi)},
+        {
+            "expected": np.exp(bundle.point_model.predict(X)) * correction,
+            "lo": np.exp(lo),
+            "hi": np.exp(hi),
+        },
         index=raw_frame.index,
     )
     for j, level in enumerate(model.levels_):

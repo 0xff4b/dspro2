@@ -9,11 +9,16 @@ from sklearn.model_selection import KFold
 from rentml.models import (
     GPBoostRegressor,
     NaiveMunicipalityBaseline,
+    TailBlend,
+    _chf_error,
     fit_predict_cv,
     global_importance,
+    log_blend,
     make_lgbm,
     make_te_lgbm,
     monotone_vector,
+    price_weights,
+    tail_blend,
     top_drivers,
     tree_shap,
     tune_lgbm_optuna,
@@ -199,6 +204,73 @@ def test_gpboost_reuses_cov_pars(gpb_model: GPBoostRegressor, df: pd.DataFrame) 
     assert model.booster_.gp_model.get_cov_pars(format_pandas=True).iloc[0].to_numpy() == (
         pytest.approx(gpb_model.cov_.drop("error_variance").to_numpy())
     )
+
+
+def test_price_weights_are_quadratic_and_centred() -> None:
+    y = np.array([1000.0, 2000.0, 3000.0])
+    w = price_weights(y)
+    np.testing.assert_allclose(w, [0.25, 1.0, 2.25])
+    assert np.median(w) == pytest.approx(1.0)
+    np.testing.assert_allclose(price_weights(y, power=1.0), [0.5, 1.0, 1.5])
+    with pytest.raises(ValueError, match="positive"):
+        price_weights(y, power=0.0)
+    with pytest.raises(ValueError, match="rents"):
+        price_weights(np.array([1000.0, 0.0]))
+
+
+def test_log_blend_is_the_weighted_geometric_mean() -> None:
+    a, b = np.array([100.0, 200.0]), np.array([400.0, 800.0])
+    np.testing.assert_allclose(log_blend([a, b]), [200.0, 400.0])
+    np.testing.assert_allclose(
+        log_blend([a, b], weights=[1.0, 3.0]), np.exp((np.log(a) + 3 * np.log(b)) / 4)
+    )
+    with pytest.raises(ValueError, match="non-negative"):
+        log_blend([a, b], weights=[1.0, -1.0])
+
+
+def test_tail_blend_routes_only_above_the_gate() -> None:
+    class Fixed:
+        def __init__(self, values: object) -> None:
+            self.values = np.asarray(values, float)
+            self.calls = 0
+
+        def predict(self, X: pd.DataFrame) -> np.ndarray:
+            self.calls += 1
+            return np.broadcast_to(self.values, (len(X),))[: len(X)]
+
+    X = pd.DataFrame({"a": [1.0, 2.0, 3.0]})
+    tail = Fixed(4.0)
+    blend = TailBlend(Fixed([1.0, 2.0, 3.0]), tail, threshold=2.5, weight=0.5)
+    np.testing.assert_allclose(blend.predict(X), [1.0, 2.0, 3.5])
+    assert tail.calls == 1  # only the routed row reaches the tail model
+    flat = TailBlend(Fixed([1.0, 2.0, 3.0]), Fixed(9.0), threshold=99.0, weight=1.0)
+    np.testing.assert_allclose(flat.predict(X), [1.0, 2.0, 3.0])
+
+
+def test_tail_blend_gate_is_a_calibration_quantile() -> None:
+    class Fixed:
+        def predict(self, X: pd.DataFrame) -> np.ndarray:
+            return np.asarray(X["a"], float) + 7.0
+
+    base, tail = Fixed(), Fixed()
+    X = pd.DataFrame({"a": np.arange(10.0)})
+    blend = tail_blend(base, tail, X, weight=0.5, gate_quantile=0.6)
+    assert blend.threshold == pytest.approx(7.0 + 5.4) and blend.weight == 0.5
+    assert isinstance(blend, TailBlend)
+    with pytest.raises(ValueError, match="weight"):
+        tail_blend(base, tail, X, weight=0.0)
+    with pytest.raises(ValueError, match="gate_quantile"):
+        tail_blend(base, tail, X, gate_quantile=1.0)
+
+
+def test_chf_error_on_the_metric_scale() -> None:
+    y = np.array([1000.0, 2000.0])
+    pred_log = np.log(np.array([1100.0, 1900.0]))
+    assert _chf_error("MAE", y, pred_log) == pytest.approx(100.0)
+    assert _chf_error("RMSE", y, pred_log) == pytest.approx(100.0)
+    assert _chf_error("R2", y, pred_log) == pytest.approx(-(1.0 - 20000.0 / 500000.0))
+    with pytest.raises(ValueError, match="metric must be"):
+        _chf_error("MAPE", y, pred_log)
 
 
 def test_shap_importance_and_drivers(df: pd.DataFrame) -> None:
