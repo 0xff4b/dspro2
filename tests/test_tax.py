@@ -6,7 +6,7 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from rentml import models
+from rentml import models, tax
 from rentml.config import CANTON_ABBR
 from rentml.tax import (
     F_TAX_2026,
@@ -18,6 +18,7 @@ from rentml.tax import (
     load_burden_cantons,
     load_capital_multipliers,
     load_municipal_multipliers,
+    load_tax_levels_2026,
     multiplier_change,
     municipal_tax_table,
     parse_multiplier,
@@ -240,3 +241,30 @@ def test_add_tax_features_joins_the_2026_levels(burden_xlsx: Path) -> None:
     listings = pd.DataFrame({"municipality_id": [3, 4], "canton": ["ZH", "BE"]})
     out = add_tax_features(listings, table, levels_2026=levels)
     assert out.loc[0, F_TAX_2026[1]] == 0.5 and np.isnan(out.loc[1, F_TAX_2026[0]])
+
+
+def test_load_tax_levels_2026_reads_the_cached_sources(
+    tmp_path: Path, burden_xlsx: Path, multipliers_xlsx: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    columns = ["id", "bfsId", "name", "canton", "incomeCanton", "incomeCity", "communeIndex"]
+    rows = [[1, i, f"M{i}", "ZH" if i <= 3 else "BE", 100, 100 + 10 * i, None] for i in (1, 3, 4)]
+    municipalities = tmp_path / "municipalities.json"
+    pd.Series({"columns": columns, "rows": rows}).to_json(municipalities)
+    calls: list[Path] = []
+
+    def fake_download(url: str, target: Path, headers: dict | None = None) -> Path:
+        calls.append(target)
+        return burden_xlsx
+
+    corr = pd.DataFrame({"initial_id": [1, 2, 3, 4, 5], "terminal_id": [1, 1, 3, 4, 5]})
+    monkeypatch.setattr(tax, "download", fake_download)
+    monkeypatch.setattr(tax, "fetch_commune_correspondence", lambda *args: corr)
+    monkeypatch.setattr(tax, "fetch_multipliers", lambda folder: multipliers_xlsx)
+    monkeypatch.setattr(tax, "fetch_municipal_multipliers", lambda folder: municipalities)
+    out = load_tax_levels_2026(tmp_path)
+    assert out.index.tolist() == [1, 3, 4] and list(out.columns) == F_TAX_2026
+    assert calls[0].parent == tmp_path / "qoli"
+    assert out.loc[4, "tax_income_muni_rel_pct_2026"] == 0.0  # alone in its canton
+    assert (
+        out.loc[1, "tax_income_muni_rel_pct_2026"] < 0 < out.loc[3, "tax_income_muni_rel_pct_2026"]
+    )

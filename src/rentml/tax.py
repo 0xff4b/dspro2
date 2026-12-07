@@ -26,7 +26,13 @@ import pandas as pd
 
 from rentml import evaluation, models
 from rentml.config import CANTON_ABBR, N_BOOTSTRAP, download
-from rentml.qoli_data import HTTP_HEADERS, load_tax_burden, remap_municipalities
+from rentml.qoli_data import (
+    HTTP_HEADERS,
+    SOURCES,
+    fetch_commune_correspondence,
+    load_tax_burden,
+    remap_municipalities,
+)
 
 MULTIPLIERS_URL = (
     "https://www.estv.admin.ch/dam/de/sd-web/FZNWlk7WvHJA/steuerfuesse-np-1995-2026.xlsx"
@@ -224,6 +230,32 @@ def tax_levels_2026(
         "tax_income_canton_pct_2026": level,
         "tax_income_muni_rel_pct_2026": level * (relative - 1),
     })  # fmt: skip
+
+
+def load_tax_levels_2026(external: Path) -> pd.DataFrame:
+    """:func:`tax_levels_2026` from the cached sources, downloading what is missing.
+
+    Reads the ESTV 2018 burden and the BFS correspondence from ``external/qoli``, the ESTV
+    multipliers and the steuerlandschaft.ch table from ``external/tax``.
+
+    Args:
+        external: Folder of the external sources (``rentml.config.EXTERNAL``).
+
+    Returns:
+        :data:`F_TAX_2026` per ``municipality_id`` (current BFS number).
+    """
+    qoli_dir, tax_dir = external / "qoli", external / "tax"
+    source = SOURCES["tax"]
+    burden = download(source.url, qoli_dir / source.filename, headers=HTTP_HEADERS)
+    communes = fetch_commune_correspondence(
+        "01-01-2018", "01-01-2026", qoli_dir / "bfs_communes_2018_2026.csv"
+    )
+    capitals = fetch_multipliers(tax_dir)
+    change = multiplier_change(
+        load_capital_multipliers(capitals, 2018), load_capital_multipliers(capitals, 2026)
+    )
+    multipliers = load_municipal_multipliers(fetch_municipal_multipliers(tax_dir))
+    return tax_levels_2026(municipal_tax_table(burden, communes), multipliers, change)
 
 
 def load_burden_cantons(xlsx: Path, profile: str = "Ledig") -> pd.Series:
