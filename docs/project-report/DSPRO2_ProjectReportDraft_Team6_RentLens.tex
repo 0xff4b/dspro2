@@ -45,7 +45,7 @@
 \vspace{4mm}
 {\large Elias Martinelli and Timo Schlumpf\par}
 {\normalsize Team 6 \textperiodcentered{} Autumn semester 2026\par}
-{\normalsize Supervisor: Dr Elena Nazarenko \hfill 4 December 2026\par}
+{\normalsize Supervisor: Dr Elena Nazarenko \hfill 7 December 2026\par}
 \vspace{7mm}
 \subhead{Abstract}
 A household comparing rental listings needs to know how unusual an asking rent is for a particular dwelling. RentLens estimates the advertised monthly net rent, places an offer within a property-specific range and describes the quality of the location. We evaluated the rent models on 4,267 held-out apartments from the October–November 2026 Comparis collection.
@@ -185,6 +185,9 @@ Nine of the twelve language-region \ensuremath{\times} predicted-band cells were
 \subhead{Errors relevant to the tenant check}
 For the S0 fallback model the median absolute error was CHF 179 and R\textsuperscript{2} was 0.799. Mean absolute error was CHF 254 in the German-speaking region, CHF 324 in the French-speaking region and CHF 366 in the Italian-speaking region. It ranged from CHF 171 in the lowest actual rent quartile to CHF 554 in the highest, where predictions averaged CHF 265 below the asking rent and the calibrated interval is CHF 1,746 wide. A fixed threshold for labelling a listing expensive would obscure both the size and the direction of those errors.
 
+{\centering\includegraphics[width=\linewidth,height=5.2cm,keepaspectratio]{comparis/error_region_map.png}\par}\nopagebreak
+{\small\textbf{Figure 3.} Mean absolute percentage error of S0 on the test set by district (left) and canton (right); grey units have fewer than 20 test objects. MAPE was 13.5\% in the German-speaking, 14.3\% in the French-speaking and 17.7\% in the Italian-speaking region. Valais (20.1\%) and Ticino (17.9\%) are the weakest large cantons; the dark value for Zug (29.3\%) rests on 21 test objects. Boundaries, lakes and relief from swisstopo. Comparis run of 7 December 2026.\par}
+
 
 \subhead{What the municipal quality-of-life index measures}
 The 5 December QoLI analysis applies the four-dimension index to 19,711 Comparis rental apartments and compares them with 8,155 Rentumo objects. The Comparis set contains the market-rent apartments without 2,144 located only by a municipality or postcode centroid and 208 serviced or short-stay flats priced per stay. Modelled road noise exceeds a legal limit for 11\% of residents, close to the federal figure of 8.5\%. The reference grid covers 346,837 inhabited hectares and 2,110 municipalities. The property samples determine how many municipalities have enough observations for the rent criterion.
@@ -213,14 +216,14 @@ The optional value score combines the percentile rank of location quality with t
 
 \carry{Interpreting the results}
 \subhead{Reading a dwelling estimate alongside a location profile}
-For a given dwelling, the application can explain which observed features moved its estimate. In Figure 3, floor area makes the largest average contribution for the 2,000 test objects examined. Room count and district also matter. The spread of points shows why one average CHF premium for an extra room would be misleading. The contributions describe the fitted model and cannot establish the effect of changing a dwelling.
+For a given dwelling, the application can explain which observed features moved its estimate. In Figure 4, floor area makes the largest average contribution for the 2,000 test objects examined. Room count and district also matter. The spread of points shows why one average CHF premium for an extra room would be misleading. The contributions describe the fitted model and cannot establish the effect of changing a dwelling.
 
 {\centering\includegraphics[width=\linewidth,height=5.9cm,keepaspectratio]{comparis/shap_importance_beeswarm.png}\par}\nopagebreak
-{\small\textbf{Figure 3.} Contributions to the LightGBM-TE estimate on the Comparis data. The left panel ranks mean absolute contributions. Each point on the right is one object’s contribution on the log-rent scale. Comparis run of 7 December 2026.\par}
-Figure 4 shows why two municipalities with similar total scores can suit different households. Transport and amenities describe access. Noise and green space describe other aspects of the environment. Comparing the four component scores preserves information that disappears in the overall rank.
+{\small\textbf{Figure 4.} Contributions to the LightGBM-TE estimate on the Comparis data. The left panel ranks mean absolute contributions. Each point on the right is one object’s contribution on the log-rent scale. Comparis run of 7 December 2026.\par}
+Figure 5 shows why two municipalities with similar total scores can suit different households. Transport and amenities describe access. Noise and green space describe other aspects of the environment. Comparing the four component scores preserves information that disappears in the overall rank.
 
 {\centering\includegraphics[width=\linewidth,height=7.3cm,keepaspectratio]{comparis/qoli_dimension_maps.png}\par}\nopagebreak
-{\small\textbf{Figure 4.} Municipal component scores. Lighter colours indicate more favourable conditions on the 0–100 scale. Data from ARE, BAFU, BFS and © OpenStreetMap contributors. Municipal boundaries, lakes, glaciers and relief from swisstopo (swissBOUNDARIES3D, swissTLMRegio, swissALTIRegio). QoLI run of 6 December 2026.\par}
+{\small\textbf{Figure 5.} Municipal component scores. Lighter colours indicate more favourable conditions on the 0–100 scale. Data from ARE, BAFU, BFS and © OpenStreetMap contributors. Municipal boundaries, lakes, glaciers and relief from swisstopo (swissBOUNDARIES3D, swissTLMRegio, swissALTIRegio). QoLI run of 6 December 2026.\par}
 
 \clearpage
 
@@ -253,7 +256,7 @@ On the new split we matched the April Rentumo snapshot against all Comparis spli
 We embedded listing photos with two frozen image encoders, CLIP ViT-B/32 and DINOv2-S. We averaged the vectors by listing, then derived an out-of-fold ridge estimate of log price per m\textsuperscript{2}, principal components and an image count. Objects without usable photos retained the corresponding baseline estimate. The ablation used an ensemble of three seeds on matched objects. Its test errors measure the contribution of photos under that protocol. The separate Dash integration selects from the fitted variants available at runtime.
 
 {\centering\includegraphics[width=\linewidth,height=5.5cm,keepaspectratio]{screenshots/photo_holdout.png}\par}\nopagebreak
-{\small\textbf{Figure 5.} Browser screenshot of the saved hold-out output in the listing-photo notebook, 3 December. The text reports the rerun of 4 December. The displayed columns give the reference error, the error with photos, the paired gain, confidence limits and relative gain. Rental errors are monthly CHF and purchase errors are CHF per property.\par}
+{\small\textbf{Figure 6.} Browser screenshot of the saved hold-out output in the listing-photo notebook, 3 December. The text reports the rerun of 4 December. The displayed columns give the reference error, the error with photos, the paired gain, confidence limits and relative gain. Rental errors are monthly CHF and purchase errors are CHF per property.\par}
 
 On the 4,495-object test set, photos reduced S0 MAE from CHF 316.3 to 287.2. Against a stronger baseline that already used descriptions, the reduction was CHF 11.3, from CHF 276.1 to 264.7 (95\% CI 6.2–16.2). On 5,820 sale properties, combining text and photos reduced purchase-price MAE from CHF 231,018 to 215,810. These results suggest that photos capture aspects of condition or finish that descriptions omit.
 
@@ -274,7 +277,7 @@ With the 2026 multipliers, the municipal deviation lowered rental MAE by CHF 1.5
 The aerial pilot used swisstopo SWISSIMAGE crops centred on precise property locations, covering 224 m and 560 m across. Usable images covered 88.7\% of rental training objects and 89.2\% of test objects. In grouped three-fold cross-validation (one seed), combining both scales reduced S0 rental MAE by CHF 2.50 (95\% CI 0.54 to 4.70). Once listing photos were available, the additional gain was CHF 0.25 (CI $-$1.32 to 1.89). For entirely unseen municipalities, error rose by CHF 0.47 (CI for the gain $-$2.03 to 1.11). The small gain depends on which features and locations the baseline already covers.
 
 {\centering\includegraphics[width=\linewidth,height=5.0cm,keepaspectratio]{aerial/cv_segments_fast.png}\par}\nopagebreak
-{\small\textbf{Figure 6.} Percentage change in rental MAE from adding aerial features to S0 in grouped cross-validation. Positive values indicate smaller error. Urban municipalities improved by 1.52\% and rural municipalities by 0.20\%. The subgroup results are descriptive.\par}
+{\small\textbf{Figure 7.} Percentage change in rental MAE from adding aerial features to S0 in grouped cross-validation. Positive values indicate smaller error. Urban municipalities improved by 1.52\% and rural municipalities by 0.20\%. The subgroup results are descriptive.\par}
 
 \subhead{Can an aerial image identify a garden or pool?}
 A second pilot examined 9,799 houses for sale; 58.1\% had a precise position and a usable crop. A pixel rule found a pool on 4.1\% of the crops, but on only 40 of the 268 houses whose advert mentioned one, and 192 visible pools went unmentioned. Median vegetation cover within 25 m was 45.7\% when the advert mentioned a garden (459 houses) and 43.6\% when it did not (5,235). Adding aerial features to purchase-price models with portal attributes raised MAE by CHF 183 in three-fold cross-validation (95\% CI for the gain $-$558 to 220).
@@ -306,14 +309,14 @@ In grouped five-fold cross-validation with three seeds, adding the neighbour blo
 
 \section{Application and conclusions}
 \subhead{Using RentLens}
-The tenant selects an address and a dwelling, checks the registered floor area and room count, and enters the advertised net rent. The result gives a verdict, a percentile and the main model drivers. The landlord view returns a central 25th-to-75th percentile asking-price band and shows how the estimate changes with floor area. Both views can collect optional floor and amenity details and, with a compatible model bundle, up to six listing photos.
+The tenant selects an address and a dwelling, checks the registered floor area and room count, and enters the advertised net rent. The result gives a verdict, a percentile, the main drivers, the attributes found in the description and a location score for the surrounding hectare. The landlord view returns a central 25th-to-75th percentile asking-price band and shows how the estimate changes with floor area. Both views can collect optional floor and amenity details and, with a compatible model bundle, up to six listing photos.
 
-In Figure 8, a 75 m\textsuperscript{2} flat at Bundesplatz 1 in Bern asking CHF 2,150 lies inside the modelled 80\% interval of CHF 1,627–2,828, so the verdict is “within the expected range”. This compares the offer with modelled asking rents, so a tenant would still verify ancillary costs, dwelling condition and comparability. The municipality profile answers a different question about location preferences.
+In Figure 9, a 75 m\textsuperscript{2} flat at Bundesplatz 1 in Bern asking CHF 2,150 is checked with a short description. The text model recognises a lift and a balcony, estimates CHF 2,073 and places the offer inside the 80\% interval of CHF 1,631–2,638, so the verdict is “within the expected range”. This compares the offer with modelled asking rents, so a tenant would still verify ancillary costs, dwelling condition and comparability. The location profile answers a different question.
 
-The served bundle contains S0 and the text variant; the app checks for a photo model first, then text plus details, text alone, details alone and S0. The tenant's text needs at least 50 usable characters after anonymisation. Blank amenity fields stay unknown. It uses the selected model for the what-if curve. The result names the variant used. The Comparis map shows median net asking rent per square metre at canton, district and municipality level where at least 20 objects are available.
+The served bundle contains S0 and the text variant; the app checks for a photo model first, then text plus details, text alone, details alone and S0. The tenant's text needs at least 50 usable characters after anonymisation. Blank amenity fields stay unknown. The what-if curve uses the selected model, and the result names it. The Comparis map shows median net asking rent per square metre at canton, district and municipality level where at least 20 objects are available.
 
 \subhead{Conclusions and priorities for the final submission}
-The selected model depends on the information available. S0 performed well for another listing in the observed market, and GPBoost transferred better to entirely unseen municipalities by CHF 25.7. In the tenant check, listing text improved the point estimate by CHF 35.0 and shortened the interval by CHF 144 at a slightly lower coverage. Its lower coverage warrants monitoring. Restricting the population to apartments removed a product the model represented poorly. Photographs added predictive information even alongside text in offline tests. The photo-enabled app path still needs an end-to-end check with a matching trained bundle. The municipal index replicated across two sources and remains most useful when users can inspect its component scores.
+The selected model depends on the information available. S0 performed well for another listing in the observed market, and GPBoost transferred better to entirely unseen municipalities by CHF 13.5. In the tenant check, listing text improved the point estimate by CHF 30.2 and shortened the interval by CHF 132 at 0.8 points lower coverage. Restricting the population to apartments removed a product the model represented poorly. Photographs added predictive information even alongside text in offline tests. The photo-enabled app path still needs an end-to-end check with a matching trained bundle. The municipal index replicated across two sources and remains most useful when users can inspect its component scores.
 
 \textbf{Check text leakage and recalibration.} Review the flagged numbers in descriptions and repeat the text comparison with stronger masking. Measure text-model coverage by language region and price band on a later collection.
 
@@ -328,12 +331,12 @@ The selected model depends on the information available. S0 performed well for a
 \subhead{Tenant and landlord inputs}
 {\centering
 \begin{minipage}[t]{.485\linewidth}\vspace{0pt}\centering
-\includegraphics[width=\linewidth]{screenshots/tenant.png}
+\includegraphics[width=\linewidth,height=10.5cm,keepaspectratio]{screenshots/tenant.png}
 \end{minipage}\hfill
 \begin{minipage}[t]{.485\linewidth}\vspace{0pt}\centering
-\includegraphics[width=\linewidth]{screenshots/landlord.png}
+\includegraphics[width=\linewidth,height=10.5cm,keepaspectratio]{screenshots/landlord.png}
 \end{minipage}\par}
-{\small\textbf{Figure 7.} Browser captures of the revised Dash forms in two local configurations. Left: the tenant form with the S0/text configuration and a synthetic description. Right: the lower part of the landlord form, showing floor, amenities and the photo upload. The right-hand capture exercises the interface configuration only. Neither capture contains an uploaded property photo or a prediction.\par}
+{\small\textbf{Figure 8.} Browser captures of the Dash forms on 7 December 2026 in two local configurations. Left: the tenant form with the served S0/text bundle and a synthetic description; this bundle has no listing-detail or photo variant, so the form says so. Right: the lower part of the landlord form with the preview bundle, which shows floor, amenities and the photo upload. The right-hand capture exercises the interface only. Neither capture contains an uploaded property photo.\par}
 
 The two forms illustrate how the same address can support different estimates. A tenant can paste a description. A landlord can tick a lift or specify a floor. With photo inputs enabled, the app computes CLIP and DINOv2 vectors locally and averages them across the uploaded files. It uses temporary files during embedding and removes them when processing finishes. The text benchmark of 4 December and the three-seed photo experiment provide separate estimates of prediction error.
 
@@ -345,11 +348,11 @@ The two forms illustrate how the same address can support different estimates. A
 \begin{minipage}[t]{.49\linewidth}\vspace{0pt}\centering
 \includegraphics[width=\linewidth]{screenshots/landlord_result.png}
 \end{minipage}\par}
-{\small\textbf{Figure 8.} Result views for the same address. Left: the tenant check for a 75 m\textsuperscript{2} flat and an asking rent of CHF 2,150 — verdict, 80\% interval, estimate, market percentile, central asking band, main model drivers and the municipal index. Right: the landlord view for 85 m\textsuperscript{2} and 4 rooms — asking band, calibrated interval and the what-if over floor area. Both captures come from the Dash app with the Comparis bundle of 4 December 2026.\par}
+{\small\textbf{Figure 9.} Result views for the same address. Left: the tenant check for a 75 m\textsuperscript{2} flat with a description and an asking rent of CHF 2,150 — verdict, 80\% interval, estimate, market percentile, central asking band, main model drivers, attributes recognised in the text and the location index of the surrounding hectare. Right: the landlord view for 85 m\textsuperscript{2} and 4 rooms without a description — asking band CHF 2,006–2,707, calibrated interval CHF 1,740–3,050 and the what-if over floor area. Both captures come from the Dash app with the Comparis bundle of 7 December 2026 (session \texttt{20261207-125027}).\par}
 
 \subhead{Market map in the app}
 {\centering\includegraphics[width=\linewidth]{screenshots/map.png}\par}
-{\small\textbf{Figure 9.} Map view of the app: median net asking rent per m\textsuperscript{2} by canton. The district and municipality levels are available in the same view, and areas with fewer than 20 listings stay grey. Boundaries from swissBOUNDARIES3D 2026-01; basemap © OpenStreetMap contributors, © CARTO.\par}
+{\small\textbf{Figure 10.} Map view of the app: median net asking rent per m\textsuperscript{2} by canton. The district and municipality levels are available in the same view, and areas with fewer than 20 listings stay grey. Boundaries from swissBOUNDARIES3D 2026-01; basemap © OpenStreetMap contributors, © CARTO.\par}
 
 
 \clearpage
