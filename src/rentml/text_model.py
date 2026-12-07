@@ -189,15 +189,51 @@ def make_text_te_lgbm(
     return Pipeline([("encode", encode), ("model", make_lgbm(params, monotone))])
 
 
-def select_bundle(bundle: RentModelBundle, raw_row: pd.DataFrame) -> RentModelBundle:
-    """The text variant if every row has a usable description, otherwise ``bundle`` (S0).
+# Structured listing fields the app can ask for (a subset of ``rentml.data.portal_features``;
+# the model ignores columns it did not see in training, so the union over the variants is used).
+PORTAL_COLS = (
+    "floor", "balcony_count", "has_lift", "has_balconies", "has_terraces",
+    "has_parking_indoor", "has_parking_outdoor", "has_garden", "has_fireplace", "has_cellar",
+    "has_dishwasher", "has_washingmachine", "is_brightly", "is_quiet", "is_central", "is_sunny",
+)  # fmt: skip
+PHOTO_PREFIXES = ("clipv_", "dinov_")
 
-    Bundles written before the text variant existed have no ``text_variant`` attribute.
+
+def has_portal_details(raw_row: pd.DataFrame) -> bool:
+    """True where at least one structured listing field is filled in."""
+    cols = [c for c in PORTAL_COLS if c in raw_row]
+    return bool(cols) and bool(raw_row[cols].notna().any().any())
+
+
+def has_photo_features(raw_row: pd.DataFrame) -> bool:
+    """True where the row carries photo vectors (or a positive photo count)."""
+    counts = pd.to_numeric(raw_row.get("n_images"), errors="coerce")
+    if counts is not None and bool((counts > 0).any()):
+        return True
+    return any(
+        c.startswith(PHOTO_PREFIXES) and bool(raw_row[c].notna().any()) for c in raw_row.columns
+    )
+
+
+def select_bundle(bundle: RentModelBundle, raw_row: pd.DataFrame) -> RentModelBundle:
+    """Best bundle for the inputs in ``raw_row``: photos > text+portal > text > portal > S0.
+
+    Variants that were not trained in the run are skipped, so an app with a bundle from before
+    the listing fields existed keeps serving the text or S0 model. The photo model is only
+    served when photo vectors travel with the row (:func:`has_photo_features`).
     """
-    variant = getattr(bundle, "text_variant", None)
-    if variant is None or TEXT_COL not in raw_row or not usable_text(raw_row[TEXT_COL]).all():
-        return bundle
-    return variant
+    variants = bundle.variants()
+    if "photos" in variants and has_photo_features(raw_row):
+        return variants["photos"]
+    text_ok = TEXT_COL in raw_row and bool(usable_text(raw_row[TEXT_COL]).all())
+    portal_ok = has_portal_details(raw_row)
+    if text_ok and portal_ok and "text_portal" in variants:
+        return variants["text_portal"]
+    if text_ok and "text" in variants:
+        return variants["text"]
+    if portal_ok and "portal" in variants:
+        return variants["portal"]
+    return bundle
 
 
 def with_description(

@@ -116,6 +116,32 @@ def test_select_bundle_routes_on_usable_text() -> None:
     assert select_bundle(old, with_text) is old
 
 
+def test_select_bundle_ladder_uses_details_and_photos() -> None:
+    base = _stub_bundle("s0")
+    base.text_variant = _stub_bundle("text")
+    base.portal_variant = _stub_bundle("portal")
+    base.text_portal_variant = _stub_bundle("text+portal")
+    base.photo_variant = _stub_bundle("photos")
+    assert select_bundle(base, pd.DataFrame({TEXT_COL: [FILLER]})).metadata["version"] == "text"
+    details = pd.DataFrame({TEXT_COL: ["kurz"], "floor": [2.0]})
+    assert select_bundle(base, details).metadata["version"] == "portal"
+    both = pd.DataFrame({TEXT_COL: [FILLER], "has_lift": [1.0], "floor": [np.nan]})
+    assert select_bundle(base, both).metadata["version"] == "text+portal"
+    photo = pd.DataFrame({TEXT_COL: [FILLER], "has_lift": [1.0], "n_images": [2.0]})
+    assert select_bundle(base, photo).metadata["version"] == "photos"
+    vectors = pd.DataFrame({TEXT_COL: [FILLER], "clipv_0": [0.5]})
+    assert select_bundle(base, vectors).metadata["version"] == "photos"
+    assert select_bundle(base, pd.DataFrame({"area": [70.0]})) is base
+
+
+def test_select_bundle_skips_variants_that_were_not_trained() -> None:
+    base = _stub_bundle("s0")
+    base.portal_variant = _stub_bundle("portal")
+    both = pd.DataFrame({TEXT_COL: [FILLER], "has_lift": [1.0]})
+    # no text variant in this run: the details still count, the text is ignored
+    assert select_bundle(base, both).metadata["version"] == "portal"
+
+
 def test_encode_folds_and_tune_on_fixed_matrices(flats) -> None:
     X, y = flats
     folds = list(KFold(3, shuffle=True, random_state=0).split(X))
