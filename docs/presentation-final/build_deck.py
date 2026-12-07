@@ -57,6 +57,7 @@ def talk(deck: Deck) -> None:
 
     deck.section(3, story.AGENDA[2], "dspro2_ml_pipeline_comparis.ipynb")
     rent.target(deck)
+    story.rent_map(deck)
     rent.test_set(deck)
     rent.error_ladder(deck)
     rent.rq2(deck)
@@ -67,6 +68,7 @@ def talk(deck: Deck) -> None:
     ranges.rq3(deck)
     ranges.why(deck)
     ranges.hard_cases(deck)
+    story.error_map(deck)
 
     deck.section(5, story.AGENDA[4], "dspro2_buy_model.ipynb · dspro2_qoli.ipynb")
     qoli.buy(deck)

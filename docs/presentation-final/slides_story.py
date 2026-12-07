@@ -6,7 +6,6 @@ from deck_kit import (
     ASSETS,
     BLACK,
     CREAM,
-    FIG,
     GREEN,
     GREY,
     INK,
@@ -29,6 +28,7 @@ from deck_kit import (
 )
 from pptx.enum.text import MSO_ANCHOR, PP_ALIGN
 from pptx.slide import Slide
+from talk_kit import COMPARIS_FIG, LEFT, TOP, figure, say, statement
 
 AGENDA = [
     "The Question and the Mid-Term",
@@ -392,71 +392,62 @@ def _demo_steps(s: Slide, steps: list[tuple[str, str]]) -> str:
     return "".join(f"{k}. {head}: {body} " for k, (head, body) in enumerate(steps, 1)) + "\n\n"
 
 
-def _map_slide(
-    deck: Deck,
-    title: str,
-    subtitle: str,
-    figure: str,
-    points: tuple[str, ...],
-    takeaway: str,
-    speaker: str,
-) -> None:
-    """A wide map figure of docs/fig with keyword columns and a takeaway below."""
-    s = deck.content(title, subtitle)
-    fit_picture(s, FIG / "comparis" / f"{figure}.png", 0.86, 1.3, 11.54, 3.95)
-    cols = len(points) + 1
-    gap = 0.25
-    w = (11.54 - gap * (cols - 1)) / cols
-    y = 5.5
-    for k, point in enumerate(points):
-        x = 0.86 + k * (w + gap)
-        badge(s, x, y, 0.42, str(k + 1), filled=False)
-        text(s, x + 0.55, y - 0.02, w - 0.55, 1.1, point, size=18, bold=True)
-    box(
-        s,
-        0.86 + len(points) * (w + gap),
-        y,
-        w,
-        1.1,
-        [[("→  ", {"bold": True}), takeaway]],
-        style=INK,
-        size=16,
-        align=PP_ALIGN.LEFT,
-    )
-    notes(s, speaker)
+PIPE_NB = "dspro2_ml_pipeline_comparis.ipynb"
+
+
+def _map_caption(slide: Slide, left: str, right: str) -> None:
+    """Bold captions under the two map panels, as on the QoLI map slide."""
+    text(slide, LEFT, 6.0, 6.0, 0.45, left, size=17, bold=True)
+    text(slide, 6.9, 6.0, 5.6, 0.45, right, size=17, bold=True)
 
 
 def rent_map(deck: Deck) -> None:
-    """Median rent per m² by municipality and district (after the target audit)."""
-    _map_slide(
+    """Median rent per m² by municipality and district (after the rent distribution)."""
+    s = statement(
         deck,
-        "Where is rent expensive?",
-        "Median net rent per m² and month, units with at least 20 flats",
-        "rent_ppsqm_map",
-        ("Zug CHF 36.5, Geneva 36", "Jura CHF 13.5", "Median CHF 21.1"),
-        "Location alone almost triples the price per m².",
-        "Median asking net rent per m² of the 21,816 apartments (all splits). Left: the 223 "
-        "municipalities with at least 20 flats, right: 127 of 144 districts. Grey: fewer than "
-        "20 flats (data licence) or none. Canton medians: Zug 36.5, Geneva 36.2, Zurich 31.2; "
-        "Jura 13.5, Neuchâtel 15.6; Ticino 19.4. This is why the model needs the location "
-        "(target encodings of canton, district and municipality plus coordinates).",
+        "Rent model",
+        "Location alone nearly triples the price per m²",
+        f"{PIPE_NB} §21 (maps)",
+    )
+    figure(s, COMPARIS_FIG / "rent_ppsqm_map.png", y=TOP - 0.05, h=4.2)
+    _map_caption(s, "Zug, Geneva: CHF 36 per m²", "Jura: CHF 13.5 per m²")
+    say(
+        s,
+        "Where is renting expensive? This is the median rent per square metre. Left per "
+        "municipality, right per district; grey means fewer than 20 flats, which we do not "
+        "show. Dark purple is expensive: Zurich, Zug, the Lake Geneva region. Zug and Geneva "
+        "cost about 36 francs per square metre and month, the Jura 13.5. The same flat costs "
+        "almost three times as much depending on where it stands. That is why the model "
+        "needs the location.",
+        "Median CHF 21.1 per m² over all 21,816 apartments. Left: 223 municipalities with at "
+        "least 20 flats, right: 127 of 144 districts (data licence: at least 20 objects per "
+        "cell). Canton medians: Zug 36.5, Geneva 36.2, Zurich 31.2; Jura 13.5, Neuchâtel "
+        "15.6; Ticino 19.4. Location enters the model as target encodings of canton, "
+        "district and municipality plus coordinates.",
     )
 
 
 def error_map(deck: Deck) -> None:
-    """Test error of the base model S0 by district and canton (after the error analysis)."""
-    _map_slide(
+    """Test error of the base model S0 by district and canton (after the hard cases)."""
+    s = statement(
         deck,
-        "Where does the base model miss?",
-        "Test error (MAPE) of S0 = LightGBM-TE, units with at least 20 test flats",
-        "error_region_map",
-        ("Ticino 17.9 %", "Valais 20.1 %", "German part 13.5 %"),
-        "Fewer flats, larger error: the south is hardest.",
-        "Mean absolute error in % of the actual rent on the frozen test set (4,267 flats) for "
-        "the base model S0 (LightGBM with target encodings, test MAE CHF 287). Language "
-        "regions: German 13.5 %, French 14.3 %, Italian 17.7 %. Cantons: Valais 20.1 %, "
-        "Ticino 17.9 %, Lucerne 16.0 %; Zug 29.3 % rests on only 21 test flats. Fribourg "
-        "10.2 % and Basel-Land 10.9 % are best. The Italian region has the fewest training "
-        "flats (9 %) and many holiday and lake properties, so similar flats differ more in "
-        "price. The Mondrian intervals are calibrated per language region and widen there.",
+        "Price ranges",
+        "The base model misses most in Ticino and Valais",
+        f"{PIPE_NB} §21 (maps, test set)",
+    )
+    figure(s, COMPARIS_FIG / "error_region_map.png", y=TOP - 0.05, h=4.2)
+    _map_caption(s, "Ticino 17.9 %  ·  Valais 20.1 %", "German part 13.5 %")
+    say(
+        s,
+        "Where does the base model miss? This is the average error in percent of the rent on "
+        "the test set, left per district, right per canton. Light is good, dark red is bad. "
+        "In the German part the model is off by 13.5 percent, in Ticino by almost 18 and in "
+        "Valais by 20 percent. In the south we have the fewest flats, and many are holiday "
+        "or lake flats whose prices vary a lot. That is why our ranges are calibrated per "
+        "language region and are wider there.",
+        "Base model S0 = LightGBM with target encodings, test MAE CHF 287 on 4,267 flats. "
+        "Language regions: German 13.5 %, French 14.3 %, Italian 17.7 % (MAPE). Cantons: "
+        "Valais 20.1 %, Ticino 17.9 %, Glarus 16.1 %, Lucerne 16.0 %; Zug 29.3 % rests on "
+        "only 21 test flats. Best: Fribourg 10.2 %, Basel-Land 10.9 %. Grey: fewer than 20 "
+        "test flats. The Italian region has about 9 % of the training flats.",
     )
