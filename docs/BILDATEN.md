@@ -102,8 +102,8 @@ Umgesetzt, nicht versioniert sind nur die Daten (alles unter `data/interim/`):
 | Bild-Block für LightGBM | `rentml.images.ImageFeatures`: Out-of-Fold-Ridge auf log CHF/m² (`img_rate`) + 16 PCA-Komponenten + `n_images`; Inserate ohne Bild bekommen das Modell ohne Bilder |
 | Ablation | `notebooks/dspro2_image_features.ipynb`, Tabellen in `docs/results/images/`, Grafiken in `docs/fig/images/` |
 
-Ein Cover-only-Vektor (`images_cover.parquet`) wurde nicht gebaut: der Mittelwert über alle Bilder
-ist der vorgesehene Block (`images.listing_vectors(..., how="cover")` kann es bei Bedarf).
+`images_cover.parquet` (Nachtrag unten) enthält ein Coverbild pro Inserat; der Mittelwert über
+alle Bilder bleibt der vorgesehene Block (`images.listing_vectors(..., how="cover")` nutzt es).
 
 **Duplikate:** CLIP eignet sich nicht, um gleiche Fotos zu erkennen – Wohnungsfotos liegen in
 CLIP alle nah beieinander (169 Mio. Dateipaare der Mietobjekte mit Kosinus ≥ 0.90). DINOv2 trennt
@@ -130,3 +130,15 @@ in Neubauten ab 2020.
 **Offen:** Kein Bildmodell wird ausgeliefert (App, Bundles, Intervalle unverändert). Für die App
 bräuchte es einen Foto-Upload (eigene Handyfotos statt Profi-Inseratebilder) und eine Klärung, ob
 ein auf diesen Fotos trainiertes Modell überhaupt eingesetzt werden darf.
+
+## Nachtrag 04.12.2026
+
+- AVIF wurde nach JPEG (Qualität 90) konvertiert: 90'906 Dateien, 98'715 Manifest-Zeilen. Die
+  `.avif`-Dateien sind gelöscht, das Manifest zeigt auf `.jpg` (Ø 33 KB, total 15.66 GB).
+- `files.parquet` und `photo_labels_files.parquet` wurden auf die neuen `sha256` umgeschrieben
+  (Pfad `.avif` → `.jpg`, Hash aus dem Manifest); Vektorreihenfolge und `.npy`-Dateien sind
+  unverändert. Die Vektoren stammen aber aus den AVIF-Pixeln: ein erneuter Lauf von
+  `python -m rentml.image_embed` würde JPEG-Pixel einbetten und minimal andere Vektoren liefern.
+  Danach müssten `image_embeddings.parquet` und die Ablation neu erzeugt werden.
+- `data/interim/images_cover.parquet` gebaut: 51'428 Inserate, ein Bild pro Inserat (Ø 38 KB,
+  `bytes > 2000`), `n_images` als Spalte.

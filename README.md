@@ -17,7 +17,8 @@ uv run jupyter lab notebooks/comparis_cleaning.ipynb     # Comparis bereinigen +
 uv run jupyter lab notebooks/dspro2_ml_pipeline_comparis.ipynb  # Mietmodell auf Comparis (RQ1–RQ3), rent_bundle_v2
 uv run jupyter lab notebooks/dspro2_buy_model.ipynb      # Kaufpreismodell (Erweiterung), buy_bundle_v1
 uv run jupyter lab notebooks/dspro2_ml_pipeline.ipynb   # Mietmodell auf dem DSPRO1-Snapshot (Vergleich), rent_bundle_v1
-uv run jupyter lab notebooks/dspro2_qoli.ipynb          # Quality-of-Life-Index (RQ4)
+uv run jupyter lab notebooks/dspro2_qoli.ipynb          # Quality-of-Life-Index (RQ4), Comparis vs DSPRO1-Snapshot
+uv run jupyter lab notebooks/dspro2_tax_enrichment.ipynb  # Steuerbelastung als Feature (Miete/Kauf, nur Train-CV)
 uv run python -m rentml.image_embed                      # Inseratebilder einbetten (CLIP ViT-B/32 + DINOv2-S, GPU ca. 40 min)
 uv run jupyter lab notebooks/dspro2_image_features.ipynb  # Bilder als Feature-Block (Miete/Kauf, Train-CV + Hold-out)
 uv run python -m rentml.photo_labels                     # CLIP-Zero-Shot-Labels der Fotos pro Inserat (ca. 1 min)
@@ -28,6 +29,7 @@ uv run jupyter lab notebooks/dspro2_aerial_features.ipynb  # Luftbilder als Feat
 uv run python -m rentml.aerial --tables buy --category house --scales house  # 0.25-m-Kacheln der Kaufhäuser (ca. 19k, 30 min)
 uv run python -m rentml.aerial_house                       # Pool-Fläche und Grünanteil je Hausposition (ca. 3 min)
 uv run jupyter lab notebooks/dspro2_aerial_house.ipynb     # Pool/Garten aus Luftbild vs. Inserat, Kauf-CV (Hold-out nur full)
+uv run jupyter lab notebooks/dspro2_neighbour_price.ipynb  # Preisniveau der nächsten Inserate (Miete/Kauf, nur Train-CV)
 uv run --extra app python -m rentml.app                 # App auf http://127.0.0.1:8050
 ```
 
@@ -46,7 +48,10 @@ Notebook-Abschnitte werden übersprungen.
 | `DSPRO2_QOLI_REFRESH` | `0` / `1` | QoLI-Hektarindikatoren neu berechnen (ca. 8 min) |
 | `DSPRO2_AERIAL_STORE` | Pfad | anderer Luftbild-Vektor-Store für das Luftbild-Notebook (Probeläufe mit Teil-Cache) |
 | `DSPRO2_AERIAL_HOUSE` | Pfad | andere Pool/Garten-Merkmalsdatei für das Pool/Garten-Notebook (Probeläufe mit Teil-Cache) |
+| `DSPRO2_QOLI_LISTINGS` | `comparis` (Standard), `snapshot` | Inserate im QoLI-Notebook; Comparis-Ergebnisse nach `docs/results/comparis/` und `docs/fig/comparis/`, Snapshot-Ergebnisse wie bisher direkt in `docs/results/` |
 | `DSPRO2_CLEANED_DB` | Dateiname in `data/interim/` | Cleaning-Notebook schreibt die bereinigte DB dorthin statt nach `comparis_cleaned.db` (Vergleich vorher/nachher) |
+| `DSPRO2_POPULATION` | `apartments` (Standard), `all` | Modellpopulation: nur Mietwohnungen (Villen/Häuser sind ein anderes Produkt) oder alle Mietobjekte |
+| `DSPRO2_TUNE_METRIC` | `RMSE` (Standard), `MAE`, `R2` | Optuna-Kriterium auf den gruppierten CV-Folds (CHF-Skala) |
 
 ```bash
 DSPRO2_RUN_MODE=fast DSPRO2_DATA_SOURCE=csv uv run jupyter nbconvert --to notebook --execute --inplace notebooks/dspro2_ml_pipeline.ipynb
@@ -59,8 +64,8 @@ DSPRO2_RUN_MODE=fast DSPRO2_DATA_SOURCE=csv uv run jupyter nbconvert --to notebo
   bereinigt und angereichert in `data/interim/comparis_cleaned.db` (Tabellen `rent`, `buy`,
   `listings`, …; lokal, nicht versioniert, Nutzungsbedingungen siehe `docs/DATENBESCHAFFUNG.md`).
 - **Bilder:** Comparis-CDN mit `?width=400` nach `data/images_400/`, Manifest in
-  `data/interim/comparis_images.db` (Tabelle `listing_images`; 477k Bilder, ~12 GB,
-  ~3 h). Download: `tools/download_images.py --width 400 --dedupe --ids-from
+  `data/interim/comparis_images.db` (Tabelle `listing_images`; 477k Bilder, ~16 GB,
+  ~2 h). Download: `tools/download_images.py --width 400 --dedupe --ids-from
   data/interim/comparis_cleaned.db` im Schwesterprojekt `comparis-actor/`. Urheberrechtlich
   geschützt: nur lokal auswerten, nicht veröffentlichen (`docs/BILDATEN.md`).
   `rentml.image_embed` schreibt einen Vektor pro Datei nach `data/interim/image_embeddings/`
@@ -76,6 +81,9 @@ DSPRO2_RUN_MODE=fast DSPRO2_DATA_SOURCE=csv uv run jupyter nbconvert --to notebo
 - **Anreicherung:** `rentml.enrichment` wiederholt die DSPRO1-Anreicherung (EGID über geo.admin,
   GWR über BFS MADD, ÖV-Güteklasse, Solarkataster, STATPOP, Höhe); Antworten im Cache
   `data/cache/geo_enrichment.jsonl`, abgebrochene Läufe setzen dort fort.
+- **Modellpopulation:** Mietwohnungen (`rentml.comparis.rent_population`); Häuser und Villen sind
+  4.8 % der Mietobjekte, aber rund einen Drittel des quadratischen Fehlers eines Wohnungsmodells
+  (R² 0.55 statt 0.80) und kommen mit `DSPRO2_POPULATION=all` wieder dazu.
 - **Vergleichsdaten:** DSPRO1-Datenbank (Neon) bzw. der versionierte Snapshot in
   `data/dspro1_snapshot/` (9'405 Inserate ohne Text, Stand 13.04.2026, kein RQ1).
 - **Geografie:** swissBOUNDARIES3D 2026-01 (swisstopo, OGD), beim ersten Lauf nach `data/external/`.
@@ -83,6 +91,9 @@ DSPRO2_RUN_MODE=fast DSPRO2_DATA_SOURCE=csv uv run jupyter nbconvert --to notebo
   BAFU PolluMap, MeteoSchweiz Sonnenschein, BFS Arealstatistik und STATPOP, ESTV Steuerbelastung,
   BFS Leerwohnungsziffer und City Statistics, OSM (ODbL). Quellen und Lizenzen:
   `rentml.qoli_data.SOURCES` bzw. `docs/results/qoli_sources.md`.
+- **Steuern:** ESTV-Steuerbelastung je Gemeinde 2018 (letzte Gemeindedatei, aus dem QoLI-Ordner)
+  und ESTV-Steuerfüsse der Kantonshauptorte 1995–2026 (nach `data/external/tax/`), BFS-Gemeinde-
+  korrespondenz 2018 → 2026; siehe `notebooks/dspro2_tax_enrichment.ipynb`.
 
 Lokale Daten (`data/raw`, `external`, `interim`, `cache`, `app`, `images*`), trainierte Modelle und `mlruns/`
 sind in `.gitignore`.
@@ -113,7 +124,8 @@ data/, models/   Snapshot und Baseline versioniert, sonst lokal
 | `photo_labels` | Lesbare Foto-Labels pro Inserat (Raumtyp, Aussicht, Zustand) per CLIP-Zero-Shot aus den gespeicherten Vektoren |
 | `aerial`, `aerial_embed` | SWISSIMAGE-Kacheln (WMTS, Fair-Use-Drossel, Cache), Ausschnitte um genaue Inseratepositionen, Positionsgruppen; Embeddings der Ausschnitte mit denselben Backbones |
 | `aerial_house` | Pools und Gärten von Kaufhäusern aus 0.25-m-Ausschnitten (Pixelregeln: türkise Wasserflächen mit Garten ringsum, Vegetationsanteil) |
-| `models`, `nn` | Naive Baseline, LightGBM mit Target-Encoding, Optuna, GPBoost, SHAP; PyTorch-Netz |
+| `neighbours` | Lokales Preisniveau: Median log CHF/m² der k nächsten Miet- oder Kaufinserate (out-of-fold, ohne Inserate derselben Foto-Gruppe, grössen- und typbereinigt) als sklearn-Transformer |
+| `models`, `nn` | Naive Baseline, LightGBM mit Target-Encoding (Tuning wahlweise auf MAE, RMSE oder R², Preisschichtung über `price_weights`), Optuna, GPBoost, SHAP; PyTorch-Netz |
 | `intervals` | Monotone Quantil-LightGBM, (Mondrian-)CQR, Coverage, Modell-Bundle, Fair-Rent-Check |
 | `evaluation` | Metriken, Bootstrap, Wilcoxon, Holm, MDE, Moran's I, Plot-Stil, MLflow |
 | `qoli`, `qoli_data` | Index nach OECD/JRC und Robustheit; Quellen, Downloads, Indikatoren |
@@ -127,7 +139,7 @@ Evaluationsplan steht in `docs/EVALUATION_PLAN.md`.
 
 | Seite | Inhalt |
 |---|---|
-| `/mietcheck` | Fair-Rent-Check: Adresse suchen, Wohnung aus dem GWR wählen (füllt Fläche und Zimmer), Urteil unter/im/über dem 80 %-Intervall, Marktperzentil, SHAP-Treiber, erkannte Textmerkmale, QoLI der Gemeinde, Links zu BWO und Mieterverband |
+| `/mietcheck` | Fair-Rent-Check: Adresse suchen, Wohnung aus dem GWR wählen (füllt Fläche und Zimmer), Urteil unter/im/über dem 80 %-Intervall, Marktperzentil, SHAP-Treiber, erkannte Textmerkmale, QoLI der Gemeinde, Links zu BWO und Mieterverband. Mit einem Inseratetext (ab 50 Zeichen) rechnet das Textmodell mit eigenen kalibrierten Intervallen, sonst das Modell ohne Text |
 | `/vermieter` | Angebotsband (25.–75. Perzentil), kalibriertes Intervall, What-if über die Fläche |
 | `/karte` | Median CHF/m² pro Kanton, Bezirk oder Gemeinde (ab 20 Objekten) |
 
@@ -139,6 +151,15 @@ Evaluationsplan steht in `docs/EVALUATION_PLAN.md`.
   laden, z. B. das DSPRO1-Vergleichsmodell `models/rent_bundle_v1.joblib`; dessen Karten liegen
   in `data/app/`. Das QoLI-Notebook schreibt `data/app/qoli_municipalities.parquet`. Fehlt das
   Modell, zeigen die Werkzeuge einen Hinweis.
+- **Varianten im Bundle:** `rent_bundle_v2.joblib` enthält neben dem Adressmodell (S0) das
+  Textmodell, ein Modell mit den Inserat-Details (Etage, Lift, Balkon, Parkplatz, …), eines mit
+  Text und Details sowie eines mit Text, Details und Fotos. Der Mietcheck bietet dafür ein
+  optionales Detail-Formular und einen Foto-Upload (bis 6 Bilder, CLIP + DINOv2, lokal auf der
+  CPU eingebettet, nur im Arbeitsspeicher; dafür `uv sync --extra dl --extra text`).
+  Solange der Notebook-Lauf das offizielle Bundle noch nicht geschrieben hat, lässt sich die
+  App mit dem vorbereiteten Varianten-Bundle starten:
+  `uv run --extra app --extra dl --extra text python -m rentml.app --model models/rent_bundle_v2_preview.joblib`. `rentml.text_model.select_bundle` wählt die stärkste
+  Variante, die die Eingaben erlauben; die Antwort nennt sie.
 - Adress- und Gebäudedaten kommen live von api3.geo.admin.ch, die Wohnungen eines Gebäudes vom
   BFS-Dienst MADD (eCH-0206). Eingaben werden nicht gespeichert; die App gibt keine rechtliche
   Beurteilung (Art. 269 ff. OR).
