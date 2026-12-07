@@ -156,7 +156,9 @@ def notebook_frame(
 ) -> tuple[float, float]:
     """Screenshot under a JupyterLab-like tab bar; returns the frame's (width, bottom)."""
     bar = 0.3
-    pw, ph = fit_size(path, w, h - bar)
+    # 2x screenshots: 160 px per inch keeps 19 px notebook text at about 17 pt
+    px_w, px_h = Image.open(path).size
+    pw, ph = fit_size(path, min(w, px_w / 160), min(h - bar, px_h / 160))
     x0 = x + (w - pw) / 2 if centre else x
     rect(slide, x0, y, pw, bar, LIGHT, LINE_GREY)
     rect(slide, x0 + 0.1, y + 0.09, 0.12, 0.12, JUPYTER)
@@ -190,7 +192,28 @@ def notebook_frame(
 
 
 def _step_text(head: str, body: str) -> list[list[Run]]:
+    if not body:  # talk slide: the keyword alone, large
+        return [[(head, {"bold": True, "size": 20})]]
     return [[(head, {"bold": True, "size": 13})], [(body, {"size": 11.5, "color": GREY})]]
+
+
+def _is_talk(step: NbStep) -> bool:
+    return all(not body for _, body in step.steps)
+
+
+def _takeaway(slide: Slide, step: NbStep, x: float, y: float, w: float, h: float) -> None:
+    size = 18 if _is_talk(step) else 12
+    box(
+        slide,
+        x,
+        y,
+        w,
+        h,
+        [[("→  ", {"bold": True}), step.takeaway]],
+        style=INK,
+        size=size,
+        align=PP_ALIGN.LEFT,
+    )
 
 
 def _side_layout(slide: Slide, path: Path, step: NbStep) -> None:
@@ -198,49 +221,38 @@ def _side_layout(slide: Slide, path: Path, step: NbStep) -> None:
     x0, w = 9.4, 3.0
     text(slide, x0, 1.35, w, 0.3, "STEP BY STEP", size=11, bold=True, color=MID_GREY)
     n = len(step.steps)
-    room = 3.85 if step.takeaway else 5.0
-    pitch = min(1.15, room / max(n, 1))
+    talk = _is_talk(step)
+    room = 3.6 if step.takeaway else 5.0
+    pitch = min(0.95 if talk else 1.15, room / max(n, 1))
+    size = 0.42 if talk else 0.32
     for k, (head, body) in enumerate(step.steps):
         y = 1.75 + k * pitch
-        badge(slide, x0, y, 0.32, str(k + 1), filled=step.is_marked(k))
-        text(slide, x0 + 0.45, y - 0.02, w - 0.45, pitch - 0.05, _step_text(head, body))
-    if step.takeaway:
-        box(
-            slide,
-            x0,
-            5.7,
-            w,
-            0.9,
-            [[("→  ", {"bold": True}), step.takeaway]],
-            style=INK,
-            size=12,
-            align=PP_ALIGN.LEFT,
+        badge(slide, x0, y, size, str(k + 1), filled=step.is_marked(k))
+        text(
+            slide, x0 + size + 0.15, y - 0.02, w - size - 0.15, pitch - 0.05, _step_text(head, body)
         )
+    if step.takeaway:
+        _takeaway(slide, step, x0, 5.45, w, 1.15)
 
 
 def _wide_layout(slide: Slide, path: Path, step: NbStep) -> None:
+    # centre short screenshots (one output line) vertically with their keywords
+    px_w, px_h = Image.open(path).size
+    _, ph = fit_size(path, min(11.54, px_w / 160), min(3.45, px_h / 160))
+    top = 1.35 + max(0.0, (5.1 - (0.3 + ph + 0.35 + 1.45)) / 2)
     _, bottom = notebook_frame(
-        slide, path, 0.86, 1.35, 11.54, 3.75, step.notebook, step.where, centre=True
+        slide, path, 0.86, top, 11.54, 3.75, step.notebook, step.where, centre=True
     )
     cols = len(step.steps) + (1 if step.takeaway else 0)
     gap = 0.25
     w = (11.54 - gap * (cols - 1)) / cols
     y = bottom + 0.35
     h = min(1.45, 6.8 - y)
+    size = 0.42 if _is_talk(step) else 0.32
     for k, (head, body) in enumerate(step.steps):
         x = 0.86 + k * (w + gap)
-        badge(slide, x, y, 0.32, str(k + 1), filled=step.is_marked(k))
-        text(slide, x + 0.45, y - 0.02, w - 0.45, h, _step_text(head, body))
+        badge(slide, x, y, size, str(k + 1), filled=step.is_marked(k))
+        text(slide, x + size + 0.13, y - 0.02, w - size - 0.13, h, _step_text(head, body))
     if step.takeaway:
         x = 0.86 + len(step.steps) * (w + gap)
-        box(
-            slide,
-            x,
-            y,
-            w,
-            min(h, 1.2),
-            [[("→  ", {"bold": True}), step.takeaway]],
-            style=INK,
-            size=12,
-            align=PP_ALIGN.LEFT,
-        )
+        _takeaway(slide, step, x, y, w, min(h, 1.2))

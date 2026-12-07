@@ -6,6 +6,7 @@ from deck_kit import (
     ASSETS,
     BLACK,
     CREAM,
+    FIG,
     GREEN,
     GREY,
     INK,
@@ -27,15 +28,15 @@ from deck_kit import (
     text,
 )
 from pptx.enum.text import MSO_ANCHOR, PP_ALIGN
+from pptx.slide import Slide
 
 AGENDA = [
-    "Recap: From Mid-Term to Final",
+    "The Question and the Mid-Term",
     "Data: 75,420 Listings → 22,024 Flats",
-    "Rent Model, Step by Step (RQ2)",
-    "Text and Price Intervals (RQ1, RQ3)",
+    "Rent Model (RQ1, RQ2)",
+    "Price Ranges and Explanations (RQ3)",
     "Purchase Prices and Quality of Life (RQ4)",
-    "What Else Helps? Six Experiments",
-    "Demo: RentLens App",
+    "Experiments and Demo",
     "Conclusions",
 ]
 
@@ -85,10 +86,11 @@ def title_slide(deck: Deck) -> None:
     picture(s, ASSETS / "logo_black.png", 0.524, 6.894, h=0.435)
     notes(
         s,
-        "Welcome. We are Team 6, Elias and Timo. At the mid-term we showed a pilot on "
-        "last semester's data. Today we walk through the final notebooks step by step: "
-        "each slide shows a real notebook cell, and the red numbers in the screenshot "
-        "match the numbered explanation next to it.",
+        "SAY:\nWelcome. We are Team 6, Elias and Timo. Our project is RentLens: it tells "
+        "you whether a rent in Switzerland is fair, how sure that answer is, and what the "
+        "neighbourhood is like. At the mid-term we showed a pilot on last semester's data; "
+        "today we show the final results on our own Comparis data. The detailed notebook "
+        "steps are in the backup, in case you have questions.",
     )
 
 
@@ -118,51 +120,37 @@ def recap(deck: Deck) -> None:
     """Mid-term plan next to what was delivered."""
     s = deck.content("From Mid-Term to Final", "What we promised on 22.10. and what we delivered")
     rows = [
-        (
-            "Comparis data via Apify, freeze 06.11.",
-            "75,420 listings, 26.10.–25.11.; frozen train / calibration / test split",
-        ),
-        ("Text features (RQ1), 20.11.", "Listing text lowers the error by CHF 34.6 (−11.9 %)"),
-        (
-            "Tune GPBoost, confirmatory run, 06.12.",
-            "Tuned and tested once on 4,305 hold-out apartments (RQ2, RQ3)",
-        ),
-        ("QoLI validation (RQ4)", "Replicated on 19,880 Comparis flats: 2 of 4 checks hold"),
-        ("Missing building data (51.5 %)", "Building ID (EGID) for 86.6 % of model objects"),
-        (
-            "Dash app + deployment, 11.12.",
-            "App serves the Comparis model with text variant; public deployment still open",
-        ),
+        ("Comparis data", "75,420 listings, frozen test set"),
+        ("Text features (RQ1)", "Text lowers the error by 12 %"),
+        ("GPBoost (RQ2, RQ3)", "Tested once on 4,305 flats"),
+        ("QoLI validation (RQ4)", "2 of 4 checks hold"),
+        ("Dash app + deployment", "App runs; public deployment open"),
     ]
-    text(s, 0.86, 1.35, 4.6, 0.35, "Mid-term plan", size=14, bold=True, color=MID_GREY)
-    text(s, 6.0, 1.35, 6.4, 0.35, "Final", size=14, bold=True, color=GREEN)
+    text(s, 0.86, 1.35, 4.6, 0.35, "Mid-term plan", size=16, bold=True, color=MID_GREY)
+    text(s, 6.0, 1.35, 6.4, 0.35, "Final", size=16, bold=True, color=GREEN)
     for i, (plan, done) in enumerate(rows):
-        y = 1.8 + i * 0.68
-        box(s, 0.86, y, 4.6, 0.56, plan, style=NEUTRAL, size=12, align=PP_ALIGN.LEFT)
-        arrow(s, 5.5, y + 0.28, 5.92, y + 0.28)
+        y = 1.85 + i * 0.8
+        box(s, 0.86, y, 4.6, 0.64, plan, style=NEUTRAL, size=16, align=PP_ALIGN.LEFT)
+        arrow(s, 5.5, y + 0.32, 5.92, y + 0.32)
         done_style = CREAM if "open" in done else MINT
-        box(s, 6.0, y, 6.4, 0.56, done, style=done_style, size=12, align=PP_ALIGN.LEFT)
+        box(s, 6.0, y, 6.4, 0.64, done, style=done_style, size=16, align=PP_ALIGN.LEFT)
     box(
         s,
         0.86,
         6.0,
         11.54,
-        0.5,
-        [
-            [
-                ("New since mid-term:  ", {"bold": True}),
-                "purchase-price model · listing photos · neighbour prices · taxes 2026 · aerial "
-                "images · data-quality pass",
-            ]
-        ],
+        0.55,
+        [[("New:  ", {"bold": True}), "purchase prices · listing photos · four more experiments"]],
         style=INK,
-        size=12,
+        size=16,
         rounded=False,
     )
     notes(
         s,
         "Left the plan from the mid-term, right what happened. Everything planned is "
-        "done except the public deployment. In addition we tested six ideas that were "
+        "done except the public deployment. Details: data 26.10.–25.11. with a frozen train / "
+        "calibration / test split; text −34.6 CHF (−11.9 %); building ID for 86.6 % of the "
+        "flats. In addition we tested six ideas that were "
         "not in the plan; they come in section six.",
     )
 
@@ -171,40 +159,17 @@ def research_questions(deck: Deck) -> None:
     """The research questions as a reminder; answers follow at the end."""
     s = deck.content("Research Questions", "Unchanged since the proposal; answers at the end")
     rqs = [
-        (
-            "RQ1",
-            "Listing text",
-            "How much does the description improve a model that already "
-            "knows the flat and its location?",
-        ),
-        (
-            "RQ2",
-            "Spatial model",
-            "Does GPBoost (spatial mixed effects) beat LightGBM in sparse "
-            "municipalities and leave less spatial pattern in the errors?",
-        ),
-        (
-            "RQ3",
-            "Price intervals",
-            "Do 80 % intervals hold 80 % in every language region and "
-            "price band, and are they narrower than a constant band?",
-        ),
-        (
-            "RQ4",
-            "Quality of life",
-            "Does the index agree with external data and stay stable under other weights?",
-        ),
-        (
-            "RQ5",
-            "Usability",
-            "Can tenants and landlords use verdict, band and value score? (optional)",
-        ),
+        ("RQ1", "Listing text", "Does the listing text make the estimate better?"),
+        ("RQ2", "Spatial model", "Is a spatial model (GPBoost) better than LightGBM?"),
+        ("RQ3", "Price ranges", "Are the 80 % price ranges reliable for every group?"),
+        ("RQ4", "Quality of life", "Is the quality-of-life index valid and stable?"),
+        ("RQ5", "Usability", "Can tenants and landlords use the app? (optional)"),
     ]
     for i, (tag, head, question) in enumerate(rqs):
         y = 1.45 + i * 0.92
         style = NEUTRAL if tag == "RQ5" else INK
-        box(s, 0.86, y, 2.2, 0.74, [[(tag, {"bold": True})], head], style=style, size=12)
-        text(s, 3.3, y, 9.1, 0.74, question, size=13.5, anchor=MSO_ANCHOR.MIDDLE)
+        box(s, 0.86, y, 2.2, 0.74, [[(tag, {"bold": True})], head], style=style, size=14)
+        text(s, 3.3, y, 9.1, 0.74, question, size=18, anchor=MSO_ANCHOR.MIDDLE)
     notes(
         s,
         "Five questions, the first four are the core. We keep the wording from the "
@@ -282,8 +247,8 @@ def notebook_map(deck: Deck) -> None:
         5.72,
         4.9,
         0.7,
-        "Red number in the screenshot = step 1 in the column next to it",
-        size=12,
+        "Red number = the keyword with the same number",
+        size=14,
         color=GREY,
     )
     badge(s, 6.3, 5.75, 0.34, "1", filled=False)
@@ -293,8 +258,8 @@ def notebook_map(deck: Deck) -> None:
         5.72,
         5.6,
         0.7,
-        "Outlined number = read the figure in this order; long code is cut at  # ...",
-        size=12,
+        "Outlined number = read the figure in this order",
+        size=14,
         color=GREY,
     )
     notes(
@@ -379,10 +344,10 @@ def demo(deck: Deck) -> None:
         ("Verdict", "«Im erwarteten Bereich»: CHF 2,150 lies inside the 80 % range 1,627–2,828."),
         ("Why", "Top SHAP drivers and the quality-of-life profile of the municipality."),
     ]
-    _demo_steps(s, steps)
+    details = _demo_steps(s, steps)
     notes(
         s,
-        "Live demo if possible: uv run --extra app python -m rentml.app, then "
+        details + "Live demo if possible: uv run --extra app python -m rentml.app, then "
         "/mietcheck. Otherwise this screenshot: left the input, right the result with "
         "the estimate, the range and the drivers. Legal note: no legal assessment, links "
         "to the official tenancy offices.",
@@ -399,10 +364,10 @@ def demo(deck: Deck) -> None:
         ("Price band", "Middle 50 % of comparable offers: CHF 1,937–2,629."),
         ("What-if", "Change only the area: the estimate never decreases with more m²."),
     ]
-    _demo_steps(s, steps)
+    details = _demo_steps(s, steps)
     notes(
         s,
-        "The landlord view returns a band instead of a single price. The app picks the "
+        details + "The landlord view returns a band instead of a single price. The app picks the "
         "strongest model the inputs allow and names it.",
     )
     s = deck.content(
@@ -418,15 +383,80 @@ def demo(deck: Deck) -> None:
     )
 
 
-def _demo_steps(s, steps: list[tuple[str, str]]) -> None:
-    for k, (head, body) in enumerate(steps):
-        y = 1.45 + k * 1.45
-        badge(s, 9.75, y, 0.32, str(k + 1), filled=False)
-        text(
-            s,
-            10.2,
-            y - 0.02,
-            2.2,
-            1.35,
-            [[(head, {"bold": True, "size": 13})], [(body, {"size": 11.5, "color": GREY})]],
-        )
+def _demo_steps(s: Slide, steps: list[tuple[str, str]]) -> str:
+    """Numbered keywords next to the app screenshots; returns the details for the notes."""
+    for k, (head, _) in enumerate(steps):
+        y = 1.6 + k * 1.2
+        badge(s, 9.75, y, 0.42, str(k + 1), filled=False)
+        text(s, 10.3, y, 2.2, 1.0, head, size=20, bold=True)
+    return "".join(f"{k}. {head}: {body} " for k, (head, body) in enumerate(steps, 1)) + "\n\n"
+
+
+def _map_slide(
+    deck: Deck,
+    title: str,
+    subtitle: str,
+    figure: str,
+    points: tuple[str, ...],
+    takeaway: str,
+    speaker: str,
+) -> None:
+    """A wide map figure of docs/fig with keyword columns and a takeaway below."""
+    s = deck.content(title, subtitle)
+    fit_picture(s, FIG / "comparis" / f"{figure}.png", 0.86, 1.3, 11.54, 3.95)
+    cols = len(points) + 1
+    gap = 0.25
+    w = (11.54 - gap * (cols - 1)) / cols
+    y = 5.5
+    for k, point in enumerate(points):
+        x = 0.86 + k * (w + gap)
+        badge(s, x, y, 0.42, str(k + 1), filled=False)
+        text(s, x + 0.55, y - 0.02, w - 0.55, 1.1, point, size=18, bold=True)
+    box(
+        s,
+        0.86 + len(points) * (w + gap),
+        y,
+        w,
+        1.1,
+        [[("→  ", {"bold": True}), takeaway]],
+        style=INK,
+        size=16,
+        align=PP_ALIGN.LEFT,
+    )
+    notes(s, speaker)
+
+
+def rent_map(deck: Deck) -> None:
+    """Median rent per m² by municipality and district (after the target audit)."""
+    _map_slide(
+        deck,
+        "Where is rent expensive?",
+        "Median net rent per m² and month, units with at least 20 flats",
+        "rent_ppsqm_map",
+        ("Zug CHF 40, Geneva 36", "Jura CHF 13.5", "Median CHF 21.2"),
+        "Location alone triples the price per m².",
+        "Median asking net rent per m² of the 22,024 apartments (all splits). Left: the 225 "
+        "municipalities with at least 20 flats, right: 127 of 144 districts. Grey: fewer than "
+        "20 flats (data licence) or none. Canton medians: Zug 40.2, Geneva 36.2, Zurich 31.5; "
+        "Jura 13.5, Neuchâtel 15.6; Ticino 19.5. This is why the model needs the location "
+        "(target encodings of canton, district and municipality plus coordinates).",
+    )
+
+
+def error_map(deck: Deck) -> None:
+    """Test error of the base model S0 by district and canton (after the error analysis)."""
+    _map_slide(
+        deck,
+        "Where does the base model miss?",
+        "Test error (MAPE) of S0 = LightGBM-TE, units with at least 20 test flats",
+        "error_region_map",
+        ("Ticino 18.3 %", "Valais 19.7 %", "German part 13.5 %"),
+        "Fewer flats, larger error: the south is hardest.",
+        "Mean absolute error in % of the actual rent on the frozen test set (4,305 flats) for "
+        "the base model S0 (LightGBM with target encodings, test MAE CHF 291). Language "
+        "regions: German 13.5 %, French 14.4 %, Italian 18.2 %. Cantons: Valais 19.7 %, "
+        "Ticino 18.3 %, Lucerne 16.8 %; Zug 22.6 % rests on only 25 test flats. Fribourg "
+        "10.1 % and Basel-Land 10.6 % are best. The Italian region has the fewest training "
+        "flats (9 %) and many holiday and lake properties, so similar flats differ more in "
+        "price. The Mondrian intervals are calibrated per language region and widen there.",
+    )

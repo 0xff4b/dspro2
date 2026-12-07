@@ -31,26 +31,25 @@ def answers(deck: Deck) -> None:
             "RQ1 · Text",
             "Supported",
             MINT,
-            "Keywords + TF-IDF: −34.6 CHF (−11.9 %); embeddings add nothing",
+            "Text lowers the error by CHF 35 (−12 %)",
         ),
         (
             "RQ2 · Spatial",
             "Not supported",
             ROSE,
-            "LightGBM-TE better by CHF 8.1; GPBoost only for unseen municipalities (−25.7)",
+            "GPBoost is not better than LightGBM",
         ),
         (
             "RQ3 · Intervals",
             "Partly",
             CREAM,
-            "79.9 % coverage, 10 of 12 cells; wider than a "
-            "constant band but fair to expensive flats",
+            "80 % holds in 10 of 12 groups; not narrower",
         ),
         (
             "RQ4 · QoLI",
             "Partly",
             CREAM,
-            "2 of 4 validity checks; median rank ρ 0.949, worst 5 % 0.719",
+            "Stable on average; 2 of 4 validity checks",
         ),
         ("RQ5 · Usability", "Open", NEUTRAL, "User study not done yet"),
     ]
@@ -58,7 +57,7 @@ def answers(deck: Deck) -> None:
         y = 1.4 + i * 0.78
         box(s, 0.86, y, 2.3, 0.64, rq, style=INK, size=13, bold=True)
         box(s, 3.3, y, 2.0, 0.64, verdict, style=style, size=13, bold=True)
-        text(s, 5.5, y, 6.9, 0.64, detail, size=13, anchor=MSO_ANCHOR.MIDDLE)
+        text(s, 5.5, y, 6.9, 0.64, detail, size=17, anchor=MSO_ANCHOR.MIDDLE)
     cards = [
         ("CHF 398", "naive rule of thumb"),
         ("CHF 304", "DSPRO1 recipe"),
@@ -97,16 +96,15 @@ def lessons(deck: Deck) -> None:
         5.6,
         4.4,
         [
-            "Honest validation first: DSPRO1 was CHF 29.5 too optimistic",
-            "Simple beats fancy: TF-IDF > embeddings, LightGBM > GPBoost > neural net",
-            "New information beats more rows: photos yes, pooling no",
-            "Report what fails: four RQ2/RQ3 hypotheses were rejected",
-            "Notebook = audit trail; logic lives in the rentml package (≈ 300 tests)",
+            "Honest validation first",
+            "Simple beats fancy",
+            "New information beats more rows",
+            "Report what fails, too",
         ],
-        size=13,
+        size=18,
         marker="✓",
         marker_color=GREEN,
-        spacing=9,
+        spacing=16,
     )
     text(s, 6.9, 1.35, 5.5, 0.35, "Limits and next steps", size=15, bold=True, color=RED)
     bullets(
@@ -116,18 +114,25 @@ def lessons(deck: Deck) -> None:
         5.5,
         4.4,
         [
-            "Text leak: 1.83 % of descriptions still hold a number near the rent",
-            "One collection (Oct–Nov 2026): test drift on a later scrape",
-            "Two Italian-speaking cells below 80 % coverage",
-            "Photo model not served (copyright of listing photos)",
-            "Public deployment and user study (RQ5); report due 31.12.",
+            "Only one month of data",
+            "Expensive flats are hard",
+            "Photos not usable in the app (copyright)",
+            "User study and deployment still open",
         ],
-        size=13,
+        size=18,
         marker="▬",
         marker_color=RED,
-        spacing=9,
+        spacing=16,
     )
-    notes(s, "Left what we would do again, right what is still open before the report.")
+    notes(
+        s,
+        "Left what we would do again, right what is still open. Learned: DSPRO1 was "
+        "CHF 29.5 too optimistic; TF-IDF beat embeddings and LightGBM beat GPBoost and the "
+        "neural net; photos helped, pooling did not; four RQ2/RQ3 hypotheses were rejected; "
+        "the logic lives in the rentml package with about 300 tests. Limits: 1.83 % of "
+        "descriptions still hold a number near the rent; one collection Oct-Nov 2026; two "
+        "Italian-speaking cells below 80 % coverage; report due 31.12.",
+    )
 
 
 def thanks(deck: Deck) -> None:
