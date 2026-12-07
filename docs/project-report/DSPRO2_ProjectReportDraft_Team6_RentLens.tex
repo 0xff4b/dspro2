@@ -48,9 +48,9 @@
 {\normalsize Supervisor: Dr Elena Nazarenko \hfill 4 December 2026\par}
 \vspace{7mm}
 \subhead{Abstract}
-A household comparing rental listings needs to know how unusual an asking rent is for a particular dwelling. RentLens estimates the advertised monthly net rent, places an offer within a property-specific range and describes the quality of the location. We evaluated the rent models on 4,305 held-out apartments from the October–November 2026 Comparis collection.
+A household comparing rental listings needs to know how unusual an asking rent is for a particular dwelling. RentLens estimates the advertised monthly net rent, places an offer within a property-specific range and describes the quality of the location. We evaluated the rent models on 4,267 held-out apartments from the October–November 2026 Comparis collection.
 
-In the evaluated tenant configuration, a description with at least 50 usable characters activates the text model. Shorter descriptions use a location-aware LightGBM model. This rule achieved a mean absolute error of CHF 255.6 per month, compared with CHF 290.6 without text and CHF 397.9 for a local price-per-square-metre baseline. On 4,244 test objects with usable descriptions, adding text narrowed the mean nominal 80\% interval from CHF 968 to CHF 824. Its observed coverage fell from 80.1\% to 78.6\%.
+In the evaluated tenant configuration, a description with at least 50 usable characters activates the text model. Shorter descriptions use a location-aware LightGBM model. This rule achieved a mean absolute error of CHF 256.8 per month, compared with CHF 287.0 without text and CHF 391.6 for a local price-per-square-metre baseline. On 4,206 test objects with usable descriptions, adding text narrowed the mean nominal 80\% interval from CHF 952 to CHF 820. Its observed coverage fell from 79.8\% to 79.0\%.
 
 The model population now contains apartments only; houses and villas, 4.3\% of the objects, are a different product and leave the analysis. Listing photos lowered error by a further CHF 11.3 in a separate three-seed rental experiment. The revised app can use optional listing details and up to six photos when the loaded bundle includes the matching variants. Municipal tax features, an additional listing source and the pilot aerial imagery gave smaller gains for rents. Pools and gardens detected in aerial images showed that portal amenity flags are often missing but did not lower purchase-price error. The location index was replicated on 19,711 Comparis apartments. Accessibility agreed with federal service-distance data, while some municipal ranks were sensitive to how a household weighted the four dimensions. Within municipalities the index did not explain asking rents.
 
@@ -84,7 +84,7 @@ Conformalized quantile regression adjusts predicted quantiles using held-out cal
 \section{Data and preprocessing}
 Comparis aggregates multiple portals, so one dwelling can appear several times. We collected rental and sale listings with photos from 26 October to 25 November 2026. Our target is advertised monthly net rent in CHF. Around 40\% of listings lack separate ancillary costs, limiting verification of net rent. We exclude missing targets.
 
-\par\addvspace{4pt}{\small\textbf{Table 1.} Rental cohort used for the 4 December model run. Counts are cumulative after each selection.\par}\nopagebreak
+\par\addvspace{4pt}{\small\textbf{Table 1.} Rental cohort used for the 7 December model run. Counts are cumulative after each selection.\par}\nopagebreak
 {\small\noindent\begin{tabular}{>{\raggedright\arraybackslash}p{\dimexpr 0.76\linewidth-2\tabcolsep\relax}>{\raggedleft\arraybackslash}p{\dimexpr 0.24\linewidth-2\tabcolsep\relax}}
 \toprule
 \textbf{Selection step} & \textbf{Remaining} \\ \midrule
@@ -93,19 +93,19 @@ Monthly rentals with coordinates & 31,669 \\
 Unique rental objects after deduplication & 27,707 \\
 After administrative matching and domain checks & 24,152 \\
 After the local price-per-m\textsuperscript{2} outlier screen & 23,515 \\
-After excluding 504 objects by rental regime & 23,011 \\
-Apartments in the model population\textsuperscript{1} & 22,024 \\
+After excluding 718 objects by rental regime & 22,797 \\
+Apartments in the model population\textsuperscript{1} & 21,816 \\
 \bottomrule
 \end{tabular}\par}
 
-We link copies by listing identifier, exact field matches or sufficiently distinctive descriptions. For matches within a building, the rules require equal room counts, areas within 3 m\textsuperscript{2} and prices within 10\%. Administrative centroids alone cannot identify a dwelling. The domain checks cover 10–500 m\textsuperscript{2}, CHF 300–15,000 per month and plausible reported room counts. A local median-based screen removes 637 price-per-m\textsuperscript{2} outliers. Detected shared-room, cooperative and subsidised listings are excluded, which leaves 23,011 objects.
+We link copies by listing identifier, exact field matches or sufficiently distinctive descriptions. For matches within a building, the rules require equal room counts, areas within 3 m\textsuperscript{2} and prices within 10\%. Administrative centroids alone cannot identify a dwelling. The domain checks cover 10–500 m\textsuperscript{2}, CHF 300–15,000 per month and plausible reported room counts. A local median-based screen removes 637 price-per-m\textsuperscript{2} outliers. Detected shared-room, cooperative and subsidised listings, and 214 serviced or short-stay flats priced per stay, are excluded, which leaves 22,797 objects.
 
-The model population keeps the 22,024 apartments. The 987 houses and villas (4.3\% of the objects) leave the analysis: they are a different product, they carry about a third of the squared error of an apartment model, and their R\textsuperscript{2} is 0.55 against 0.80 for flats. Setting \texttt{DSPRO2\_POPULATION=all} reproduces the earlier pooled runs. The outlier screen narrows the range of unusual properties evaluated.
+The model population keeps the 21,816 apartments. The 981 houses and villas (4.3\% of the objects) leave the analysis: they are a different product, they carry about a third of the squared error of an apartment model, and their R\textsuperscript{2} is 0.55 against 0.80 for flats. Setting \texttt{DSPRO2\_POPULATION=all} reproduces the earlier pooled runs. The outlier screen narrows the range of unusual properties evaluated.
 
-\minor{\textsuperscript{1} 13,388 training, 4,331 calibration and 4,305 test apartments. The frozen split of the earlier pooled run was carried over object by object, so the hold-out comparison before and after the population change is paired.}
+\minor{\textsuperscript{1} 13,254 training, 4,295 calibration and 4,267 test apartments. The frozen split of the earlier pooled run was carried over object by object, so the hold-out comparison before and after the population change is paired.}
 
 \subhead{Enrichment and remaining uncertainty}
-We link the federal building and dwelling register (GWR) through the building identifier (EGID) and assign canton, district and municipality from swissBOUNDARIES3D. Further layers supply public-transport access, population, solar suitability and elevation. An EGID was available for 86.6\% of model objects. The register supplied living area for 11\% where dwelling characteristics matched sufficiently closely. In the model feature table, year built is missing for 10.5\%, public-transport quality for 9.8\% and solar suitability for 23.9\%.
+We link the federal building and dwelling register (GWR) through the building identifier (EGID) and assign canton, district and municipality from swissBOUNDARIES3D. Further layers supply public-transport access, population, solar suitability and elevation. An EGID was available for 87\% of model objects. The register supplied living area for 11.6\% where dwelling characteristics matched sufficiently closely. In the model feature table, year built is missing for 10.4\%, public-transport quality for 9.7\% and solar suitability for 23.8\%.
 
 Contact details and price expressions are masked before text modelling. A diagnostic still found a number within 3\% of the asking rent in 1.83\% of descriptions with a valid price, above the project target of 1\%. A match can be coincidental. This leaves a possible source of target leakage in the text comparison. The collection remains local and this report presents aggregate results.
 
@@ -114,7 +114,7 @@ Contact details and price expressions are masked before text modelling. A diagno
 
 \section{Methods}
 \subhead{Evaluation design}
-We grouped listings by object and stratified by canton and rent quartile, using seed 42. The test set contains 4,305 apartments. Within training, grouped five-fold cross-validation guided model tuning. Tuning minimised CV RMSE rather than CV MAE, because RMSE and R\textsuperscript{2} decide how the expensive tail is represented; MAE remains the primary reported metric. The revised LightGBM implementation runs independent folds in parallel and caps threads per fold. Models fit log rent. We transformed predictions back to CHF with the log-normal mean correction $\exp(\sigma^{2}/2)$ before computing mean absolute error (MAE), so the served value is an expected rent rather than a median. Median absolute error (MedAE), RMSE and R\textsuperscript{2} describe the distribution of errors.
+We grouped listings by object and stratified by canton and rent quartile, using seed 42. The test set contains 4,267 apartments. Within training, grouped five-fold cross-validation guided model tuning. Tuning minimised CV RMSE rather than CV MAE, because RMSE and R\textsuperscript{2} decide how the expensive tail is represented; MAE remains the primary reported metric. The revised LightGBM implementation runs independent folds in parallel and caps threads per fold. Models fit log rent. We transformed predictions back to CHF with the log-normal mean correction $\exp(\sigma^{2}/2)$ before computing mean absolute error (MAE), so the served value is an expected rent rather than a median. Median absolute error (MedAE), RMSE and R\textsuperscript{2} describe the distribution of errors.
 
 Every paired comparison uses the same test objects. We report 95\% bootstrap confidence intervals (2,000 resamples), with a Wilcoxon signed-rank test as a secondary check. Holm correction covers the three planned text-stage comparisons. The spatial transfer check holds out whole municipalities. Residual Moran’s I uses eight nearest neighbours. The comparison between the two Moran statistics is descriptive.
 
@@ -134,60 +134,60 @@ For RQ4 we build a separate 0–100 index from transport access, noise exposure,
 {\small\noindent\begin{tabular}{>{\raggedright\arraybackslash}p{\dimexpr 0.29\linewidth-2\tabcolsep\relax}>{\raggedleft\arraybackslash}p{\dimexpr 0.14\linewidth-2\tabcolsep\relax}>{\raggedleft\arraybackslash}p{\dimexpr 0.13\linewidth-2\tabcolsep\relax}>{\raggedleft\arraybackslash}p{\dimexpr 0.23\linewidth-2\tabcolsep\relax}>{\raggedleft\arraybackslash}p{\dimexpr 0.21\linewidth-2\tabcolsep\relax}}
 \toprule
 \textbf{Point model} & \textbf{Test MAE} & \textbf{RMSE} & \textbf{MAE in sparse areas\textsuperscript{1}} & \textbf{Spatial CV MAE} \\ \midrule
-Local median per m\textsuperscript{2} & 397.9 & 674.3 & 418.4 & — \\
-DSPRO1 kNN recipe\textsuperscript{2} & 303.7 & 560.2 & 273.5 & — \\
-LightGBM-TE & 290.6 & 536.1 & 264.9 & 390.3 \\
-GPBoost & 298.7 & 554.3 & 268.3 & 364.6 \\
+Local median per m\textsuperscript{2} & 391.6 & 662.5 & 417.7 & — \\
+DSPRO1 kNN recipe\textsuperscript{2} & 300.0 & 548.3 & 272.7 & — \\
+LightGBM-TE & 287.0 & 525.0 & 267.3 & 374.3 \\
+GPBoost & 295.7 & 552.0 & 268.4 & 360.8 \\
 \bottomrule
 \end{tabular}\par}
 
-\minor{\textsuperscript{1} Fewer than five training objects per municipality.  \textsuperscript{2} Historical recipe retrained on Comparis. The stricter cross-fitted kNN version reached CHF 299.6 test MAE.}
+\minor{\textsuperscript{1} Fewer than five training objects per municipality.  \textsuperscript{2} Historical recipe retrained on Comparis. The stricter cross-fitted kNN version reached CHF 298.2 test MAE.}
 
-LightGBM-TE improved on GPBoost by CHF 8.1 overall (95\% paired CI 2.8–13.6, Wilcoxon $p=0.0014$). In the sparse bucket the estimated improvement was CHF 3.5 and the interval crossed zero (\ensuremath{-}16.2 to 8.9), so a sparse-area advantage for GPBoost was not supported. GPBoost’s residual Moran’s I was lower (0.022 versus 0.034). When whole municipalities were unseen in training, it reduced MAE by CHF 25.7 (364.6 versus 390.3). LightGBM-TE remains the selected model for the main task.
+LightGBM-TE improved on GPBoost by CHF 8.7 overall (95\% paired CI 3.0–14.2, Wilcoxon $p=0.0024$). In the sparse bucket the estimated improvement was CHF 1.1 and the interval crossed zero (\ensuremath{-}10.1 to 12.3), so a sparse-area advantage for GPBoost was not supported. GPBoost’s residual Moran’s I was lower (0.024 versus 0.032). When whole municipalities were unseen in training, it reduced MAE by CHF 13.5 (360.8 versus 374.3). LightGBM-TE remains the selected model for the main task.
 
 \subhead{What the listing description adds}
 \par\addvspace{4pt}{\small\textbf{Table 3.} RQ1. Planned stages use the same LightGBM-TE base. Positive gains denote lower MAE than at the preceding stage.\par}\nopagebreak
 {\small\noindent\begin{tabular}{>{\raggedright\arraybackslash}p{\dimexpr 0.42\linewidth-2\tabcolsep\relax}>{\raggedleft\arraybackslash}p{\dimexpr 0.14\linewidth-2\tabcolsep\relax}>{\raggedleft\arraybackslash}p{\dimexpr 0.15\linewidth-2\tabcolsep\relax}>{\raggedleft\arraybackslash}p{\dimexpr 0.15\linewidth-2\tabcolsep\relax}>{\raggedleft\arraybackslash}p{\dimexpr 0.14\linewidth-2\tabcolsep\relax}}
 \toprule
 \textbf{Stage} & \textbf{CV MAE} & \textbf{Test MAE} & \textbf{Gain, CHF} & \textbf{Holm p} \\ \midrule
-S0 \textperiodcentered{} Structure and location & 306.6 & 290.6 & — & — \\
-S1 \textperiodcentered{} Keywords and TF-IDF & 270.6 & 256.0 & +34.6 & 0.0015 \\
-S2 \textperiodcentered{} Sentence embeddings & 271.5 & 258.6 & \ensuremath{-}2.6 & 0.095 \\
-S3 \textperiodcentered{} Rule-based attributes & 270.6 & 256.7 & +2.0 & 0.095 \\
+S0 \textperiodcentered{} Structure and location & 302.4 & 287.0 & — & — \\
+S1 \textperiodcentered{} Keywords and TF-IDF & 270.2 & 256.9 & +30.1 & 0.0015 \\
+S2 \textperiodcentered{} Sentence embeddings & 271.2 & 258.3 & \ensuremath{-}1.4 & 0.55 \\
+S3 \textperiodcentered{} Rule-based attributes & 270.9 & 257.8 & +0.5 & 0.56 \\
 \bottomrule
 \end{tabular}\par}
 
-S1 reduced MAE by 11.9\% (CHF 34.6, 95\% CI 26.7–42.5) and ranked first among the eligible stages in cross-validation. The later stages produced no increment: sentence embeddings were CHF 2.6 worse than S1 and rule attributes CHF 2.0 better, neither significant after Holm correction. Exploratory portal attributes reached CHF 257.1, while the fused network reached CHF 298.9. Neither was eligible for selection. The text gain still needs to be checked after reviewing flagged numbers in descriptions. The S0 subgroup diagnostics on the next page provide the reference for the later text-bundle evaluation.
+S1 reduced MAE by 10.5\% (CHF 30.1, 95\% CI 22.7–38.1) and ranked first among the eligible stages in cross-validation. The later stages produced no increment: sentence embeddings were CHF 1.4 worse than S1 and rule attributes CHF 0.5 better, neither significant after Holm correction. Exploratory portal attributes reached CHF 255.6, while the fused network reached CHF 297.4. Neither was eligible for selection. The text gain still needs to be checked after reviewing flagged numbers in descriptions. The S0 subgroup diagnostics on the next page provide the reference for the later text-bundle evaluation.
 
-MAE alone hides the expensive tail. On the same test set S0 reaches R\textsuperscript{2} 0.797; the listing details raise it to 0.836 (+0.040, 95\% CI 0.011–0.067), the text model to 0.840 and text with photos to 0.852. Level weights and the log-normal mean factor need no new data but move R\textsuperscript{2} by at most 0.006, and the bootstrap intervals show that differences below about 0.01 are not distinguishable at this sample size.
+MAE alone hides the expensive tail. On the same test set S0 reaches R\textsuperscript{2} 0.799; the listing details raise it to 0.837 (+0.038, 95\% CI 0.008–0.066), the text model to 0.833 and text with photos to 0.844. Level weights and the log-normal mean factor need no new data but move R\textsuperscript{2} by at most 0.002, and the bootstrap intervals show that differences below about 0.01 are not distinguishable at this sample size.
 
 
 \subhead{Where the 80\% rent interval holds}
-The original S0 Mondrian interval covered 79.9\% of the 4,305 test rents (95\% CI 78.7–81.1\%). Its mean width was CHF 981, compared with CHF 802 for a constant band matched to the same empirical coverage. That matched-coverage benchmark is a retrospective comparison. A constant band fitted on calibration data alone was CHF 803 wide and covered 80.0\%.
+The original S0 Mondrian interval covered 79.6\% of the 4,267 test rents (95\% CI 78.4–80.8\%). Its mean width was CHF 966, compared with CHF 787 for a constant band matched to the same empirical coverage. That matched-coverage benchmark is a retrospective comparison. A constant band fitted on calibration data alone was CHF 808 wide and covered 80.4\%.
 
 \par\addvspace{4pt}{\small\textbf{Table 4.} RQ3. Results by actual rent quartile show where the two calibrated methods allocate uncertainty.\par}\nopagebreak
 {\small\noindent\begin{tabular}{>{\raggedright\arraybackslash}p{\dimexpr 0.25\linewidth-2\tabcolsep\relax}>{\raggedleft\arraybackslash}p{\dimexpr 0.12\linewidth-2\tabcolsep\relax}>{\raggedleft\arraybackslash}p{\dimexpr 0.2\linewidth-2\tabcolsep\relax}>{\raggedleft\arraybackslash}p{\dimexpr 0.2\linewidth-2\tabcolsep\relax}>{\raggedleft\arraybackslash}p{\dimexpr 0.23\linewidth-2\tabcolsep\relax}}
 \toprule
 \textbf{Actual rent band} & \textbf{Test n} & \textbf{Mondrian coverage} & \textbf{Constant coverage} & \textbf{Mondrian mean width} \\ \midrule
-Lowest quartile & 1,148 & 75.2\% & 92.0\% & CHF 544 \\
-Second quartile & 1,015 & 83.3\% & 92.0\% & CHF 664 \\
-Third quartile & 997 & 82.5\% & 82.9\% & CHF 897 \\
-Highest quartile & 1,145 & 79.4\% & 54.8\% & CHF 1,774 \\
+Lowest quartile & 1,139 & 74.2\% & 91.7\% & CHF 536 \\
+Second quartile & 999 & 83.6\% & 92.6\% & CHF 663 \\
+Third quartile & 1,002 & 82.6\% & 84.3\% & CHF 878 \\
+Highest quartile & 1,127 & 78.9\% & 54.7\% & CHF 1,746 \\
 \bottomrule
 \end{tabular}\par}
 
-A constant band missed almost half of the highest-quartile rents (54.8\% coverage). Mondrian calibration allocated more width to these properties, reducing that shortfall. Its interval score was lower (1,457 versus 1,687). In the lowest actual quartile the trade-off reversed: the constant band covered 92.0\%, while the narrower Mondrian band missed about one rent in four (75.2\%).
+A constant band missed almost half of the highest-quartile rents (54.7\% coverage). Mondrian calibration allocated more width to these properties, reducing that shortfall. Its interval score was lower (1,431 versus 1,650). In the lowest actual quartile the trade-off reversed: the constant band covered 91.7\%, while the narrower Mondrian band missed about one rent in four (74.2\%).
 
-Ten of the twelve language-region \ensuremath{\times} predicted-band cells were compatible with nominal coverage under the project’s binomial criterion. Two Italian-speaking cells fell short, with 66.7\% in the lowest band (n = 120, 95\% CI 57.5–75.0\%) and 69.2\% in the next band (n = 117, CI 60.0–77.4\%). The data support aggregate calibration. The hypotheses of consistent group coverage and shorter average intervals both failed.
+Nine of the twelve language-region \ensuremath{\times} predicted-band cells were compatible with nominal coverage under the project’s binomial criterion. Three Italian-speaking cells fell short: 71.8\% in the lowest band (n = 124, 95\% CI 63.0–79.5\%), 71.2\% in the second (n = 111, CI 61.8–79.4\%) and 69.6\% in the third (n = 92, CI 59.1–78.7\%). The data support aggregate calibration. The hypotheses of consistent group coverage and shorter average intervals both failed.
 
 {\centering\includegraphics[width=\linewidth,height=3.7cm,keepaspectratio]{comparis/rq3_reliability.png}\par}\nopagebreak
 {\small\textbf{Figure 2.} Coverage by language region and predicted rent band (left), and by canton (right). Error bars show 95\% binomial intervals. The horizontal reference is 80\%. Grey cantons have fewer than 20 test objects. Boundaries from swisstopo.\par}
 \subhead{Errors relevant to the tenant check}
-For the S0 fallback model the median absolute error was CHF 176 and R\textsuperscript{2} was 0.797. Mean absolute error was CHF 258 in the German-speaking region, CHF 326 in the French-speaking region and CHF 376 in the Italian-speaking region. It ranged from CHF 171 in the lowest actual rent quartile to CHF 563 in the highest, where predictions averaged CHF 258 below the asking rent and the calibrated interval is CHF 1,774 wide. A fixed threshold for labelling a listing expensive would obscure both the size and the direction of those errors.
+For the S0 fallback model the median absolute error was CHF 179 and R\textsuperscript{2} was 0.799. Mean absolute error was CHF 254 in the German-speaking region, CHF 324 in the French-speaking region and CHF 366 in the Italian-speaking region. It ranged from CHF 171 in the lowest actual rent quartile to CHF 554 in the highest, where predictions averaged CHF 265 below the asking rent and the calibrated interval is CHF 1,746 wide. A fixed threshold for labelling a listing expensive would obscure both the size and the direction of those errors.
 
 
 \subhead{What the municipal quality-of-life index measures}
-The 5 December QoLI analysis applies the four-dimension index to 19,711 Comparis rental apartments and compares them with 8,155 Rentumo objects. The Comparis set is the 22,024-apartment cohort of the rent prediction experiment without 2,144 apartments located only by a municipality or postcode centroid and 208 serviced or short-stay flats priced per stay. Modelled road noise exceeds a legal limit for 11\% of residents, close to the federal figure of 8.5\%. The reference grid covers 346,837 inhabited hectares and 2,110 municipalities. The property samples determine how many municipalities have enough observations for the rent criterion.
+The 5 December QoLI analysis applies the four-dimension index to 19,711 Comparis rental apartments and compares them with 8,155 Rentumo objects. The Comparis set contains the market-rent apartments without 2,144 located only by a municipality or postcode centroid and 208 serviced or short-stay flats priced per stay. Modelled road noise exceeds a legal limit for 11\% of residents, close to the federal figure of 8.5\%. The reference grid covers 346,837 inhabited hectares and 2,110 municipalities. The property samples determine how many municipalities have enough observations for the rent criterion.
 
 \par\addvspace{4pt}{\small\textbf{Table 5.} RQ4. Spearman rank correlation with external criteria. Each row uses the geographic unit and sample available for that test.\par}\nopagebreak
 {\small\noindent\begin{tabular}{>{\raggedright\arraybackslash}p{\dimexpr 0.34\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.29\linewidth-2\tabcolsep\relax}>{\raggedleft\arraybackslash}p{\dimexpr 0.12\linewidth-2\tabcolsep\relax}>{\raggedleft\arraybackslash}p{\dimexpr 0.25\linewidth-2\tabcolsep\relax}}
@@ -216,7 +216,7 @@ The optional value score combines the percentile rank of location quality with t
 For a given dwelling, the application can explain which observed features moved its estimate. In Figure 3, floor area makes the largest average contribution for the 2,000 test objects examined. Room count and district also matter. The spread of points shows why one average CHF premium for an extra room would be misleading. The contributions describe the fitted model and cannot establish the effect of changing a dwelling.
 
 {\centering\includegraphics[width=\linewidth,height=5.9cm,keepaspectratio]{comparis/shap_importance_beeswarm.png}\par}\nopagebreak
-{\small\textbf{Figure 3.} Contributions to the LightGBM-TE estimate on the Comparis data. The left panel ranks mean absolute contributions. Each point on the right is one object’s contribution on the log-rent scale. Comparis run of 4 December 2026.\par}
+{\small\textbf{Figure 3.} Contributions to the LightGBM-TE estimate on the Comparis data. The left panel ranks mean absolute contributions. Each point on the right is one object’s contribution on the log-rent scale. Comparis run of 7 December 2026.\par}
 Figure 4 shows why two municipalities with similar total scores can suit different households. Transport and amenities describe access. Noise and green space describe other aspects of the environment. Comparing the four component scores preserves information that disappears in the overall rank.
 
 {\centering\includegraphics[width=\linewidth,height=7.3cm,keepaspectratio]{comparis/qoli_dimension_maps.png}\par}\nopagebreak
@@ -226,21 +226,21 @@ Figure 4 shows why two municipalities with similar total scores can suit differe
 
 
 \section{Experiments added after the rental benchmark}
-\minor{Sample note. Unless stated otherwise, the experiments in this section use the pooled rental split of 4 December (14,006 training and 4,495 test objects, including houses). The RQ1–RQ3 results above use the 13,388 training and 4,305 test apartments.}
+\minor{Sample note. Unless stated otherwise, the experiments in this section use the pooled rental split of 4 December (14,006 training and 4,495 test objects, including houses). The RQ1–RQ3 results above use the 13,254 training and 4,267 test apartments.}
 \subhead{Evaluating the tenant text rule}
 The benchmark evaluated two point models, S0 and the text variant, each with seven quantile models and its own calibration. The tenant text pipeline has 97 features. It adds multilingual keyword flags, compressed TF-IDF features and an out-of-fold ridge prediction of log rent per m\textsuperscript{2}. The ridge learns only from the other training folds. Each eligible description goes through the fitted transforms at prediction time. The later application revision also routes structured listing details and photo inputs when their trained variants are available.
 
 \par\addvspace{4pt}{\small\textbf{Table 6.} Paired results for the same reference and test population in each row. All error and width values are monthly CHF.\par}\nopagebreak
 {\small\begin{tabular}{@{}p{.48\linewidth}rrr@{}}\toprule
 \textbf{Comparison} & \textbf{Objects} & \textbf{Reference} & \textbf{Text rule}\\\midrule
-Serving rule, MAE against S0 & 4,305 & 290.6 & 255.6\\
-Usable description, MAE & 4,244 & 282.3 & 248.2\\
-Usable description, interval coverage & 4,244 & 80.1\% & 78.6\%\\
-Usable description, mean interval width & 4,244 & 968 & 824\\
-Usable description, interval score & 4,244 & 1,423 & 1,246\\\bottomrule
+Serving rule, MAE against S0 & 4,267 & 287.0 & 256.8\\
+Usable description, MAE & 4,206 & 278.5 & 249.4\\
+Usable description, interval coverage & 4,206 & 79.8\% & 79.0\%\\
+Usable description, mean interval width & 4,206 & 952 & 820\\
+Usable description, interval score & 4,206 & 1,394 & 1,242\\\bottomrule
 \end{tabular}\par}
 
-Across all test objects, the gain over S0 was CHF 35.0 (paired 95\% CI 27.4–42.7). The difference from the original S1 research model was CHF 0.4 (CI $-$4.4 to 4.9). The operational change makes text usable in the application and delivers separate uncertainty estimates. Among descriptions eligible for both comparisons, the interval narrowed by CHF 144 and coverage fell by 1.5 percentage points.
+Across all test objects, the gain over S0 was CHF 30.2 (paired 95\% CI 22.9–37.7). The difference from the original S1 research model was CHF 0.1 (CI $-$4.8 to 4.8). The operational change makes text usable in the application and delivers separate uncertainty estimates. Among descriptions eligible for both comparisons, the interval narrowed by CHF 132 and coverage fell by 0.8 percentage points.
 
 \subhead{Adding older listings to training}
 On the new split we matched the April Rentumo snapshot against all Comparis splits and found 682 cross-source matches, 382 of them in training. Removing these left 7,473 additional training objects. With calibration and test restricted to Comparis, pooling lowered cross-validation MAE from CHF 325.88 to 322.21 (gain CHF 3.67, 95\% CI 1.52–5.68) and with a source flag to 321.62; the text model improved from CHF 285.68 to 282.19 (CHF 3.49, CI 1.93–5.14). On the frozen test set the gain did not persist: pooling changed S0 MAE from CHF 316.75 to 317.48 (gain $-$0.74, CI $-$4.29 to 2.75), the source flag gave CHF 318.03 and the flagged text model CHF 280.54 against CHF 277.96 for Comparis alone. More listings broadened geographic coverage without a reliable accuracy gain on the target source.
@@ -356,7 +356,7 @@ The two forms illustrate how the same address can support different estimates. A
 
 \carry{Project evidence}
 \subhead{Reproducibility and departures from the proposal}
-The primary rent results use the full Comparis run of 4 December 2026, session \texttt{20261204-123214}, with \texttt{82819a0527} recorded in the model card. The frozen split of the 28 November run was extended object by object to the cleaned data, so earlier and later hold-out results are paired. The collection still includes observations after the planned early-November freeze, leaving no independent temporal hold-out. The evaluation plan remains a draft. RQ2 used the test comparison to choose the base for RQ1 and RQ3. The operational text variant was developed after the S0–S3 test results were known, so its served-model comparison is post hoc. With 4,305 test objects the minimum detectable effect at 80\% power is 3.0\% of MAE (CHF 9).
+The primary rent results use the full Comparis run of 7 December 2026, session \texttt{20261207-125027}, with \texttt{dafcbb8e64} recorded in the model card. The frozen split of the 28 November run was extended object by object to the cleaned data, so earlier and later hold-out results are paired. The collection still includes observations after the planned early-November freeze, leaving no independent temporal hold-out. The evaluation plan remains a draft. RQ2 used the test comparison to choose the base for RQ1 and RQ3. The operational text variant was developed after the S0–S3 test results were known, so its served-model comparison is post hoc. With 4,267 test objects the minimum detectable effect at 80\% power is 3.0\% of MAE (CHF 9).
 
 The purchase-price run of 4 December (\texttt{20261204-123214}) uses 5,820 held-out sale properties. MAE was CHF 317,145 for the naive baseline, CHF 245,121 with location encoding, CHF 231,283 with text (+13,839, 95\% CI 7,876–20,289) and CHF 228,265 with the portal stage (+3,018, CI 1,145–4,945). The purchase-price Mondrian interval covered 80.0\% overall (95\% CI 78.9–81.0\%), with a median width of CHF 574,731. These figures refer to a one-off asking price. The photo comparison uses its own matched baselines.
 
