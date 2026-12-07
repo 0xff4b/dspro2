@@ -230,9 +230,9 @@ def hard_cases(deck: Deck) -> None:
     )
     rows = [
         ("Cheapest quarter", 171, PALE),
-        ("Second quarter", 173, PALE),
-        ("Third quarter", 235, PALE),
-        ("Most expensive quarter", 563, RED),
+        ("Second quarter", 172, PALE),
+        ("Third quarter", 233, PALE),
+        ("Most expensive quarter", 554, RED),
     ]
     hbars(s, rows, y=TOP + 0.5, label_w=3.8, row_h=0.95, size=20, w=8.2)
     big_number(
@@ -240,18 +240,18 @@ def hard_cases(deck: Deck) -> None:
         9.6,
         TOP + 0.6,
         2.9,
-        "−CHF 258",
+        "−CHF 265",
         "too low on average for the most expensive quarter",
         RED,
         40,
     )
     say(
         s,
-        "Where does the model fail? The cheap and middle flats are fine, about 170 to 235 "
-        "francs off. The most expensive quarter is off by 563 francs, and the model "
-        "estimates them too low, by 258 francs on average. It pulls everything towards the "
+        "Where does the model fail? The cheap and middle flats are fine, about 170 to 233 "
+        "francs off. The most expensive quarter is off by 554 francs, and the model "
+        "estimates them too low, by 265 francs on average. It pulls everything towards the "
         "middle. These flats have things our data does not see well: luxury fittings, views, "
         "exceptional locations. The model knows it: the ranges are wider there.",
-        "By language region: German 258, French 326, Italian 376 (fewest flats). Cheap "
+        "By language region: German 254, French 324, Italian 366 (fewest flats). Cheap "
         "flats are slightly overestimated. Same pattern as in DSPRO1.",
     )
