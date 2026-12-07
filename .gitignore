@@ -38,6 +38,8 @@ data/interim/
 data/cache/
 # Generated map bundle for the Dash app (python -m rentml.mapdata)
 data/app/
+# Listing images from tools/download_images.py (~13 GB at ?width=400)
+data/images*/
 # Trained artefacts stay local; the DSPRO1 baseline in models/baseline/ is versioned.
 models/*.joblib
 models/*.pt

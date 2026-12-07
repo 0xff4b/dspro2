@@ -11,6 +11,7 @@ from dataclasses import dataclass
 import numpy as np
 import pandas as pd
 from scipy import stats
+from scipy.spatial import cKDTree
 
 from rentml.config import LSV_THRESHOLDS_DBA, RANDOM_STATE
 
@@ -291,3 +292,75 @@ def value_score(qoli: pd.Series, price_per_sqm: pd.Series, qoli_weight: float = 
     pct = (valid.rank() - 1.0) / max(len(valid) - 1, 1) * 100.0
     score = qoli_weight * pct["q"] + (1.0 - qoli_weight) * (100.0 - pct["p"])
     return score.reindex(both.index).rename("value_score")
+
+
+def within_unit_association(
+    score: pd.Series,
+    outcome: pd.Series,
+    units: pd.Series,
+    controls: pd.DataFrame | None = None,
+    min_per_unit: int = 5,
+    n_boot: int = 1000,
+    seed: int = RANDOM_STATE,
+) -> dict[str, float]:
+    """Spearman correlation of ``score`` and ``outcome`` within units (e.g. municipalities).
+
+    Both are demeaned per unit, so differences between units (urbanity, regional rent level) do
+    not count. ``controls`` (e.g. log living area) are demeaned the same way and removed from the
+    outcome by least squares. The confidence interval resamples whole units (cluster bootstrap).
+
+    Args:
+        min_per_unit: Units with fewer complete rows are dropped.
+
+    Returns:
+        ``rho``, ``ci_low``, ``ci_high`` (percentile, 95 %), ``n`` (rows) and ``units``.
+    """
+    frame = pd.concat({"score": score, "outcome": outcome, "unit": units}, axis=1)
+    if controls is not None:
+        frame = frame.join(controls.add_prefix("ctl_"))
+    frame = frame.dropna()
+    frame = frame[frame.groupby("unit")["unit"].transform("size") >= min_per_unit]
+    if frame["unit"].nunique() < 2:
+        return {"rho": np.nan, "ci_low": np.nan, "ci_high": np.nan, "n": len(frame), "units": 0}
+    values = frame.drop(columns="unit")
+    centred = values - values.groupby(frame["unit"]).transform("mean")
+    y = centred["outcome"].to_numpy()
+    ctl = centred.filter(like="ctl_").to_numpy()
+    if ctl.shape[1]:
+        y = y - ctl @ np.linalg.lstsq(ctl, y, rcond=None)[0]
+    x = centred["score"].to_numpy()
+    codes, uniques = pd.factorize(frame["unit"])
+    members = [np.flatnonzero(codes == k) for k in range(len(uniques))]
+    rng = np.random.default_rng(seed)
+    draws = []
+    for _ in range(n_boot):
+        rows = np.concatenate([members[k] for k in rng.integers(0, len(members), len(members))])
+        draws.append(stats.spearmanr(x[rows], y[rows]).statistic)
+    low, high = np.quantile(draws, [0.025, 0.975])
+    return {"rho": float(stats.spearmanr(x, y).statistic), "ci_low": float(low),
+            "ci_high": float(high), "n": len(frame), "units": len(uniques)}  # fmt: skip
+
+
+class HectareLookup:
+    """QoLI scores of the inhabited hectare at an address (app: "quality of the location").
+
+    Args:
+        table: One row per inhabited hectare with the centre ``east``/``north`` (LV95) and the
+            score columns (e.g. ``qoli`` and the dimensions).
+        max_dist_m: A point further from every inhabited hectare centre gets no score (new
+            buildings in uninhabited hectares take the nearest inhabited one within this range).
+    """
+
+    def __init__(self, table: pd.DataFrame, max_dist_m: float = 150.0) -> None:
+        self.table = table.reset_index(drop=True)
+        self.max_dist_m = max_dist_m
+        self._tree = cKDTree(self.table[["east", "north"]].to_numpy(float))
+
+    def at(self, east: float, north: float) -> pd.Series | None:
+        """Scores of the nearest inhabited hectare (``distance_m`` added) or ``None``."""
+        if not (np.isfinite(east) and np.isfinite(north)):
+            return None
+        dist, pos = self._tree.query([east, north])
+        if dist > self.max_dist_m:
+            return None
+        return pd.concat([self.table.iloc[pos], pd.Series({"distance_m": float(dist)})])

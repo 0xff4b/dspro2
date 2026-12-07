@@ -5,6 +5,7 @@ import pandas as pd
 import pytest
 
 from rentml.qoli import (
+    HectareLookup,
     Indicator,
     aggregate,
     apply_quiet_noise,
@@ -22,6 +23,7 @@ from rentml.qoli import (
     value_score,
     weight_sensitivity,
     weighted_unit_scores,
+    within_unit_association,
 )
 
 NOISE = Indicator("noise", "quiet", False)
@@ -152,3 +154,44 @@ def test_value_score_prefers_good_and_cheap() -> None:
     price = pd.Series([20.0, 40.0, 40.0, 10.0], index=list("abcd"))
     score = value_score(qoli, price)
     assert score["a"] == 87.5 and score["a"] > score["b"] > score["c"] and np.isnan(score["d"])
+
+
+def test_within_unit_association_removes_unit_effects() -> None:
+    rng = np.random.default_rng(42)
+    units = np.repeat(np.arange(40), 25)
+    level = np.repeat(rng.normal(0, 3, 40), 25)  # unit effect, shared by score and outcome
+    within = rng.normal(0, 1, units.size)
+    score = pd.Series(level + within)
+    area = pd.Series(rng.normal(0, 1, units.size))
+    outcome = pd.Series(5 * level + 0.8 * within + 2 * area + rng.normal(0, 0.5, units.size))
+    res = within_unit_association(
+        score, outcome, pd.Series(units), controls=area.to_frame("area"), n_boot=200
+    )
+    assert res["units"] == 40 and res["n"] == 1000
+    assert 0.6 < res["rho"] < 0.95 and res["ci_low"] < res["rho"] < res["ci_high"]
+    null = within_unit_association(
+        score, pd.Series(5 * level + rng.normal(0, 1, units.size)), pd.Series(units), n_boot=200
+    )
+    assert null["ci_low"] < 0 < null["ci_high"]  # only the unit effect: no within association
+
+
+def test_within_unit_association_drops_small_units() -> None:
+    res = within_unit_association(
+        pd.Series([1.0, 2.0, 3.0]),
+        pd.Series([1.0, 2.0, 3.0]),
+        pd.Series([1, 1, 2]),
+        min_per_unit=2,
+        n_boot=10,
+    )
+    assert np.isnan(res["rho"]) and res["units"] == 0
+
+
+def test_hectare_lookup_nearest_inhabited_hectare() -> None:
+    table = pd.DataFrame(
+        {"east": [2_600_050.0, 2_600_150.0], "north": [1_200_050.0] * 2, "qoli": [40.0, 60.0]}
+    )
+    lookup = HectareLookup(table, max_dist_m=150.0)
+    row = lookup.at(2_600_140.0, 1_200_010.0)
+    assert row["qoli"] == 60.0 and row["distance_m"] == pytest.approx(np.hypot(10, 40))
+    assert lookup.at(2_600_400.0, 1_200_050.0) is None  # 250 m from the nearest centre
+    assert lookup.at(np.nan, 1_200_050.0) is None

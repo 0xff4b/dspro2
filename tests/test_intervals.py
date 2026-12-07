@@ -1,3 +1,5 @@
+from dataclasses import replace
+
 import numpy as np
 import pandas as pd
 import pytest
@@ -19,6 +21,7 @@ from rentml.intervals import (
     fair_rent_check,
     fit_band_cutpoints,
     interval_score,
+    log_normal_factor,
     market_percentiles,
     predict_frame,
     quantile_calibration,
@@ -183,6 +186,21 @@ def test_predict_frame_and_bundle_round_trip(bundle: RentModelBundle, tmp_path) 
     assert (pred["lo"] < pred["hi"]).all() and pred.index.equals(raw.index)
     loaded = RentModelBundle.load(bundle.save(tmp_path / "bundle.joblib"))
     pd.testing.assert_frame_equal(predict_frame(loaded, raw), pred)
+
+
+def test_log_normal_factor_is_exp_half_variance() -> None:
+    y = np.log(np.array([1000.0, 2000.0]))
+    pred = y + np.array([0.1, -0.1])
+    assert log_normal_factor(y, pred) == pytest.approx(np.exp(0.01 / 2))
+
+
+def test_point_correction_scales_the_expected_rent(bundle: RentModelBundle) -> None:
+    raw, _ = _flats(20, 5)
+    base = predict_frame(bundle, raw)
+    corrected = predict_frame(replace(bundle, metadata={"point_correction": 1.05}), raw)
+    np.testing.assert_allclose(corrected["expected"], 1.05 * base["expected"])
+    np.testing.assert_allclose(corrected["lo"], base["lo"])  # intervals stay untouched
+    np.testing.assert_allclose(corrected["hi"], base["hi"])
 
 
 def test_fair_rent_check_verdicts(bundle: RentModelBundle) -> None:

@@ -1,4 +1,4 @@
-<!-- model lgbm_te, data csv, run full, session 20261108-203600 -->
+<!-- model lgbm_te, data csv, run full, session 20261207-103203 -->
 | dimension                 | segment      |    n |   MAE |   RMSE |   MAPE |   bias |
 |:--------------------------|:-------------|-----:|------:|-------:|-------:|-------:|
 | language region           | de           | 1057 |   248 |    354 |   14.1 |    -21 |

@@ -3,9 +3,10 @@
 The unit layers are simplified swissBOUNDARIES3D polygons in WGS84 with median CHF/m² and rent.
 swissBOUNDARIES3D assigns most lakes to the surrounding municipalities (Lake Lucerne belongs to
 Lucerne, Weggis, Vitznau, ...), so a choropleth would paint them as land. The lakes therefore
-come as a separate layer from the BFS generalised boundaries (lakes of about 5 km² and more),
-drawn on top of the units. The unit polygons stay whole, because the app also uses them to find
-the municipality of an address.
+come as a separate layer, drawn on top of the units: every lake and reservoir of at least 10 ha
+from swisstopo swissTLMRegio (:mod:`rentml.basemap`; the BFS generalised boundaries used before
+had only the 22 lakes of 5 km² and more). The unit polygons stay whole, because the app also
+uses them to find the municipality of an address.
 """
 
 import json
@@ -17,47 +18,44 @@ import numpy as np
 import pandas as pd
 from matplotlib.axes import Axes
 
-from rentml.config import APP_DATA, EXTERNAL, MIN_MAP_CELL, SB3D_VERSION, download
+from rentml import basemap
+from rentml.config import APP_DATA, MIN_MAP_CELL, SB3D_VERSION
 from rentml.geo import LV95, WGS84
 
 logger = logging.getLogger(__name__)
 
 MAP_LEVELS = {"canton": "canton_id", "district": "district_id", "municipality": "municipality_id"}
-LAKES_VERSION = "2026-01-01"  # BFS state matching swissBOUNDARIES3D 2026-01
-LAKES_URL = (
-    "https://data.geo.admin.ch/ch.bfs.historisierte-administrative_grenzen_g1/"
-    "historisierte-administrative_grenzen_g1_{v}/historisierte-administrative_grenzen_g1_{v}"
-    "_see_2056.geojson"
-)
+LAKES_VERSION = basemap.TLMREGIO_VERSION  # swisstopo swissTLMRegio release
 LAKES_FILE = "map_lakes.parquet"
 LAKE_COLOR = "#B5D0E6"  # water
 LAKE_EDGE = "#6E9AB8"  # outline, so lakes do not read as a unit with a low value
 LAKE_ZORDER = 2.5  # above polygons and border lines; point layers need a higher zorder
 
 
-def download_lakes(dest_dir: Path = EXTERNAL, version: str = LAKES_VERSION) -> Path:
-    """Download the BFS lake polygons (generalised boundaries G1, OGD) once.
-
-    Args:
-        dest_dir: Target folder.
-        version: Reference date of the BFS boundaries (``YYYY-MM-DD``).
+def download_lakes(dest_dir: Path = basemap.BASEMAP_DIR, version: str = LAKES_VERSION) -> Path:
+    """Download swisstopo swissTLMRegio once (all lakes; see :mod:`rentml.basemap`).
 
     Returns:
-        Path of the GeoJSON in LV95.
+        Path of the swissTLMRegio product GeoPackage, the input of :func:`load_lakes`.
     """
-    target = dest_dir / f"bfs_lakes_g1_{version}.geojson"
-    return download(LAKES_URL.format(v=version), target)
+    return basemap.download_tlmregio(dest_dir, version)[0]
 
 
-def load_lakes(path: Path) -> gpd.GeoDataFrame:
-    """Read the BFS lakes as ``name`` and ``area_km2`` in LV95.
+def load_lakes(path: Path, min_km2: float = basemap.MIN_LAKE_KM2) -> gpd.GeoDataFrame:
+    """Read the lakes as ``name`` and ``area_km2`` in LV95.
 
     Args:
-        path: GeoJSON from :func:`download_lakes`.
+        path: swissTLMRegio product GeoPackage from :func:`download_lakes` (all lakes of at least
+            ``min_km2`` touching Switzerland, boundaries GeoPackage next to it) or a BFS lake
+            GeoJSON with ``SEENAME`` (the earlier source, still readable).
+        min_km2: Smallest lake kept from swissTLMRegio.
 
     Returns:
         One row per lake.
     """
+    if Path(path).suffix == ".gpkg":
+        boundaries = Path(path).with_name(basemap.TLMREGIO_BOUNDARIES)
+        return basemap.load_tlm_lakes(Path(path), boundaries, min_km2)
     lakes = gpd.read_file(path).to_crs(LV95)
     return gpd.GeoDataFrame(
         {"name": lakes["SEENAME"], "area_km2": lakes.geometry.area / 1e6},
@@ -91,9 +89,9 @@ def write_lakes_layer(
 def plot_lakes(ax: Axes, lakes: gpd.GeoDataFrame | None) -> None:
     """Draw the lakes on a matplotlib map in the CRS of ``lakes``.
 
-    The BFS polygons cover whole lakes, so Lake Geneva, Lake Constance and Lago Maggiore extend
-    beyond the Swiss border. Point layers on the same axes need ``zorder`` above
-    :data:`LAKE_ZORDER`.
+    The polygons cover whole lakes, so Lake Geneva, Lake Constance and Lago Maggiore extend
+    beyond the Swiss border; :func:`rentml.basemap.plot_basemap` keeps the axis limits. Point
+    layers on the same axes need ``zorder`` above :data:`LAKE_ZORDER`.
 
     Args:
         ax: Target axes.
@@ -160,7 +158,7 @@ def write_map_layers(
     }
     if lakes is not None:
         paths.append(write_lakes_layer(lakes, out_dir, tolerance_m))
-        meta["lakes"] = f"BFS generalised boundaries G1 {LAKES_VERSION}"
+        meta["lakes"] = f"swisstopo swissTLMRegio {LAKES_VERSION}"
     paths.append(out_dir / "map_meta.json")
     paths[-1].write_text(json.dumps(meta, indent=2), encoding="utf-8")
     return paths

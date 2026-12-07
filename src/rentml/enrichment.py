@@ -39,7 +39,9 @@ ENRICHED_COLUMNS = [
     "egid", "egid_source", "bldg_east", "bldg_north", "year_built_gwr", "year_built_period",
     "apartments",
     "land_area", "oev", "solar", "population", "elevation", "area_gwr", "area_gwr_candidates",
+    "address_desc",
 ]  # fmt: skip
+MIN_STREET_KEY = 5  # shorter street keys ("au", "rain") match too many labels by suffix
 
 
 def address_queries(df: pd.DataFrame) -> pd.Series:
@@ -113,6 +115,76 @@ def match_buildings(df: pd.DataFrame, candidates: pd.Series) -> pd.DataFrame:
     return pd.DataFrame(rows, index=df.index, columns=["egid", "bldg_east", "bldg_north"])
 
 
+def description_queries(df: pd.DataFrame, candidates: pd.Series) -> pd.DataFrame:
+    """One search query per description address candidate of a listing.
+
+    Args:
+        df: Listings with ``zip`` and ``city``.
+        candidates: ``(street, number)`` lists per listing
+            (:func:`rentml.quality.description_addresses`).
+
+    Returns:
+        ``street``, ``number`` and ``query`` (``"<street> <number>, <zip> <city>"``), indexed by
+        ``listing_id`` (several rows per listing possible).
+    """
+    flat = candidates.reindex(df.index).dropna().explode().dropna()
+    out = pd.DataFrame(flat.tolist(), index=flat.index, columns=["street", "number"])
+    place = (df["zip"] + " " + df["city"]).reindex(out.index)
+    out["query"] = (out["street"] + " " + out["number"] + ", " + place).astype("string")
+    return out[out["query"].notna()]
+
+
+def _same_street(candidate: pd.Series, label: pd.Series) -> pd.Series:
+    """Equal street keys, or the candidate ends with the label (leading words such as a village)."""
+    cand, lab = _street_key(candidate), _street_key(label)
+    suffix = [bool(c and k and len(k) >= MIN_STREET_KEY and c.endswith(k))
+              for c, k in zip(cand.fillna(""), lab.fillna(""), strict=True)]  # fmt: skip
+    return (cand.eq(lab).fillna(False) | pd.Series(suffix, index=candidate.index)).astype(bool)
+
+
+def match_description_addresses(
+    df: pd.DataFrame, queries: pd.DataFrame, hits: pd.Series
+) -> pd.DataFrame:
+    """Accept description addresses that the address search confirms; one building per listing.
+
+    A hit counts if postcode, house number and street agree with the candidate, the street agrees
+    with the listed street (if any) and, for a precise listing coordinate, the building lies within
+    :data:`MAX_ADDRESS_SHIFT_M`. Listings whose candidates point to different buildings stay
+    unmatched.
+
+    Args:
+        df: Listings with ``street``, ``zip``, ``east``, ``north``, ``coord_precise``.
+        queries: Output of :func:`description_queries`.
+        hits: :func:`fetch_address` result per row of ``queries``.
+
+    Returns:
+        ``egid``, ``bldg_east``, ``bldg_north``, ``address_desc`` per listing of ``df``.
+    """
+    cols = ["egid", "bldg_east", "bldg_north", "address_desc"]
+    empty = pd.DataFrame(np.nan, index=df.index, columns=cols).astype({"address_desc": "string"})
+    if queries.empty:
+        return empty
+    hit = pd.DataFrame(
+        hits.map(lambda h: h if isinstance(h, dict) else {}).tolist(), index=queries.index
+    ).reindex(columns=["label", "east", "north", "egid"])
+    parts = hit["label"].astype("string").str.extract(r"^(.*?)\s+(\d+\s*\w?)\s+(\d{4})\s")
+    listing = df.reindex(queries.index)
+    ok = (
+        parts[2].eq(listing["zip"]).fillna(False)
+        & _house_number(parts[1]).eq(_house_number(queries["number"])).fillna(False)
+        & _same_street(queries["street"], parts[0])
+        & (listing["street"].isna() | _same_street(listing["street"], parts[0]))
+        & hit["egid"].notna()
+    )
+    shift = np.hypot(hit["east"] - listing["east"], hit["north"] - listing["north"])
+    ok &= ~listing["coord_precise"].astype(bool) | (shift <= MAX_ADDRESS_SHIFT_M).fillna(False)
+    good = hit[ok.to_numpy()].assign(address_desc=(parts[0] + " " + parts[1])[ok.to_numpy()])
+    unique = good.groupby(level=0)["egid"].nunique().eq(1)
+    good = good[good.index.map(unique)].groupby(level=0).first()
+    out = good.rename(columns={"east": "bldg_east", "north": "bldg_north"})[cols]
+    return out.reindex(df.index).astype({"address_desc": "string"})
+
+
 def recover_area(
     rooms: float, floor: float, category: str, dwellings: list | None
 ) -> tuple[float, int]:
@@ -151,24 +223,47 @@ def _cached(cache: ResponseCache, kind: str, keys: pd.Series) -> pd.Series:
 
 
 def resolve_buildings(
-    df: pd.DataFrame, cache: ResponseCache, fetch: bool = True, workers: int = WORKERS
+    df: pd.DataFrame,
+    cache: ResponseCache,
+    fetch: bool = True,
+    workers: int = WORKERS,
+    desc_addresses: pd.Series | None = None,
 ) -> pd.DataFrame:
-    """EGID and building coordinates per listing (address first, then nearest building).
+    """EGID and building coordinates per listing.
+
+    Order: the listed address; for listings without a house number the addresses found in the
+    description (:func:`match_description_addresses`); then the nearest building at a precise
+    coordinate.
 
     Args:
         df: Listings from :func:`rentml.comparis.normalise` (with ``coord_precise``).
         cache: Response cache.
         fetch: Request missing keys; ``False`` uses the cache only.
         workers: Parallel requests.
+        desc_addresses: ``(street, number)`` candidates per listing from the description.
 
     Returns:
-        ``egid``, ``egid_source`` (``address``/``coordinates``/NA), ``bldg_east``, ``bldg_north``.
+        ``egid``, ``egid_source`` (``address``/``description``/``coordinates``/NA),
+        ``bldg_east``, ``bldg_north``, ``address_desc`` (the confirmed description address).
     """
     query = address_queries(df)
     if fetch:
         fetch_all(cache, "address", {q: (q,) for q in query.dropna().unique()}, fetch_address,
                   workers)  # fmt: skip
     by_address = match_addresses(df, _cached(cache, "address", query))
+    by_address["address_desc"] = pd.Series(pd.NA, index=df.index, dtype="string")
+    from_desc = pd.Series(False, index=df.index)
+    if desc_addresses is not None:
+        todo = by_address["egid"].isna() & df["street_number"].isna()
+        queries = description_queries(df[todo], desc_addresses)
+        if fetch:
+            fetch_all(cache, "address", {q: (q,) for q in queries["query"].unique()},
+                      fetch_address, workers)  # fmt: skip
+        by_desc = match_description_addresses(
+            df[todo], queries, _cached(cache, "address", queries["query"])
+        )
+        from_desc = by_desc["egid"].notna().reindex(df.index, fill_value=False)
+        by_address.loc[from_desc[from_desc].index] = by_desc[by_desc["egid"].notna()]
     need = by_address["egid"].isna() & df["coord_precise"].astype(bool)
     points = df.loc[need, ["east", "north"]].round()
     keys = pd.Series([_point_key(e, n) for e, n in points.to_numpy()], index=points.index)
@@ -177,12 +272,16 @@ def resolve_buildings(
         fetch_all(cache, "buildings", jobs, fetch_buildings, workers)
     by_point = match_buildings(df.loc[need], _cached(cache, "buildings", keys))
     out = by_address.copy()
-    out.loc[by_point.index] = by_point.where(by_point["egid"].notna(), out.loc[by_point.index])
+    point_cols = ["egid", "bldg_east", "bldg_north"]
+    out.loc[by_point.index, point_cols] = by_point.where(
+        by_point["egid"].notna(), out.loc[by_point.index, point_cols]
+    )
     source = np.where(by_address["egid"].notna(), "address", "")
+    source = np.where(from_desc, "description", source)
     source = np.where(out["egid"].notna() & (source == ""), "coordinates", source)
     out["egid_source"] = pd.Series(source, index=df.index, dtype="string").replace("", pd.NA)
-    out["egid"] = out["egid"].round().astype("Int64")
-    return out[["egid", "egid_source", "bldg_east", "bldg_north"]]
+    out["egid"] = out["egid"].astype(float).round().astype("Int64")
+    return out[["egid", "egid_source", "bldg_east", "bldg_north", "address_desc"]]
 
 
 def enrich(
@@ -190,6 +289,7 @@ def enrich(
     cache_path: Path = CACHE_FILE,
     fetch: bool = True,
     workers: int = WORKERS,
+    desc_addresses: pd.Series | None = None,
 ) -> pd.DataFrame:
     """GWR and location enrichment for listings (DSPRO1 features plus the GWR area).
 
@@ -201,12 +301,13 @@ def enrich(
         cache_path: JSONL cache of the responses.
         fetch: Request missing keys; ``False`` uses the cache only (offline rerun).
         workers: Parallel requests.
+        desc_addresses: Address candidates from the descriptions (see :func:`resolve_buildings`).
 
     Returns:
         :data:`ENRICHED_COLUMNS`, indexed like ``df``.
     """
     cache = ResponseCache(cache_path)
-    out = resolve_buildings(df, cache, fetch, workers)
+    out = resolve_buildings(df, cache, fetch, workers, desc_addresses)
     egid_key = out["egid"].astype("string")
     if fetch:
         fetch_all(cache, "madd", {k: (int(k),) for k in egid_key.dropna().unique()}, fetch_madd,
@@ -236,6 +337,22 @@ def enrich(
     out["area_gwr"] = [a for a, _ in area]
     out["area_gwr_candidates"] = [n for _, n in area]
     return out[ENRICHED_COLUMNS]
+
+
+def gwr_dwellings(egid: pd.Series, cache_path: Path = CACHE_FILE) -> pd.Series:
+    """Cached GWR dwellings (``[rooms, area, floor]``) per listing; ``None`` without EGID.
+
+    Args:
+        egid: EGID per listing (nullable).
+        cache_path: JSONL cache filled by :func:`enrich`.
+
+    Returns:
+        A list or ``None`` per listing.
+    """
+    cache = ResponseCache(cache_path)
+    keys = egid.astype("Int64").astype("string")
+    return _cached(cache, "madd", keys).map(lambda v: v.get("dwellings") if isinstance(v, dict)
+                                            else None)  # fmt: skip
 
 
 def combine(listings: pd.DataFrame, enriched: pd.DataFrame) -> pd.DataFrame:
@@ -273,6 +390,18 @@ def combine(listings: pd.DataFrame, enriched: pd.DataFrame) -> pd.DataFrame:
     out["coord_precise"] = out["coord_precise"].astype(bool) | move
     for col in ("year_built_source", "area_source"):
         out[col] = out[col].replace("", pd.NA).astype("string")
+    if "address_desc" in out:  # a confirmed description address completes the listed one
+        found = out["address_desc"].notna() & out["street_number"].isna()
+        parts = out.loc[found, "address_desc"].str.extract(r"^(.*)\s(\S+)$")
+        out.loc[found, "street"], out.loc[found, "street_number"] = parts[0], parts[1]
+        out.loc[found, "address"] = (
+            out.loc[found, "address_desc"] + ", " + out.loc[found, "zip"] + " "
+            + out.loc[found, "city"]
+        )  # fmt: skip
+        out["address_source"] = np.where(
+            found, "description", np.where(out["street_number"].notna(), "listing", "")
+        )
+        out["address_source"] = out["address_source"].replace("", pd.NA).astype("string")
     return out
 
 

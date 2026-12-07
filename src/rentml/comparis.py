@@ -305,6 +305,25 @@ def rent_scope(df: pd.DataFrame) -> pd.Series:
     return _first_reason(rules, df.index)
 
 
+def rent_population(df: pd.DataFrame) -> pd.Series:
+    """Mask of the objects in the modelled rent population: apartments, not houses.
+
+    Houses and villas are a different product with a different price mechanism: 4.8 % of the
+    Comparis rental objects but 32 % of the squared error of an apartment model, with an R^2 of
+    0.55 against 0.80 for flats (docs/results/comparis/model_card.md). The app serves apartments
+    from the GWR, so the model of record covers apartments. Rows without a category stay in.
+
+    Args:
+        df: Rental objects with ``property_category``.
+
+    Returns:
+        Boolean series, True for the modelled population.
+    """
+    if "property_category" not in df:
+        raise KeyError("property_category is needed to define the rent population")
+    return df["property_category"].ne("house").rename("in_population")
+
+
 def buy_scope(df: pd.DataFrame) -> pd.Series:
     """Find the listings outside the purchase analysis.
 

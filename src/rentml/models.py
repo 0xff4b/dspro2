@@ -9,6 +9,7 @@ import os
 import time
 import warnings
 from collections.abc import Callable, Sequence
+from dataclasses import dataclass
 from typing import TYPE_CHECKING, Protocol, Self
 
 import lightgbm as lgb
@@ -22,6 +23,7 @@ from sklearn.pipeline import Pipeline
 from sklearn.preprocessing import TargetEncoder
 
 from rentml.config import MONOTONE_CONSTRAINTS_METHOD, RANDOM_STATE
+from rentml.folds import fold_predictions
 
 if TYPE_CHECKING:
     import shap
@@ -47,7 +49,7 @@ DEFAULT_LGBM_PARAMS: dict[str, object] = {
 
 
 class Regressor(Protocol):
-    def fit(self, X: pd.DataFrame, y: np.ndarray) -> object: ...
+    def fit(self, X: pd.DataFrame, y: np.ndarray, **kwargs: object) -> object: ...
 
     def predict(self, X: pd.DataFrame) -> np.ndarray: ...
 
@@ -150,18 +152,62 @@ def fit_predict_cv(
     X: pd.DataFrame,
     y: pd.Series | np.ndarray,
     folds: Folds,
+    parallel: bool = True,
+    sample_weight: np.ndarray | None = None,
 ) -> np.ndarray:
     """Out-of-fold predictions: a fresh ``factory()`` model per positional ``(train, val)`` fold.
 
-    Rows in no validation fold stay NaN.
+    Rows in no validation fold stay NaN. LightGBM folds train in parallel
+    (:func:`rentml.folds.fold_predictions`); ``parallel=False`` forces the sequential loop.
+
+    Args:
+        sample_weight: Optional row weights (positional, like ``folds``), e.g.
+            :func:`price_weights`; sliced per training fold so a fold never sees its own rows.
     """
     y = np.asarray(y, float)
     oof = np.full(len(X), np.nan)
-    for train_idx, val_idx in folds:
-        model = factory()
-        model.fit(X.iloc[train_idx], y[train_idx])
-        oof[val_idx] = model.predict(X.iloc[val_idx])
+    for (_, val_idx), pred in zip(
+        folds, fold_predictions(factory, X, y, folds, parallel, sample_weight), strict=True
+    ):
+        oof[val_idx] = pred
     return oof
+
+
+def price_weights(y_chf: np.ndarray, power: float = 2.0) -> np.ndarray:
+    """Row weights ``(rent / median rent) ** power`` for a log-target model.
+
+    The L2 model on ``log rent`` minimises a relative error, but R^2 and RMSE are measured in
+    CHF, where the expensive objects dominate. With ``power=2`` the weighted log loss
+    approximates the squared error on the CHF scale (``d log y = dy / y``, hence
+    ``(y * d log y)^2 = dy^2``); ``power=1`` is the milder half-step. Weights are scaled to a
+    median of 1 so that LightGBM's ``min_child_samples``/``min_sum_hessian`` stay comparable.
+    """
+    y = np.asarray(y_chf, float)
+    if power <= 0:
+        raise ValueError(f"power must be positive, not {power!r}")
+    if not np.isfinite(y).all() or (y <= 0).any():
+        raise ValueError("rents must be positive and finite")
+    return (y / np.median(y)) ** power
+
+
+def log_blend(
+    predictions: Sequence[np.ndarray], weights: Sequence[float] | None = None
+) -> np.ndarray:
+    """Weighted geometric mean of CHF rent predictions (equal weights by default).
+
+    Averaging in the log space is the natural blend for models trained on ``log rent`` and
+    keeps the result positive; it trades a little MAE for RMSE/R^2 (the tail is averaged, not
+    the typical object).
+    """
+    preds = np.asarray(predictions, float)
+    if preds.ndim != 2 or len(preds) < 1:
+        raise ValueError("predictions must be one array per model")
+    if (preds <= 0).any():
+        raise ValueError("predictions must be positive")
+    w = np.full(len(preds), 1.0) if weights is None else np.asarray(weights, float)
+    if w.shape != (len(preds),) or (w < 0).any() or w.sum() <= 0:
+        raise ValueError(f"weights must be {len(preds)} non-negative values with a positive sum")
+    return np.exp(np.average(np.log(preds), axis=0, weights=w))
 
 
 def _suggest_lgbm_params(trial: optuna.Trial) -> dict[str, object]:
@@ -177,6 +223,80 @@ def _suggest_lgbm_params(trial: optuna.Trial) -> dict[str, object]:
     }
 
 
+@dataclass
+class TailBlend:
+    """Two log-rent models blended on the expensive rows, gated on the base prediction.
+
+    R^2 and RMSE are dominated by the expensive quartile, where a single smoothed model
+    underpredicts. A second model trained on the expensive half of the training objects corrects
+    that, but only on the rows the base model already places above ``threshold``; elsewhere the
+    base prediction stands. Both members predict log rent and the blend stays on the log scale,
+    so ``predict`` is a drop-in replacement for one tree model (``intervals.predict_frame``,
+    the app bundle).
+
+    The gain was measured on the address-only model (R^2 0.794 -> 0.806, MAE unchanged); on the
+    text model the blend did not help (docs/results/comparis/r2_levers.md).
+    """
+
+    base: object
+    tail: object
+    threshold: float
+    weight: float = 0.6
+
+    def predict(self, X: pd.DataFrame) -> np.ndarray:
+        """Log rent: the base model everywhere, ``(1-w) * base + w * tail`` above the gate."""
+        base = np.asarray(self.base.predict(X), float)
+        out = base.copy()
+        route = base >= self.threshold
+        if route.any():
+            rows = X.loc[route] if hasattr(X, "loc") else X[route]
+            out[route] = (1.0 - self.weight) * base[route] + self.weight * np.asarray(
+                self.tail.predict(rows), float
+            )
+        return out
+
+
+def tail_blend(
+    base: object,
+    tail: object,
+    X_calib: pd.DataFrame,
+    weight: float = 0.6,
+    gate_quantile: float = 0.6,
+) -> TailBlend:
+    """Blend of ``base`` and ``tail`` gated at a quantile of the base's calibration predictions.
+
+    Args:
+        base: Fitted log-rent model on all training rows.
+        tail: Fitted log-rent model on the expensive training rows.
+        X_calib: Calibration matrix (the gate threshold is a quantile of ``base.predict``).
+        weight: Share of the tail model on the routed rows (0.6 = 60 %).
+        gate_quantile: Share of calibration objects that fall above the gate.
+
+    Returns:
+        The blend, ready to use as a point model.
+    """
+    if not 0.0 < weight <= 1.0:
+        raise ValueError(f"weight must be in (0, 1], not {weight!r}")
+    if not 0.0 < gate_quantile < 1.0:
+        raise ValueError(f"gate_quantile must be in (0, 1), not {gate_quantile!r}")
+    predicted = np.asarray(base.predict(X_calib), float)
+    return TailBlend(base, tail, float(np.quantile(predicted, gate_quantile)), float(weight))
+
+
+def _chf_error(metric: str, y_chf: np.ndarray, pred_log: np.ndarray) -> float:
+    """CV error in CHF on the scale of ``metric`` (lower is better; R2 is negated)."""
+    pred = np.exp(np.asarray(pred_log, float))
+    if metric == "MAE":
+        return float(np.mean(np.abs(y_chf - pred)))
+    if metric == "RMSE":
+        return float(np.sqrt(np.mean((y_chf - pred) ** 2)))
+    if metric == "R2":
+        ss_res = float(np.sum((y_chf - pred) ** 2))
+        ss_tot = float(np.sum((y_chf - y_chf.mean()) ** 2))
+        return -(1.0 - ss_res / ss_tot)  # minimising the negative R2
+    raise ValueError(f"metric must be 'MAE', 'RMSE' or 'R2', not {metric!r}")
+
+
 def tune_lgbm_optuna(
     X: pd.DataFrame,
     y: pd.Series | np.ndarray,
@@ -184,27 +304,34 @@ def tune_lgbm_optuna(
     n_trials: int = 60,
     model_factory: Callable[[dict[str, object]], Regressor] = make_lgbm,
     seed: int = RANDOM_STATE,
+    parallel: bool = True,
+    metric: str = "MAE",
 ) -> tuple[dict[str, object], optuna.Study]:
-    """Tune LightGBM with seeded TPE on the mean CV MAE in CHF (``exp`` of log predictions).
+    """Tune LightGBM with seeded TPE on the mean CV error in CHF (``exp`` of log predictions).
 
     ``model_factory`` maps the trial's parameters to an unfitted model, e.g.
     ``lambda p: make_te_lgbm(..., params=p)``; a median pruner stops weak trials after a fold.
+    With ``parallel`` the folds of a trial train side by side and are reported to the pruner
+    afterwards in fold order, so the study matches the sequential run.
+
+    ``metric`` is the CHF criterion (``MAE``, ``RMSE`` or ``R2``). MAE selects for the typical
+    object, RMSE/R2 for the expensive tail; the two disagree (docs/results/comparis).
     """
     y = np.asarray(y, float)
     y_chf = np.exp(y)
+    if metric not in ("MAE", "RMSE", "R2"):
+        raise ValueError(f"metric must be 'MAE', 'RMSE' or 'R2', not {metric!r}")
 
     def objective(trial: optuna.Trial) -> float:
         params = _suggest_lgbm_params(trial)
-        maes: list[float] = []
-        for step, (train_idx, val_idx) in enumerate(folds):
-            model = model_factory(params)
-            model.fit(X.iloc[train_idx], y[train_idx])
-            pred = np.exp(model.predict(X.iloc[val_idx]))
-            maes.append(float(np.mean(np.abs(y_chf[val_idx] - pred))))
-            trial.report(float(np.mean(maes)), step)
+        preds = fold_predictions(lambda: model_factory(params), X, y, folds, parallel)
+        errors: list[float] = []
+        for step, ((_, val_idx), pred) in enumerate(zip(folds, preds, strict=True)):
+            errors.append(_chf_error(metric, y_chf[val_idx], pred))
+            trial.report(float(np.mean(errors)), step)
             if trial.should_prune():
                 raise optuna.TrialPruned()
-        return float(np.mean(maes))
+        return float(np.mean(errors))
 
     study = optuna.create_study(
         direction="minimize",
@@ -212,7 +339,7 @@ def tune_lgbm_optuna(
         pruner=optuna.pruners.MedianPruner(n_startup_trials=5, n_warmup_steps=1),
     )
     study.optimize(objective, n_trials=n_trials)
-    logger.info("Optuna best CV MAE %.1f CHF after %d trials", study.best_value, n_trials)
+    logger.info("Optuna best CV %s %.1f after %d trials", metric, study.best_value, n_trials)
     return study.best_params, study
 
 

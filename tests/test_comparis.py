@@ -126,6 +126,15 @@ def test_coordinate_precision_detects_centroids() -> None:
     assert out.loc[0, "coord_streets"] == 3 and out.loc[3, "coord_listings"] == 2
 
 
+def test_rent_population_keeps_apartments_and_unknowns() -> None:
+    df = pd.DataFrame({"property_category": ["apartment", "house", None, "apartment"]})
+    mask = comparis.rent_population(df)
+    assert mask.tolist() == [True, False, True, True]
+    assert mask.name == "in_population"
+    with pytest.raises(KeyError, match="property_category"):
+        comparis.rent_population(pd.DataFrame({"price": [1.0]}))
+
+
 def test_rent_scope_reasons(listings: pd.DataFrame) -> None:
     reason = comparis.rent_scope(listings)
     assert pd.isna(reason[1])
