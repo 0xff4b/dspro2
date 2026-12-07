@@ -1,4 +1,4 @@
-<!-- RQ2 winner lgbm_te, data csv, run full, session 20261108-203600 -->
+<!-- RQ2 winner lgbm_te, data csv, run full, session 20261207-103203 -->
 | method             | realised band   |    n |   coverage |   below |   above |   mean_width |   median_width |   cp_low |   cp_high |
 |:-------------------|:----------------|-----:|-----------:|--------:|--------:|-------------:|---------------:|---------:|----------:|
 | raw_quantile       | B1              |  435 |      0.775 |   0.202 |   0.023 |          547 |            511 |    0.733 |     0.813 |

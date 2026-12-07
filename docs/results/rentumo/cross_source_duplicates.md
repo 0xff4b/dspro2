@@ -1,8 +1,8 @@
 <!-- Rentumo objects matched to a Comparis object, by the Comparis split -->
 |                                   |   Rentumo objects |   share of Rentumo |
 |:----------------------------------|------------------:|-------------------:|
-| train                             |               372 |             0.0456 |
-| calib                             |               146 |             0.0179 |
-| test                              |               140 |             0.0172 |
-| not modelled (outlier/non-market) |                 7 |             0.0009 |
-| total                             |               665 |             0.0815 |
+| train                             |               382 |             0.0468 |
+| calib                             |               149 |             0.0183 |
+| test                              |               143 |             0.0175 |
+| not modelled (outlier/non-market) |                 8 |             0.001  |
+| total                             |               682 |             0.0836 |
