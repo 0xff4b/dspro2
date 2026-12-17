@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="640" viewBox="0 0 1600 640" font-family="Inter, 'Segoe UI', Arial, sans-serif">
+<rect width="1600" height="640" fill="#ffffff"/>
+<text x="60" y="64" font-size="38" font-weight="800" fill="#111111">Apify Scraping Architecture</text>
+<text x="60" y="100" font-size="17" fill="#4b5563">comparis.ch · Zyte API · 75'420 listings · weekly incremental</text>
+<rect x="60" y="140" width="270" height="150" rx="12" fill="#ffffff" stroke="#111111" stroke-width="2"/>
+<text x="80" y="174" font-size="18" font-weight="800" fill="#111111">comparis.ch</text>
+<text x="80" y="202" font-size="13.5" fill="#374151">Rent / Buy</text>
+<text x="80" y="223" font-size="13.5" fill="#374151">Apartment / House</text>
+<text x="80" y="244" font-size="13.5" fill="#374151">26 Cantons</text>
+<text x="80" y="265" font-size="13.5" fill="#374151">DataDome</text>
+<rect x="370" y="140" width="270" height="150" rx="12" fill="#ffffff" stroke="#111111" stroke-width="2"/>
+<text x="390" y="174" font-size="18" font-weight="800" fill="#111111">Apify Actor</text>
+<text x="390" y="202" font-size="13.5" fill="#374151">Python · Crawlee</text>
+<text x="390" y="223" font-size="13.5" fill="#374151">searchMode: zyte</text>
+<text x="390" y="244" font-size="13.5" fill="#374151">detailMode: external</text>
+<text x="390" y="265" font-size="13.5" fill="#374151">Backfill / Weekly</text>
+<rect x="680" y="140" width="270" height="150" rx="12" fill="#ffffff" stroke="#111111" stroke-width="2"/>
+<text x="700" y="174" font-size="18" font-weight="800" fill="#111111">Zyte API</text>
+<text x="700" y="202" font-size="13.5" fill="#374151">Search + Detail</text>
+<text x="700" y="223" font-size="13.5" fill="#374151">Geo: CH</text>
+<text x="700" y="244" font-size="13.5" fill="#374151">Retries</text>
+<text x="700" y="265" font-size="13.5" fill="#374151">No Browser</text>
+<rect x="990" y="140" width="270" height="150" rx="12" fill="#ffffff" stroke="#111111" stroke-width="2"/>
+<text x="1010" y="174" font-size="18" font-weight="800" fill="#111111">Datasets</text>
+<text x="1010" y="202" font-size="13.5" fill="#374151">1 per Run</text>
+<text x="1010" y="223" font-size="13.5" fill="#374151">Full Details</text>
+<text x="1010" y="244" font-size="13.5" fill="#374151">isPreview=false</text>
+<rect x="1300" y="140" width="240" height="150" rx="12" fill="#ffffff" stroke="#111111" stroke-width="2"/>
+<text x="1320" y="174" font-size="18" font-weight="800" fill="#111111">SQLite</text>
+<text x="1320" y="202" font-size="13.5" fill="#374151">comparis.db</text>
+<text x="1320" y="223" font-size="13.5" fill="#374151">sync_to_db.py</text>
+<text x="1320" y="244" font-size="13.5" fill="#374151">75'420 Listings</text>
+<text x="1320" y="265" font-size="13.5" fill="#374151">Rent 31'908 · Buy 43'512</text>
+<line x1="334" y1="215.0" x2="362" y2="215.0" stroke="#111111" stroke-width="2.4"/>
+<path d="M354 208.0 L364 215.0 L354 222.0" fill="none" stroke="#111111" stroke-width="2.4"/>
+<line x1="644" y1="215.0" x2="672" y2="215.0" stroke="#111111" stroke-width="2.4"/>
+<path d="M664 208.0 L674 215.0 L664 222.0" fill="none" stroke="#111111" stroke-width="2.4"/>
+<line x1="954" y1="215.0" x2="982" y2="215.0" stroke="#111111" stroke-width="2.4"/>
+<path d="M974 208.0 L984 215.0 L974 222.0" fill="none" stroke="#111111" stroke-width="2.4"/>
+<line x1="1264" y1="215.0" x2="1292" y2="215.0" stroke="#111111" stroke-width="2.4"/>
+<path d="M1284 208.0 L1294 215.0 L1284 222.0" fill="none" stroke="#111111" stroke-width="2.4"/>
+<rect x="60" y="380" width="460" height="110" rx="12" fill="#f9fafb" stroke="#111111" stroke-width="1.6"/>
+<text x="80" y="412" font-size="15" font-weight="700" fill="#111111">State KV · comparis-prod</text>
+<text x="80" y="436" font-size="12.5" fill="#374151">Buckets</text>
+<text x="80" y="455" font-size="12.5" fill="#374151">seen</text>
+<text x="80" y="474" font-size="12.5" fill="#374151">previewIds</text>
+<rect x="570" y="380" width="460" height="110" rx="12" fill="#f9fafb" stroke="#111111" stroke-width="1.6"/>
+<text x="590" y="412" font-size="15" font-weight="700" fill="#111111">Weekly</text>
+<text x="590" y="436" font-size="12.5" fill="#374151">Schedule: Wed 12:00</text>
+<text x="590" y="455" font-size="12.5" fill="#374151">incremental</text>
+<text x="590" y="474" font-size="12.5" fill="#374151">stop: 3 empty pages</text>
+<rect x="1080" y="380" width="460" height="110" rx="12" fill="#f9fafb" stroke="#111111" stroke-width="1.6"/>
+<text x="1100" y="412" font-size="15" font-weight="700" fill="#111111">Images</text>
+<text x="1100" y="436" font-size="12.5" fill="#374151">Comparis CDN</text>
+<text x="1100" y="455" font-size="12.5" fill="#374151">direct HTTP</text>
+<text x="1100" y="474" font-size="12.5" fill="#374151">no Zyte</text>
+<text x="60" y="570" font-size="14" fill="#6b7280">Backfill → 100 % buckets → Weekly Incremental → UPSERT by ID</text>
+<text x="1540" y="64" font-size="12.5" fill="#6b7280" text-anchor="end">2026-11-25</text>
+</svg>
