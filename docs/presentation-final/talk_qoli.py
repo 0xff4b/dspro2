@@ -8,13 +8,13 @@ from deck import Deck
 from deck_kit import (
     BLACK,
     CREAM,
-    GREEN,
     GREY,
+    HSLU_BLUE,
+    ICE,
     LAVENDER,
     LIGHT,
     MID_GREY,
-    MINT,
-    RED,
+    VIOLET,
     box,
     rect,
     text,
@@ -36,9 +36,9 @@ from talk_kit import (
 )
 
 QOLI = "dspro2_qoli.ipynb"
-LIGHT_GREEN = RGBColor(0xE6, 0xF6, 0xEF)
-LIGHT_ORANGE = RGBColor(0xFD, 0xF3, 0xE1)
-DARK_ORANGE = RGBColor(0x6B, 0x45, 0x00)
+LIGHT_BLUE = RGBColor(0xDC, 0xEB, 0xF8)
+LIGHT_ORANGE = RGBColor(0xFF, 0xF6, 0xD8)
+DARK_ORANGE = RGBColor(0x6B, 0x4D, 0x00)
 DIMENSIONS = ["Public transport", "Quiet", "Shops and services", "Green space"]
 
 
@@ -53,7 +53,7 @@ def buy(deck: Deck) -> None:
     text(s, LEFT, TOP - 0.1, WIDTH, 0.4, "Average error per property, CHF", size=16, color=GREY)
     rows = [("Without location", 310_867, PALE), ("With location", 245_121, BLACK)]
     hbars(s, rows, y=TOP + 0.5, label_w=3.4, row_h=1.05, size=22, w=8.4)
-    big_number(s, 9.7, TOP + 0.4, 2.8, "−21 %", "error, just by adding the location", GREEN, 54)
+    big_number(s, 9.7, TOP + 0.4, 2.8, "−21 %", "error, just by adding the location", HSLU_BLUE, 54)
     text(
         s,
         LEFT,
@@ -87,9 +87,9 @@ def qoli_idea(deck: Deck) -> None:
     )
     parts = [
         ("Public transport", "how good the connection is,\ndistance to the stop", LAVENDER),
-        ("Quiet", "road and rail noise,\nday and night", MINT),
+        ("Quiet", "road and rail noise,\nday and night", ICE),
         ("Shops and services", "shops, schools, doctors,\nrestaurants within reach", CREAM),
-        ("Green space", "parks and forest\naround the home", MINT),
+        ("Green space", "parks and forest\naround the home", ICE),
     ]
     w = (WIDTH - 3 * 0.25) / 4
     for i, (head, body, style) in enumerate(parts):
@@ -221,14 +221,16 @@ def cities(deck: Deck) -> None:
     rows = [
         ("Baden", 59.3, BLACK),
         ("Luzern", 58.1, BLACK),
-        ("Bern", 57.4, RED),
+        ("Bern", 57.4, VIOLET),
         ("Genève", 57.4, PALE),
         ("Zürich", 57.1, PALE),
         ("Median municipality", 36.9, LIGHT_GREY_BAR),
         ("Val-de-Travers (last)", 36.5, LIGHT_GREY_BAR),
     ]
     hbars(s, rows, y=TOP + 0.4, label_w=3.6, row_h=0.62, size=19, fmt="{:.1f}", w=8.6, max_value=70)
-    big_number(s, 9.9, TOP + 0.5, 2.6, "Bern 57", "better than 99 % of all municipalities", RED, 44)
+    big_number(
+        s, 9.9, TOP + 0.5, 2.6, "Bern 57", "better than 99 % of all municipalities", VIOLET, 44
+    )
     say(
         s,
         "Among towns with at least 10,000 residents, Baden is first, thanks to good "
@@ -278,7 +280,7 @@ def value(deck: Deck) -> None:
         f"{QOLI} §14 (value score, 197 municipalities with at least 20 flats)",
     )
     cards = [
-        ("La Chaux-de-Fonds", "54", "CHF 13.8", "best value", LIGHT_GREEN, GREEN),
+        ("La Chaux-de-Fonds", "54", "CHF 13.8", "best value", LIGHT_BLUE, HSLU_BLUE),
         ("Horgen", "47", "CHF 31.7", "low value", LIGHT_ORANGE, DARK_ORANGE),
     ]
     for i, (name, q, price, verdict, fill, ink) in enumerate(cards):
@@ -332,7 +334,7 @@ def rq4(deck: Deck) -> None:
         54,
     )
     big_number(s, 4.9, 2.0, 3.6, "2 of 4", "checks against other statistics pass", BLACK, 54)
-    big_number(s, 8.95, 2.0, 3.5, "± 0", "extra accuracy for the rent model", RED, 54)
+    big_number(s, 8.95, 2.0, 3.5, "± 0", "extra accuracy for the rent model", VIOLET, 54)
     chip(s, LEFT, 5.0, 3.2, "RQ4: partly", LIGHT_ORANGE, DARK_ORANGE)
     say(
         s,
@@ -360,7 +362,7 @@ def photos(deck: Deck) -> None:
         "Photos show what the table misses: the condition",
         "dspro2_image_features.ipynb §7 and §9 (hold-out confirmation)",
     )
-    big_number(s, LEFT, 2.0, 5.4, "−CHF 11", "error on top of the text model (−4 %)", GREEN, 54)
+    big_number(s, LEFT, 2.0, 5.4, "−CHF 11", "error on top of the text model (−4 %)", HSLU_BLUE, 54)
     big_number(s, 6.9, 2.0, 5.4, "476,500", "listing photos, read by an image AI (CLIP)", BLACK, 54)
     rect(s, LEFT, 4.4, WIDTH, 1.2, LIGHT)
     text(

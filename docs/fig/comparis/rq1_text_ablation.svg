@@ -322,7 +322,7 @@ L 804.300513 61.291168
      </g>
     </g>
     <g id="text_23">
-     <text style="font-size: 10px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #4c6280" x="664.283295" y="297.406437" transform="rotate(-0 664.283295 297.406437)">Stage vs predecessor (teal: Holm-significant gain)</text>
+     <text style="font-size: 10px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #4c6280" x="664.283295" y="297.406437" transform="rotate(-0 664.283295 297.406437)">Stage vs predecessor (blue: Holm-significant gain)</text>
     </g>
    </g>
    <g id="matplotlib.axis_4">
@@ -386,7 +386,7 @@ L 552.269521 149.147727
 L 552.269521 86.925936 
 L 496.262634 86.925936 
 z
-" clip-path="url(#p38eb76bb24)" style="fill: #16856f; stroke: #ffffff; stroke-linejoin: miter"/>
+" clip-path="url(#p38eb76bb24)" style="fill: #0077c8; stroke: #ffffff; stroke-linejoin: miter"/>
    </g>
    <g id="patch_7">
     <path d="M 566.271243 149.147727 
@@ -463,7 +463,7 @@ L -4 -0
    <g id="line2d_29">
     <path d="M 479.460568 149.147727 
 L 849.106023 149.147727 
-" clip-path="url(#p38eb76bb24)" style="fill: none; stroke-dasharray: 3.7,1.6; stroke-dashoffset: 0; stroke: #d0384b"/>
+" clip-path="url(#p38eb76bb24)" style="fill: none; stroke-dasharray: 3.7,1.6; stroke-dashoffset: 0; stroke: #d99e00"/>
    </g>
    <g id="patch_11">
     <path d="M 479.460568 263.308 

@@ -6,9 +6,9 @@ The running example is the app result for Bundesplatz 1, Bern (75 m², CHF 2,150
 from deck import Deck
 from deck_kit import (
     BLACK,
-    GREEN,
     GREY,
-    RED,
+    HSLU_BLUE,
+    VIOLET,
     rect,
     text,
 )
@@ -30,9 +30,9 @@ from talk_kit import (
 )
 
 PIPE = "dspro2_ml_pipeline_comparis.ipynb"
-LIGHT_GREEN = RGBColor(0xE6, 0xF6, 0xEF)
-LIGHT_RED = RGBColor(0xFD, 0xEE, 0xEF)
-LIGHT_ORANGE = RGBColor(0xFD, 0xF3, 0xE1)
+LIGHT_BLUE = RGBColor(0xDC, 0xEB, 0xF8)
+LIGHT_VIOLET = RGBColor(0xEE, 0xE8, 0xF6)
+LIGHT_ORANGE = RGBColor(0xFF, 0xF6, 0xD8)
 
 
 def range_example(deck: Deck) -> None:
@@ -69,7 +69,7 @@ def range_example(deck: Deck) -> None:
     est.fill.solid()
     est.fill.fore_color.rgb = BLACK
     est.line.fill.background()
-    rect(s, px(2_150) - 0.03, y - 0.35, 0.06, 1.6, RED)
+    rect(s, px(2_150) - 0.03, y - 0.35, 0.06, 1.6, VIOLET)
     text(
         s,
         px(2_150) - 1.0,
@@ -79,7 +79,7 @@ def range_example(deck: Deck) -> None:
         "asking CHF 2,150",
         size=16,
         bold=True,
-        color=RED,
+        color=VIOLET,
         align=PP_ALIGN.CENTER,
     )
     legend = [
@@ -90,7 +90,7 @@ def range_example(deck: Deck) -> None:
     for i, (color, label) in enumerate(legend):
         rect(s, LEFT + i * 3.9, 4.35, 0.3, 0.3, color)
         text(s, LEFT + 0.42 + i * 3.9, 4.27, 3.4, 0.45, label, size=16)
-    chip(s, LEFT, 5.2, 4.6, "Verdict: within the range", LIGHT_GREEN, GREEN)
+    chip(s, LEFT, 5.2, 4.6, "Verdict: within the range", LIGHT_BLUE, HSLU_BLUE)
     text(
         s,
         5.8,
@@ -128,9 +128,9 @@ def rq3(deck: Deck) -> None:
     big_number(s, LEFT, 2.0, 3.6, "79.6 %", "of test flats lie inside their 80 % range", BLACK, 54)
     big_number(s, 4.9, 2.0, 3.6, "9 of 12", "groups (region × price level) reach 80 %", BLACK, 54)
     big_number(
-        s, 8.95, 2.0, 3.5, "CHF 966", "average width, wider than one fixed band (808)", RED, 54
+        s, 8.95, 2.0, 3.5, "CHF 966", "average width, wider than one fixed band (808)", VIOLET, 54
     )
-    chip(s, LEFT, 5.0, 3.2, "RQ3: partly", LIGHT_ORANGE, RGBColor(0x6B, 0x45, 0x00))
+    chip(s, LEFT, 5.0, 3.2, "RQ3: partly", LIGHT_ORANGE, RGBColor(0x6B, 0x4D, 0x00))
     say(
         s,
         "Research question 3: can we trust these ranges? We promised 80 percent. On the test "
@@ -168,7 +168,7 @@ def why(deck: Deck) -> None:
         y = TOP + 0.6 + i * 1.0
         text(s, LEFT, y, 4.6, 0.7, label, size=20, align=PP_ALIGN.RIGHT, anchor=MSO_ANCHOR.MIDDLE)
         length = abs(pct) * 0.4
-        color = GREEN if pct < 0 else RED
+        color = HSLU_BLUE if pct < 0 else VIOLET
         rect(s, mid if pct > 0 else mid - length, y + 0.1, length, 0.5, color)
         tx = 11.0
         text(
@@ -232,7 +232,7 @@ def hard_cases(deck: Deck) -> None:
         ("Cheapest quarter", 171, PALE),
         ("Second quarter", 172, PALE),
         ("Third quarter", 233, PALE),
-        ("Most expensive quarter", 554, RED),
+        ("Most expensive quarter", 554, VIOLET),
     ]
     hbars(s, rows, y=TOP + 0.5, label_w=3.8, row_h=0.95, size=20, w=8.2)
     big_number(
@@ -242,7 +242,7 @@ def hard_cases(deck: Deck) -> None:
         2.9,
         "−CHF 265",
         "too low on average for the most expensive quarter",
-        RED,
+        VIOLET,
         40,
     )
     say(

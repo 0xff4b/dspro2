@@ -1,4 +1,4 @@
-<!-- RQ2 winner lgbm_te, data comparis, run full, session 20261207-125027 -->
+<!-- RQ2 winner lgbm_te, data comparis, run full, session 20261217-211915 -->
 | method            | cell    |    n |   coverage |   below |   above |   mean_width |   median_width |   cp_low |   cp_high |
 |:------------------|:--------|-----:|-----------:|--------:|--------:|-------------:|---------------:|---------:|----------:|
 | raw_quantile      | de × B1 |  491 |      0.766 |   0.106 |   0.128 |          476 |            459 |    0.726 |     0.803 |

@@ -9,10 +9,12 @@ import plotly.graph_objects as go
 
 from rentml import intervals
 from rentml.config import AREA_RANGE, MIN_MAP_CELL
-from rentml.evaluation import COLORS, chf
+from rentml.evaluation import COLORS, SEQ_STOPS, chf
 from rentml.intervals import RentModelBundle
 from rentml.maps import LAKE_COLOR, LAKE_EDGE
 
+# same light blue -> violet ramp as the report's rent map
+RENT_SCALE = [[i / (len(SEQ_STOPS) - 1), c] for i, c in enumerate(SEQ_STOPS)]
 FIG_LAYOUT = {"margin": {"l": 8, "r": 8, "t": 8, "b": 8}, "paper_bgcolor": "rgba(0,0,0,0)",
               "plot_bgcolor": "rgba(0,0,0,0)", "separators": ".'"}  # fmt: skip
 CHF_AXIS = {"tickformat": ",.0f", "ticksuffix": " CHF"}
@@ -47,9 +49,17 @@ def what_if_figure(bundle: RentModelBundle, row: pd.DataFrame, area: float) -> g
     curve, base = table.query("feature == 'area'"), table.iloc[0]
     x, coverage = curve["value"], 1.0 - bundle.calibrator.alpha
     fig = go.Figure()
-    fig.add_scatter(x=x, y=curve["hi"], line_width=0, showlegend=False, hoverinfo="skip")
+    # mode="lines": otherwise Plotly marks the band edges in its own default colours
     fig.add_scatter(
-        x=x, y=curve["lo"], line_width=0, fill="tonexty", name=f"{coverage:.0%}-Intervall"
+        x=x, y=curve["hi"], mode="lines", line_width=0, showlegend=False, hoverinfo="skip"
+    )
+    fig.add_scatter(
+        x=x,
+        y=curve["lo"],
+        mode="lines",
+        line_width=0,
+        fill="tonexty",
+        name=f"{coverage:.0%}-Intervall",
     )
     fig.add_scatter(x=x, y=curve["expected"], name="Schätzung", line_color=COLORS["primary"])
     fig.add_scatter(x=[area], y=[base["expected"]], mode="markers", name="Ihre Angaben")
@@ -84,7 +94,7 @@ def map_figure(
     fig.add_choroplethmap(locations=layer["unit_id"], z=np.zeros(len(layer)), text=hover,
                           colorscale=grey, showscale=False, **common)  # fmt: skip
     fig.add_choroplethmap(locations=layer.loc[has, "unit_id"], z=layer.loc[has, "chf_per_m2"],
-                          text=np.asarray(hover, dtype=object)[has], colorscale="Blues",
+                          text=np.asarray(hover, dtype=object)[has], colorscale=RENT_SCALE,
                           colorbar={"title": {"text": "CHF/m²"}}, **common)  # fmt: skip
     if lakes is not None and len(lakes):
         water = [[0, LAKE_COLOR], [1, LAKE_COLOR]]

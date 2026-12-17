@@ -1,4 +1,4 @@
-<!-- mondrian_quantile, cells with >= 20 test objects, RQ2 winner lgbm_te, data comparis, run full, session 20261207-125027 -->
+<!-- mondrian_quantile, cells with >= 20 test objects, RQ2 winner lgbm_te, data comparis, run full, session 20261217-211915 -->
 | level        | key   | unit                  |   n |   coverage |   cp_low |   cp_high |
 |:-------------|:------|:----------------------|----:|-----------:|---------:|----------:|
 | canton       | AG    | AG                    | 275 |      0.796 |    0.744 |     0.842 |

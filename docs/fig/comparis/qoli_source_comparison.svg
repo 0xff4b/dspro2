@@ -605,7 +605,7 @@ L 356.166094 310.298739
 L 356.166094 310.298739 
 L 362.942134 310.298739 
 L 362.942134 310.298739 
-" clip-path="url(#p95c368b40e)" style="fill: none; stroke: #c88126; stroke-width: 1.8; stroke-linejoin: miter"/>
+" clip-path="url(#p95c368b40e)" style="fill: none; stroke: #f2b300; stroke-width: 1.8; stroke-linejoin: miter"/>
    </g>
    <g id="patch_54">
     <path d="M 24.140102 310.298739 
@@ -744,7 +744,7 @@ L 262.555986 53.517187
 L 246.555986 53.517187 
 L 246.555986 59.117187 
 z
-" style="fill: none; stroke: #c88126; stroke-width: 1.8; stroke-linejoin: miter"/>
+" style="fill: none; stroke: #f2b300; stroke-width: 1.8; stroke-linejoin: miter"/>
     </g>
     <g id="text_10">
      <text style="font-size: 8px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #111a28" x="268.955986" y="59.117187" transform="rotate(-0 268.955986 59.117187)">DSPRO1 snapshot (8,155)</text>
@@ -917,7 +917,7 @@ L 500.613492 310.298739
 L 500.613492 133.969357 
 L 477.501416 133.969357 
 z
-" clip-path="url(#p91b8a5185b)" style="fill: #c88126; stroke: #ffffff; stroke-linejoin: miter"/>
+" clip-path="url(#p91b8a5185b)" style="fill: #f2b300; stroke: #ffffff; stroke-linejoin: miter"/>
    </g>
    <g id="patch_66">
     <path d="M 564.171703 310.298739 
@@ -925,7 +925,7 @@ L 587.28378 310.298739
 L 587.28378 218.307867 
 L 564.171703 218.307867 
 z
-" clip-path="url(#p91b8a5185b)" style="fill: #c88126; stroke: #ffffff; stroke-linejoin: miter"/>
+" clip-path="url(#p91b8a5185b)" style="fill: #f2b300; stroke: #ffffff; stroke-linejoin: miter"/>
    </g>
    <g id="patch_67">
     <path d="M 650.84199 310.298739 
@@ -933,7 +933,7 @@ L 673.954067 310.298739
 L 673.954067 82.320441 
 L 650.84199 82.320441 
 z
-" clip-path="url(#p91b8a5185b)" style="fill: #c88126; stroke: #ffffff; stroke-linejoin: miter"/>
+" clip-path="url(#p91b8a5185b)" style="fill: #f2b300; stroke: #ffffff; stroke-linejoin: miter"/>
    </g>
    <g id="patch_68">
     <path d="M 737.512278 310.298739 
@@ -941,7 +941,7 @@ L 760.624354 310.298739
 L 760.624354 266.212975 
 L 737.512278 266.212975 
 z
-" clip-path="url(#p91b8a5185b)" style="fill: #c88126; stroke: #ffffff; stroke-linejoin: miter"/>
+" clip-path="url(#p91b8a5185b)" style="fill: #f2b300; stroke: #ffffff; stroke-linejoin: miter"/>
    </g>
    <g id="patch_69">
     <path d="M 500.613492 310.298739 
@@ -1006,7 +1006,7 @@ L 719.765253 59.117187
 L 719.765253 53.517187 
 L 703.765253 53.517187 
 z
-" style="fill: #c88126; stroke: #ffffff; stroke-linejoin: miter"/>
+" style="fill: #f2b300; stroke: #ffffff; stroke-linejoin: miter"/>
     </g>
     <g id="text_25">
      <text style="font-size: 8px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #111a28" x="726.165253" y="59.117187" transform="rotate(-0 726.165253 59.117187)">DSPRO1 snapshot</text>
@@ -1519,7 +1519,7 @@ z
    <g id="line2d_29">
     <path d="M 852.517284 310.298739 
 L 1225.19952 33.837812 
-" clip-path="url(#pef932b01fd)" style="fill: none; stroke-dasharray: 1,1.65; stroke-dashoffset: 0; stroke: #d0384b"/>
+" clip-path="url(#pef932b01fd)" style="fill: none; stroke-dasharray: 1,1.65; stroke-dashoffset: 0; stroke: #d99e00"/>
    </g>
    <g id="patch_79">
     <path d="M 852.517284 310.298739 
@@ -1539,7 +1539,7 @@ L 1225.19952 310.298739
      <path d="M 859.717284 44.316562 
 L 867.717284 44.316562 
 L 875.717284 44.316562 
-" style="fill: none; stroke-dasharray: 1,1.65; stroke-dashoffset: 0; stroke: #d0384b"/>
+" style="fill: none; stroke-dasharray: 1,1.65; stroke-dashoffset: 0; stroke: #d99e00"/>
     </g>
     <g id="text_42">
      <text style="font-size: 8px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #111a28" x="882.117284" y="47.116562" transform="rotate(-0 882.117284 47.116562)">equal</text>

@@ -194,7 +194,7 @@ z
    <g id="line2d_13">
     <path d="M 66.499957 250.194862 
 L 416.22723 44.140529 
-" clip-path="url(#pd99a632369)" style="fill: none; stroke-dasharray: 1,1.65; stroke-dashoffset: 0; stroke: #d0384b"/>
+" clip-path="url(#pd99a632369)" style="fill: none; stroke-dasharray: 1,1.65; stroke-dashoffset: 0; stroke: #d99e00"/>
    </g>
    <g id="line2d_14">
     <path d="M 83.986321 240.359905 
@@ -482,7 +482,7 @@ L 591.926752 260.497578
 L 591.926752 57.329161 
 L 555.113355 57.329161 
 z
-" clip-path="url(#pf8bd02d3ef)" style="fill: #c88126; stroke: #ffffff; stroke-linejoin: miter"/>
+" clip-path="url(#pf8bd02d3ef)" style="fill: #6b3fa0; stroke: #ffffff; stroke-linejoin: miter"/>
    </g>
    <g id="patch_12">
     <path d="M 647.146847 260.497578 
@@ -490,7 +490,7 @@ L 683.960244 260.497578
 L 683.960244 66.564089 
 L 647.146847 66.564089 
 z
-" clip-path="url(#pf8bd02d3ef)" style="fill: #c88126; stroke: #ffffff; stroke-linejoin: miter"/>
+" clip-path="url(#pf8bd02d3ef)" style="fill: #6b3fa0; stroke: #ffffff; stroke-linejoin: miter"/>
    </g>
    <g id="patch_13">
     <path d="M 739.18034 260.497578 
@@ -498,7 +498,7 @@ L 775.993737 260.497578
 L 775.993737 82.725213 
 L 739.18034 82.725213 
 z
-" clip-path="url(#pf8bd02d3ef)" style="fill: #c88126; stroke: #ffffff; stroke-linejoin: miter"/>
+" clip-path="url(#pf8bd02d3ef)" style="fill: #6b3fa0; stroke: #ffffff; stroke-linejoin: miter"/>
    </g>
    <g id="patch_14">
     <path d="M 831.213833 260.497578 
@@ -506,12 +506,12 @@ L 868.02723 260.497578
 L 868.02723 123.619616 
 L 831.213833 123.619616 
 z
-" clip-path="url(#pf8bd02d3ef)" style="fill: #c88126; stroke: #ffffff; stroke-linejoin: miter"/>
+" clip-path="url(#pf8bd02d3ef)" style="fill: #6b3fa0; stroke: #ffffff; stroke-linejoin: miter"/>
    </g>
    <g id="line2d_29">
     <path d="M 500.813594 82.725213 
 L 885.513594 82.725213 
-" clip-path="url(#pf8bd02d3ef)" style="fill: none; stroke-dasharray: 3.7,1.6; stroke-dashoffset: 0; stroke: #d0384b"/>
+" clip-path="url(#pf8bd02d3ef)" style="fill: none; stroke-dasharray: 3.7,1.6; stroke-dashoffset: 0; stroke: #d99e00"/>
    </g>
    <g id="patch_15">
     <path d="M 500.813594 260.497578 
@@ -531,7 +531,7 @@ L 885.513594 260.497578
      <path d="M 783.455 45.626406 
 L 792.455 45.626406 
 L 801.455 45.626406 
-" style="fill: none; stroke-dasharray: 3.7,1.6; stroke-dashoffset: 0; stroke: #d0384b"/>
+" style="fill: none; stroke-dasharray: 3.7,1.6; stroke-dashoffset: 0; stroke: #d99e00"/>
     </g>
     <g id="text_33">
      <text style="font-size: 9px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #111a28" x="808.655" y="48.776406" transform="rotate(-0 808.655 48.776406)">nominal 10 %</text>
@@ -553,7 +553,7 @@ L 801.455 75.777812
 L 801.455 69.477812 
 L 783.455 69.477812 
 z
-" style="fill: #c88126; stroke: #ffffff; stroke-linejoin: miter"/>
+" style="fill: #6b3fa0; stroke: #ffffff; stroke-linejoin: miter"/>
     </g>
     <g id="text_35">
      <text style="font-size: 9px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #111a28" x="808.655" y="75.777812" transform="rotate(-0 808.655 75.777812)">rent above q90</text>

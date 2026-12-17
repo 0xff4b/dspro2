@@ -2743,6 +2743,9 @@ dl = [
 llm = [
     { name = "anthropic" },
 ]
+serve = [
+    { name = "gunicorn" },
+]
 text = [
     { name = "sentence-transformers" },
 ]
@@ -2763,6 +2766,7 @@ requires-dist = [
     { name = "esda", specifier = ">=2.10.0" },
     { name = "geopandas", specifier = ">=1.0" },
     { name = "gpboost", specifier = ">=1.5" },
+    { name = "gunicorn", marker = "extra == 'serve'", specifier = ">=23" },
     { name = "joblib", specifier = ">=1.4" },
     { name = "libpysal", specifier = ">=4.15.1" },
     { name = "lightgbm", specifier = ">=4.5,<5" },
@@ -2790,7 +2794,7 @@ requires-dist = [
     { name = "tabulate", specifier = ">=0.10.0" },
     { name = "torch", marker = "extra == 'dl'", specifier = ">=2.4" },
 ]
-provides-extras = ["text", "dl", "llm", "app"]
+provides-extras = ["text", "dl", "llm", "app", "serve"]
 
 [package.metadata.requires-dev]
 dev = [

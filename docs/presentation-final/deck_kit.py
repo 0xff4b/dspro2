@@ -34,23 +34,23 @@ GREY = RGBColor(0x59, 0x59, 0x59)
 MID_GREY = RGBColor(0x80, 0x80, 0x80)
 LINE_GREY = RGBColor(0xBF, 0xBF, 0xBF)
 LIGHT = RGBColor(0xF2, 0xF2, 0xF2)
-GREEN = RGBColor(0x1E, 0xB4, 0x5A)
-ORANGE = RGBColor(0xF5, 0xA6, 0x23)
-RED = RGBColor(0xC8, 0x10, 0x2E)
-JUPYTER = RGBColor(0xF3, 0x77, 0x26)
-# Box palette of the mid-term deck: (fill, border, text)
+HSLU_BLUE = RGBColor(0x00, 0x77, 0xC8)
+YELLOW = RGBColor(0xF2, 0xB3, 0x00)
+VIOLET = RGBColor(0x6B, 0x3F, 0xA0)
+JUPYTER = YELLOW  # notebook marker in the project accent
+# Box palette (fill, border, text): blue, violet and yellow only, as in the figures
 Style = tuple[RGBColor, RGBColor, RGBColor]
 LAVENDER: Style = (
     RGBColor(0xEE, 0xEF, 0xFE),
     RGBColor(0x8C, 0x8F, 0xE8),
     RGBColor(0x2B, 0x2D, 0x7A),
 )
-MINT: Style = (RGBColor(0xE6, 0xF6, 0xEF), RGBColor(0x3C, 0xB3, 0x8A), RGBColor(0x0E, 0x5C, 0x43))
-CREAM: Style = (RGBColor(0xFD, 0xF3, 0xE1), RGBColor(0xE0, 0xA0, 0x40), RGBColor(0x6B, 0x45, 0x00))
-ROSE: Style = (RGBColor(0xFD, 0xEE, 0xEF), RGBColor(0xC8, 0x10, 0x2E), RGBColor(0xC8, 0x10, 0x2E))
+ICE: Style = (RGBColor(0xDC, 0xEB, 0xF8), RGBColor(0x00, 0x77, 0xC8), RGBColor(0x15, 0x36, 0x52))
+CREAM: Style = (RGBColor(0xFF, 0xF6, 0xD8), RGBColor(0xF2, 0xB3, 0x00), RGBColor(0x6B, 0x4D, 0x00))
+LILAC: Style = (RGBColor(0xEE, 0xE8, 0xF6), VIOLET, VIOLET)
 NEUTRAL: Style = (LIGHT, LINE_GREY, RGBColor(0x40, 0x40, 0x40))
 INK: Style = (BLACK, BLACK, WHITE)
-NOTE: Style = (RGBColor(0xFD, 0xF5, 0xF6), RED, RGBColor(0x40, 0x40, 0x40))
+NOTE: Style = (RGBColor(0xFF, 0xF6, 0xD8), YELLOW, RGBColor(0x40, 0x40, 0x40))
 
 # A paragraph is a str or a list of runs; a run is a str or (str, format dict).
 Run = str | tuple[str, dict]
@@ -221,8 +221,8 @@ def badge(
     """Numbered circle; red and filled like the marks inside the screenshots."""
     shape = slide.shapes.add_shape(MSO_SHAPE.OVAL, Inches(x), Inches(y), Inches(d), Inches(d))
     shape.fill.solid()
-    shape.fill.fore_color.rgb = RED if filled else WHITE
-    shape.line.color.rgb = RED if filled else BLACK
+    shape.fill.fore_color.rgb = VIOLET if filled else WHITE
+    shape.line.color.rgb = VIOLET if filled else BLACK
     shape.line.width = Pt(1.5)
     shape.shadow.inherit = False
     tf = shape.text_frame
@@ -308,7 +308,7 @@ def bullets(
     items: list,
     size: float = 14,
     marker: str = "•",
-    marker_color: RGBColor = ORANGE,
+    marker_color: RGBColor = YELLOW,
     spacing: float = 8,
 ):
     """Bullet list; each item is a str or a list of runs."""

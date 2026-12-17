@@ -8,13 +8,13 @@ from deck import Deck
 from deck_kit import (
     BLACK,
     CREAM,
-    GREEN,
     GREY,
+    HSLU_BLUE,
+    ICE,
     LAVENDER,
     LIGHT,
     MID_GREY,
-    MINT,
-    RED,
+    VIOLET,
     WHITE,
     arrow,
     box,
@@ -39,9 +39,9 @@ from talk_kit import (
 
 PIPE = "dspro2_ml_pipeline_comparis.ipynb"
 CLEAN = "comparis_cleaning.ipynb"
-LIGHT_GREEN = RGBColor(0xE6, 0xF6, 0xEF)
-LIGHT_RED = RGBColor(0xFD, 0xEE, 0xEF)
-LIGHT_ORANGE = RGBColor(0xFD, 0xF3, 0xE1)
+LIGHT_BLUE = RGBColor(0xDC, 0xEB, 0xF8)
+LIGHT_VIOLET = RGBColor(0xEE, 0xE8, 0xF6)
+LIGHT_ORANGE = RGBColor(0xFF, 0xF6, 0xD8)
 
 
 def hook(deck: Deck) -> None:
@@ -126,15 +126,15 @@ def data_enrich(deck: Deck) -> None:
         size=17,
     )
     sources = [
-        ("Building register", "year built, number of flats", MINT),
+        ("Building register", "year built, number of flats", ICE),
         ("Public transport", "quality class, distance to stop", CREAM),
-        ("Municipality", "population, density, taxes", MINT),
+        ("Municipality", "population, density, taxes", ICE),
     ]
     for i, (head, body, style) in enumerate(sources):
         y = 1.95 + i * 1.18
         arrow(s, 4.55, 3.65, 5.25, y + 0.5)
         box(s, 5.35, y, 3.9, 1.0, [[(head, {"bold": True})], body], style=style, size=16)
-    big_number(s, 9.75, 2.6, 2.8, "80 %", "of the flats matched to their building", GREEN, 54)
+    big_number(s, 9.75, 2.6, 2.8, "80 %", "of the flats matched to their building", HSLU_BLUE, 54)
     say(
         s,
         "A listing only knows the address, the rent, the size and a text. So we look up each "
@@ -197,7 +197,7 @@ def test_set(deck: Deck) -> None:
     parts = [
         ("Train", 13_388, "the model learns", BLACK, WHITE),
         ("Calibrate", 4_331, "we tune the price ranges", MID_GREY, WHITE),
-        ("Test", 4_305, "graded once, at the end", RED, WHITE),
+        ("Test", 4_305, "graded once, at the end", VIOLET, WHITE),
     ]
     total = sum(n for _, n, *_ in parts)
     x = LEFT
@@ -226,7 +226,7 @@ def test_set(deck: Deck) -> None:
         "CHF 29.5",
         "how much too optimistic last semester's "
         "test was: copies of the same flat were in training and test",
-        RED,
+        VIOLET,
         36,
     )
     say(
@@ -315,7 +315,7 @@ def rq2(deck: Deck) -> None:
         row_h=0.7,
         max_value=400,
     )
-    chip(s, 9.2, 2.2, 3.2, "RQ2: not supported", LIGHT_RED, RED)
+    chip(s, 9.2, 2.2, 3.2, "RQ2: not supported", LIGHT_VIOLET, VIOLET)
     text(
         s,
         9.2,
@@ -349,7 +349,7 @@ def rq1_text(deck: Deck) -> None:
         f"{PIPE} §7–8 (text preparation) and §17 (text ablation)",
     )
     text(s, LEFT, TOP - 0.1, 7.6, 0.4, "Example description (made up)", size=16, color=GREY)
-    hl = {"bold": True, "color": RED}
+    hl = {"bold": True, "color": VIOLET}
     rect(s, LEFT, TOP + 0.4, 7.4, 2.4, LIGHT)
     text(
         s,
@@ -383,9 +383,9 @@ def rq1_text(deck: Deck) -> None:
         color=GREY,
     )
     for i, word in enumerate(["lake view +21 %", "new build +15 %", "Minergie +10 %"]):
-        chip(s, LEFT + i * 2.5, TOP + 3.5, 2.35, word, LIGHT_GREEN, GREEN)
-    big_number(s, 9.0, TOP + 0.3, 3.4, "−CHF 35", "per flat and month", GREEN, 48)
-    chip(s, 9.0, TOP + 2.2, 3.2, "RQ1: supported", LIGHT_GREEN, GREEN)
+        chip(s, LEFT + i * 2.5, TOP + 3.5, 2.35, word, LIGHT_BLUE, HSLU_BLUE)
+    big_number(s, 9.0, TOP + 0.3, 3.4, "−CHF 35", "per flat and month", HSLU_BLUE, 48)
+    chip(s, 9.0, TOP + 2.2, 3.2, "RQ1: supported", LIGHT_BLUE, HSLU_BLUE)
     say(
         s,
         "Research question 1: does the listing text help? The table data does not know that "
