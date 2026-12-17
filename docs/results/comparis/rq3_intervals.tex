@@ -1,4 +1,4 @@
-% RQ2 winner lgbm_te, data comparis, run full, session 20261207-125027
+% RQ2 winner lgbm_te, data comparis, run full, session 20261217-211915
 \begin{table}
 \caption{RQ3: 80 % intervals on the test set (CHF); primary method mondrian quantile}
 \label{tab:rq3_intervals}
@@ -9,9 +9,9 @@ method & source & calibration & primary & calib_coverage & coverage & cp_low & c
 raw_quantile & quantile & raw q10-q90 & False & 0.800 & 0.794 & 0.782 & 0.806 & 0.106 & 0.100 & 964 & 691 & 1431 & 0.739 & 0 & 12 & 783 & 1.231 \\
 global_quantile & quantile & CQR, global & False & 0.800 & 0.794 & 0.782 & 0.806 & 0.108 & 0.098 & 965 & 692 & 1432 & 0.739 & 0 & 12 & 782 & 1.235 \\
 mondrian_quantile & quantile & CQR, Mondrian & True & 0.801 & 0.796 & 0.784 & 0.808 & 0.108 & 0.096 & 966 & 707 & 1431 & 0.696 & 3 & 12 & 787 & 1.226 \\
-raw_gpboost & gpboost & raw Gaussian mu +/- z sigma & False & 0.881 & 0.889 & 0.879 & 0.898 & 0.055 & 0.056 & 1113 & 979 & 1531 & 0.684 & 1 & 12 & 1112 & 1.000 \\
-global_gpboost & gpboost & sigma-normalised, global & False & 0.800 & 0.804 & 0.792 & 0.816 & 0.105 & 0.091 & 870 & 766 & 1488 & 0.579 & 3 & 12 & 808 & 1.077 \\
-mondrian_gpboost & gpboost & sigma-normalised, Mondrian & False & 0.800 & 0.794 & 0.781 & 0.806 & 0.110 & 0.096 & 884 & 694 & 1468 & 0.658 & 2 & 12 & 782 & 1.131 \\
+raw_gpboost & gpboost & raw Gaussian mu +/- z sigma & False & 0.888 & 0.896 & 0.887 & 0.905 & 0.052 & 0.051 & 1124 & 989 & 1532 & 0.667 & 1 & 12 & 1165 & 0.965 \\
+global_gpboost & gpboost & sigma-normalised, global & False & 0.801 & 0.802 & 0.790 & 0.814 & 0.105 & 0.094 & 863 & 760 & 1479 & 0.600 & 3 & 12 & 803 & 1.075 \\
+mondrian_gpboost & gpboost & sigma-normalised, Mondrian & False & 0.801 & 0.796 & 0.784 & 0.808 & 0.109 & 0.095 & 889 & 690 & 1468 & 0.640 & 2 & 12 & 787 & 1.129 \\
 constant_conformal & lgbm_te & constant +/- h (conformal) & False & 0.800 & 0.804 & 0.792 & 0.816 & 0.085 & 0.111 & 808 & 808 & 1650 & 0.312 & 4 & 12 & 807 & 1.000 \\
 \bottomrule
 \end{tabular}

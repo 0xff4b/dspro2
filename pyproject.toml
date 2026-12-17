@@ -43,6 +43,9 @@ app = [
     "dash>=4.4.1",
     "plotly>=7.1.0",
 ]
+serve = [
+    "gunicorn>=23",
+]
 
 [dependency-groups]
 dev = [

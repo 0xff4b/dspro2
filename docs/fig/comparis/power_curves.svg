@@ -200,7 +200,7 @@ L 523.04589 38.952779
 L 551.012398 38.952779 
 L 578.978905 38.952779 
 L 606.945412 38.952779 
-" clip-path="url(#p841cf2c1b5)" style="fill: none; stroke: #66b5e9; stroke-width: 1.6; stroke-linecap: round"/>
+" clip-path="url(#p841cf2c1b5)" style="fill: none; stroke: #f2b300; stroke-width: 1.6; stroke-linecap: round"/>
    </g>
    <g id="line2d_14">
     <path d="M 75.581776 279.867691 
@@ -223,7 +223,7 @@ L 523.04589 38.952779
 L 551.012398 38.952779 
 L 578.978905 38.952779 
 L 606.945412 38.952779 
-" clip-path="url(#p841cf2c1b5)" style="fill: none; stroke: #16856f; stroke-width: 1.6; stroke-linecap: round"/>
+" clip-path="url(#p841cf2c1b5)" style="fill: none; stroke: #6b3fa0; stroke-width: 1.6; stroke-linecap: round"/>
    </g>
    <g id="line2d_15">
     <path d="M 75.581776 278.844698 
@@ -246,7 +246,7 @@ L 523.04589 38.952779
 L 551.012398 38.952779 
 L 578.978905 38.952779 
 L 606.945412 38.952779 
-" clip-path="url(#p841cf2c1b5)" style="fill: none; stroke-dasharray: 8.14,3.52; stroke-dashoffset: 0; stroke: #c88126; stroke-width: 2.2"/>
+" clip-path="url(#p841cf2c1b5)" style="fill: none; stroke-dasharray: 8.14,3.52; stroke-dashoffset: 0; stroke: #66b5e9; stroke-width: 2.2"/>
    </g>
    <g id="line2d_16">
     <path d="M 75.581776 272.706739 
@@ -269,7 +269,7 @@ L 523.04589 38.952779
 L 551.012398 38.952779 
 L 578.978905 38.952779 
 L 606.945412 38.952779 
-" clip-path="url(#p841cf2c1b5)" style="fill: none; stroke: #6861b4; stroke-width: 1.6; stroke-linecap: round"/>
+" clip-path="url(#p841cf2c1b5)" style="fill: none; stroke: #3b4cb0; stroke-width: 1.6; stroke-linecap: round"/>
    </g>
    <g id="line2d_17">
     <path d="M 75.581776 271.172249 
@@ -297,7 +297,7 @@ L 606.945412 38.952779
    <g id="line2d_18">
     <path d="M 49.013594 90.102442 
 L 633.513594 90.102442 
-" clip-path="url(#p841cf2c1b5)" style="fill: none; stroke-dasharray: 1,1.65; stroke-dashoffset: 0; stroke: #d0384b"/>
+" clip-path="url(#p841cf2c1b5)" style="fill: none; stroke-dasharray: 1,1.65; stroke-dashoffset: 0; stroke: #d99e00"/>
    </g>
    <g id="patch_3">
     <path d="M 49.013594 294.701094 
@@ -326,7 +326,7 @@ L 510.420312 200.284766
      <path d="M 492.420312 213.785469 
 L 501.420312 213.785469 
 L 510.420312 213.785469 
-" style="fill: none; stroke: #66b5e9; stroke-width: 1.6; stroke-linecap: round"/>
+" style="fill: none; stroke: #f2b300; stroke-width: 1.6; stroke-linecap: round"/>
     </g>
     <g id="text_16">
      <text style="font-size: 9px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #111a28" x="517.620312" y="216.935469" transform="rotate(-0 517.620312 216.935469)">n = 3,000</text>
@@ -335,7 +335,7 @@ L 510.420312 213.785469
      <path d="M 492.420312 227.286172 
 L 501.420312 227.286172 
 L 510.420312 227.286172 
-" style="fill: none; stroke: #16856f; stroke-width: 1.6; stroke-linecap: round"/>
+" style="fill: none; stroke: #6b3fa0; stroke-width: 1.6; stroke-linecap: round"/>
     </g>
     <g id="text_17">
      <text style="font-size: 9px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #111a28" x="517.620312" y="230.436172" transform="rotate(-0 517.620312 230.436172)">n = 4,000</text>
@@ -344,7 +344,7 @@ L 510.420312 227.286172
      <path d="M 492.420312 240.786875 
 L 501.420312 240.786875 
 L 510.420312 240.786875 
-" style="fill: none; stroke-dasharray: 8.14,3.52; stroke-dashoffset: 0; stroke: #c88126; stroke-width: 2.2"/>
+" style="fill: none; stroke-dasharray: 8.14,3.52; stroke-dashoffset: 0; stroke: #66b5e9; stroke-width: 2.2"/>
     </g>
     <g id="text_18">
      <text style="font-size: 9px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #111a28" x="517.620312" y="243.936875" transform="rotate(-0 517.620312 243.936875)">n = 4,267 (this test set)</text>
@@ -353,7 +353,7 @@ L 510.420312 240.786875
      <path d="M 492.420312 254.287578 
 L 501.420312 254.287578 
 L 510.420312 254.287578 
-" style="fill: none; stroke: #6861b4; stroke-width: 1.6; stroke-linecap: round"/>
+" style="fill: none; stroke: #3b4cb0; stroke-width: 1.6; stroke-linecap: round"/>
     </g>
     <g id="text_19">
      <text style="font-size: 9px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #111a28" x="517.620312" y="257.437578" transform="rotate(-0 517.620312 257.437578)">n = 5,000</text>
@@ -371,7 +371,7 @@ L 510.420312 267.788281
      <path d="M 492.420312 281.288984 
 L 501.420312 281.288984 
 L 510.420312 281.288984 
-" style="fill: none; stroke-dasharray: 1,1.65; stroke-dashoffset: 0; stroke: #d0384b"/>
+" style="fill: none; stroke-dasharray: 1,1.65; stroke-dashoffset: 0; stroke: #d99e00"/>
     </g>
     <g id="text_21">
      <text style="font-size: 9px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #111a28" x="517.620312" y="284.438984" transform="rotate(-0 517.620312 284.438984)">target power 0.8</text>

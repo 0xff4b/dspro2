@@ -1,6 +1,6 @@
 :root {
   --bg: #f3f5f8; --card: #fff; --text: #111a28; --muted: #4c6280; --line: #dde5ee;
-  --primary: #0077c8; --dark: #153652; --up: #b4452f; --down: #16856f; --radius: 12px;
+  --primary: #0077c8; --dark: #153652; --up: #6b3fa0; --down: #9a6e00; --radius: 12px;
 }
 * { box-sizing: border-box; }
 body {

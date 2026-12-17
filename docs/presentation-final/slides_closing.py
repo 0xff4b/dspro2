@@ -5,13 +5,13 @@ from deck_kit import (
     ASSETS,
     BLACK,
     CREAM,
-    GREEN,
+    HSLU_BLUE,
+    ICE,
     INK,
+    LILAC,
     LINE_GREY,
-    MINT,
     NEUTRAL,
-    RED,
-    ROSE,
+    VIOLET,
     WHITE,
     box,
     bullets,
@@ -30,13 +30,13 @@ def answers(deck: Deck) -> None:
         (
             "RQ1 · Text",
             "Supported",
-            MINT,
+            ICE,
             "Text lowers the error by CHF 35 (−12 %)",
         ),
         (
             "RQ2 · Spatial",
             "Not supported",
-            ROSE,
+            LILAC,
             "GPBoost is not better than LightGBM",
         ),
         (
@@ -88,7 +88,7 @@ def answers(deck: Deck) -> None:
 def lessons(deck: Deck) -> None:
     """Lessons learned, limitations and next steps."""
     s = deck.content("Lessons, Limits and Next Steps")
-    text(s, 0.86, 1.35, 5.6, 0.35, "What we learned", size=15, bold=True, color=GREEN)
+    text(s, 0.86, 1.35, 5.6, 0.35, "What we learned", size=15, bold=True, color=HSLU_BLUE)
     bullets(
         s,
         0.86,
@@ -103,10 +103,10 @@ def lessons(deck: Deck) -> None:
         ],
         size=18,
         marker="✓",
-        marker_color=GREEN,
+        marker_color=HSLU_BLUE,
         spacing=16,
     )
-    text(s, 6.9, 1.35, 5.5, 0.35, "Limits and next steps", size=15, bold=True, color=RED)
+    text(s, 6.9, 1.35, 5.5, 0.35, "Limits and next steps", size=15, bold=True, color=VIOLET)
     bullets(
         s,
         6.9,
@@ -121,7 +121,7 @@ def lessons(deck: Deck) -> None:
         ],
         size=18,
         marker="▬",
-        marker_color=RED,
+        marker_color=VIOLET,
         spacing=16,
     )
     notes(

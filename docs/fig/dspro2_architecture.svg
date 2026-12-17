@@ -1,0 +1,132 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="880" viewBox="0 0 1600 880" font-family="Inter, 'Segoe UI', Arial, sans-serif">
+<rect width="1600" height="880" fill="#f8fafc"/>
+<text x="40" y="56" font-size="34" font-weight="700" fill="#0f172a">DSPRO2 – RentLens: Architektur</text>
+<text x="40" y="88" font-size="17" fill="#475569">Von 75'420 Comparis-Inseraten zur kalibrierten Mietpreisschätzung mit 80 %-Intervall</text>
+<rect x="40" y="108" width="340" height="42" rx="12" fill="#eff6ff"/>
+<text x="58" y="136" font-size="17" font-weight="700" fill="#2563eb">1 · Datenquellen</text>
+<rect x="40" y="180" width="340" height="112" rx="14" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.4"/>
+<rect x="40" y="180" width="7" height="112" rx="3.5" fill="#2563eb"/>
+<text x="62" y="207" font-size="15.5" font-weight="700" fill="#0f172a">comparis.ch</text>
+<text x="62" y="230" font-size="12.5" fill="#475569">Apify-Actor · Zyte API</text>
+<text x="62" y="249" font-size="12.5" fill="#475569">Backfill 75'420 · wöchentlich incremental</text>
+<text x="62" y="268" font-size="12.5" fill="#475569">Miete + Kauf · Wohnung + Haus</text>
+<rect x="40" y="308" width="340" height="96" rx="14" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.4"/>
+<rect x="40" y="308" width="7" height="96" rx="3.5" fill="#2563eb"/>
+<text x="62" y="335" font-size="15.5" font-weight="700" fill="#0f172a">Öffentliche Geodaten</text>
+<text x="62" y="358" font-size="12.5" fill="#475569">BFS MADD/GWR · ARE ÖV-Güteklasse</text>
+<text x="62" y="377" font-size="12.5" fill="#475569">swisstopo · ESTV Steuern · OSM</text>
+<line x1="210.0" y1="293" x2="210.0" y2="306" stroke="#94a3b8" stroke-width="2"/>
+<path d="M205.0 298 L210.0 306 L215.0 298" fill="none" stroke="#94a3b8" stroke-width="2"/>
+<rect x="40" y="420" width="340" height="96" rx="14" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.4"/>
+<rect x="40" y="420" width="7" height="96" rx="3.5" fill="#2563eb"/>
+<text x="62" y="447" font-size="15.5" font-weight="700" fill="#0f172a">Bilder &amp; Luftbilder</text>
+<text x="62" y="470" font-size="12.5" fill="#475569">Comparis-CDN: 477k Bilder (~16 GB)</text>
+<text x="62" y="489" font-size="12.5" fill="#475569">SWISSIMAGE: ~42k Kacheln (~1 GB)</text>
+<line x1="210.0" y1="405" x2="210.0" y2="418" stroke="#94a3b8" stroke-width="2"/>
+<path d="M205.0 410 L210.0 418 L215.0 410" fill="none" stroke="#94a3b8" stroke-width="2"/>
+<rect x="40" y="532" width="340" height="96" rx="14" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.4"/>
+<rect x="40" y="532" width="7" height="96" rx="3.5" fill="#2563eb"/>
+<text x="62" y="559" font-size="15.5" font-weight="700" fill="#0f172a">DSPRO1-Snapshot</text>
+<text x="62" y="582" font-size="12.5" fill="#475569">9'405 Inserate · Baseline-Vergleich</text>
+<line x1="210.0" y1="517" x2="210.0" y2="530" stroke="#94a3b8" stroke-width="2"/>
+<path d="M205.0 522 L210.0 530 L215.0 522" fill="none" stroke="#94a3b8" stroke-width="2"/>
+<rect x="420" y="108" width="340" height="42" rx="12" fill="#f0fdfa"/>
+<text x="438" y="136" font-size="17" font-weight="700" fill="#0d9488">2 · Datenaufbereitung</text>
+<rect x="420" y="180" width="340" height="96" rx="14" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.4"/>
+<rect x="420" y="180" width="7" height="96" rx="3.5" fill="#0d9488"/>
+<text x="442" y="207" font-size="15.5" font-weight="700" fill="#0f172a">Rohdaten · SQLite</text>
+<text x="442" y="230" font-size="12.5" fill="#475569">comparis.db · 75'420 Inserate</text>
+<text x="442" y="249" font-size="12.5" fill="#475569">34'146 Portal-Duplikate erkannt</text>
+<rect x="420" y="292" width="340" height="112" rx="14" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.4"/>
+<rect x="420" y="292" width="7" height="112" rx="3.5" fill="#0d9488"/>
+<text x="442" y="319" font-size="15.5" font-weight="700" fill="#0f172a">Cleaning &amp; Normalisierung</text>
+<text x="442" y="342" font-size="12.5" fill="#475569">Scope · Dedupe · Plausibilitätsregeln</text>
+<text x="442" y="361" font-size="12.5" fill="#475569">23'752 Miete · 30'317 Kauf</text>
+<text x="442" y="380" font-size="12.5" fill="#475569">Modellpopulation: 21'816 Mietwohnungen</text>
+<line x1="590.0" y1="277" x2="590.0" y2="290" stroke="#94a3b8" stroke-width="2"/>
+<path d="M585.0 282 L590.0 290 L595.0 282" fill="none" stroke="#94a3b8" stroke-width="2"/>
+<rect x="420" y="420" width="340" height="112" rx="14" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.4"/>
+<rect x="420" y="420" width="7" height="112" rx="3.5" fill="#0d9488"/>
+<text x="442" y="447" font-size="15.5" font-weight="700" fill="#0f172a">Anreicherung &amp; Features</text>
+<text x="442" y="470" font-size="12.5" fill="#475569">GWR/EGID · Geo · ÖV · Steuern</text>
+<text x="442" y="489" font-size="12.5" fill="#475569">Text: TF-IDF / Embeddings</text>
+<text x="442" y="508" font-size="12.5" fill="#475569">Bilder: CLIP + DINOv2 · Luftbilder</text>
+<line x1="590.0" y1="405" x2="590.0" y2="418" stroke="#94a3b8" stroke-width="2"/>
+<path d="M585.0 410 L590.0 418 L595.0 410" fill="none" stroke="#94a3b8" stroke-width="2"/>
+<rect x="420" y="548" width="340" height="96" rx="14" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.4"/>
+<rect x="420" y="548" width="7" height="96" rx="3.5" fill="#0d9488"/>
+<text x="442" y="575" font-size="15.5" font-weight="700" fill="#0f172a">Features &amp; Splits</text>
+<text x="442" y="598" font-size="12.5" fill="#475569">13'254 Train · 4'295 Kalibrierung</text>
+<text x="442" y="617" font-size="12.5" fill="#475569">4'267 Test (objektgruppiert)</text>
+<line x1="590.0" y1="533" x2="590.0" y2="546" stroke="#94a3b8" stroke-width="2"/>
+<path d="M585.0 538 L590.0 546 L595.0 538" fill="none" stroke="#94a3b8" stroke-width="2"/>
+<rect x="420" y="660" width="340" height="96" rx="14" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.4"/>
+<rect x="420" y="660" width="7" height="96" rx="3.5" fill="#0d9488"/>
+<text x="442" y="687" font-size="15.5" font-weight="700" fill="#0f172a">QoLI (RQ4)</text>
+<text x="442" y="710" font-size="12.5" fill="#475569">Gemeinde- und Hektarindex</text>
+<text x="442" y="729" font-size="12.5" fill="#475569">ÖV · Lärm · Grün · Steuern</text>
+<line x1="590.0" y1="645" x2="590.0" y2="658" stroke="#94a3b8" stroke-width="2"/>
+<path d="M585.0 650 L590.0 658 L595.0 650" fill="none" stroke="#94a3b8" stroke-width="2"/>
+<rect x="800" y="108" width="340" height="42" rx="12" fill="#f5f3ff"/>
+<text x="818" y="136" font-size="17" font-weight="700" fill="#7c3aed">3 · Modellierung &amp; Evaluation</text>
+<rect x="800" y="180" width="340" height="96" rx="14" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.4"/>
+<rect x="800" y="180" width="7" height="96" rx="3.5" fill="#7c3aed"/>
+<text x="822" y="207" font-size="15.5" font-weight="700" fill="#0f172a">S0 · LightGBM + Target-Encoding</text>
+<text x="822" y="230" font-size="12.5" fill="#475569">MAE 287 CHF · R² 0,80</text>
+<rect x="800" y="292" width="340" height="96" rx="14" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.4"/>
+<rect x="800" y="292" width="7" height="96" rx="3.5" fill="#7c3aed"/>
+<text x="822" y="319" font-size="15.5" font-weight="700" fill="#0f172a">Textmodell (RQ1)</text>
+<text x="822" y="342" font-size="12.5" fill="#475569">MAE 257 CHF · −10,5 % gegenüber S0</text>
+<line x1="970.0" y1="277" x2="970.0" y2="290" stroke="#94a3b8" stroke-width="2"/>
+<path d="M965.0 282 L970.0 290 L975.0 282" fill="none" stroke="#94a3b8" stroke-width="2"/>
+<rect x="800" y="404" width="340" height="96" rx="14" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.4"/>
+<rect x="800" y="404" width="7" height="96" rx="3.5" fill="#7c3aed"/>
+<text x="822" y="431" font-size="15.5" font-weight="700" fill="#0f172a">Quantil-LightGBM + Mondrian-CQR (RQ3)</text>
+<text x="822" y="454" font-size="12.5" fill="#475569">80 %-Intervall · Abdeckung 79,6 %</text>
+<text x="822" y="473" font-size="12.5" fill="#475569">mittlere Breite 966 CHF</text>
+<line x1="970.0" y1="389" x2="970.0" y2="402" stroke="#94a3b8" stroke-width="2"/>
+<path d="M965.0 394 L970.0 402 L975.0 394" fill="none" stroke="#94a3b8" stroke-width="2"/>
+<rect x="800" y="516" width="340" height="96" rx="14" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.4"/>
+<rect x="800" y="516" width="7" height="96" rx="3.5" fill="#7c3aed"/>
+<text x="822" y="543" font-size="15.5" font-weight="700" fill="#0f172a">GPBoost / Neuronale Netze (RQ2)</text>
+<text x="822" y="566" font-size="12.5" fill="#475569">Vergleich räumlicher Modelle</text>
+<line x1="970.0" y1="501" x2="970.0" y2="514" stroke="#94a3b8" stroke-width="2"/>
+<path d="M965.0 506 L970.0 514 L975.0 506" fill="none" stroke="#94a3b8" stroke-width="2"/>
+<rect x="800" y="628" width="340" height="96" rx="14" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.4"/>
+<rect x="800" y="628" width="7" height="96" rx="3.5" fill="#7c3aed"/>
+<text x="822" y="655" font-size="15.5" font-weight="700" fill="#0f172a">Kaufmodell · buy_bundle_v1</text>
+<text x="822" y="678" font-size="12.5" fill="#475569">MAE 245k CHF · R² 0,82</text>
+<line x1="970.0" y1="613" x2="970.0" y2="626" stroke="#94a3b8" stroke-width="2"/>
+<path d="M965.0 618 L970.0 626 L975.0 618" fill="none" stroke="#94a3b8" stroke-width="2"/>
+<rect x="1180" y="108" width="340" height="42" rx="12" fill="#fffbeb"/>
+<text x="1198" y="136" font-size="17" font-weight="700" fill="#d97706">4 · Anwendung</text>
+<rect x="1180" y="180" width="340" height="96" rx="14" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.4"/>
+<rect x="1180" y="180" width="7" height="96" rx="3.5" fill="#d97706"/>
+<text x="1202" y="207" font-size="15.5" font-weight="700" fill="#0f172a">Model-Bundles</text>
+<text x="1202" y="230" font-size="12.5" fill="#475569">rent_bundle_v2.joblib</text>
+<text x="1202" y="249" font-size="12.5" fill="#475569">buy_bundle_v1.joblib</text>
+<rect x="1180" y="292" width="340" height="112" rx="14" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.4"/>
+<rect x="1180" y="292" width="7" height="112" rx="3.5" fill="#d97706"/>
+<text x="1202" y="319" font-size="15.5" font-weight="700" fill="#0f172a">RentLens · Dash-App</text>
+<text x="1202" y="342" font-size="12.5" fill="#475569">/mietcheck · Fair-Rent-Check</text>
+<text x="1202" y="361" font-size="12.5" fill="#475569">/vermieter · Angebotsband</text>
+<text x="1202" y="380" font-size="12.5" fill="#475569">/karte · CHF/m² nach Region</text>
+<line x1="1350.0" y1="277" x2="1350.0" y2="290" stroke="#94a3b8" stroke-width="2"/>
+<path d="M1345.0 282 L1350.0 290 L1355.0 282" fill="none" stroke="#94a3b8" stroke-width="2"/>
+<rect x="1180" y="420" width="340" height="96" rx="14" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.4"/>
+<rect x="1180" y="420" width="7" height="96" rx="3.5" fill="#d97706"/>
+<text x="1202" y="447" font-size="15.5" font-weight="700" fill="#0f172a">Reports &amp; Notebooks</text>
+<text x="1202" y="470" font-size="12.5" fill="#475569">RQ1–RQ4 · Model Cards</text>
+<text x="1202" y="489" font-size="12.5" fill="#475569">Abbildungen · Datenqualität</text>
+<line x1="1350.0" y1="405" x2="1350.0" y2="418" stroke="#94a3b8" stroke-width="2"/>
+<path d="M1345.0 410 L1350.0 418 L1355.0 410" fill="none" stroke="#94a3b8" stroke-width="2"/>
+<line x1="382" y1="340" x2="418" y2="340" stroke="#64748b" stroke-width="2.4"/>
+<path d="M409 334 L418 340 L409 346" fill="none" stroke="#64748b" stroke-width="2.4"/>
+<line x1="762" y1="340" x2="798" y2="340" stroke="#64748b" stroke-width="2.4"/>
+<path d="M789 334 L798 340 L789 346" fill="none" stroke="#64748b" stroke-width="2.4"/>
+<line x1="1142" y1="340" x2="1178" y2="340" stroke="#64748b" stroke-width="2.4"/>
+<path d="M1169 334 L1178 340 L1169 346" fill="none" stroke="#64748b" stroke-width="2.4"/>
+<rect x="40" y="806" width="1480" height="48" rx="12" fill="#0f172a"/>
+<text x="64" y="836" font-size="14.5" fill="#e2e8f0">Wöchentlicher Update-Loop:  Apify-Tasks (Zy­te, incremental)  →  Sync in comparis.db  →  Cleaning &amp; Anreicherung  →  Evaluation / neues Modell-Bundle</text>
+<text x="1560" y="60" font-size="13" fill="#94a3b8" text-anchor="end">Datenstand 25.11.2026 · Modelle 07.12.2026</text>
+</svg>

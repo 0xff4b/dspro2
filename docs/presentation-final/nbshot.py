@@ -1,7 +1,7 @@
 """Render selected Jupyter notebook cells as JupyterLab-style PNG screenshots.
 
 Each `Shot` copies a few cells of an executed notebook into a small notebook, exports it with
-the nbconvert `lab` template and photographs it in headless Chrome. Marked text gets a red
+the nbconvert `lab` template and photographs it in headless Chrome. Marked text gets a violet
 outline and a numbered badge, so a slide can refer to "step 1, 2, 3" inside the screenshot.
 """
 
@@ -31,10 +31,10 @@ body { background: #fff !important; padding: 0 !important; margin: 0 !important;
 .jp-RenderedMarkdown h3 { font-size: 18px !important; margin: 4px 0 6px !important; }
 .jp-RenderedHTMLCommon table { font-size: 13px !important; }
 .jp-RenderedHTMLCommon img { max-width: 100% !important; }
-.nb-mark { outline: 2.5px solid #C8102E; outline-offset: 1px; border-radius: 3px;
+.nb-mark { outline: 2.5px solid #6B3FA0; outline-offset: 1px; border-radius: 3px;
            background: #FFF1B8 !important; }
 .nb-badge { display: inline-block; min-width: 19px; height: 19px; margin: 0 3px 0 5px;
-            border-radius: 50%; background: #C8102E; color: #fff !important;
+            border-radius: 50%; background: #6B3FA0; color: #fff !important;
             font: bold 12px/19px Tahoma, DejaVu Sans, sans-serif; text-align: center;
             vertical-align: middle; }
 """

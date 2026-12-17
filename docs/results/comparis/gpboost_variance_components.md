@@ -1,9 +1,9 @@
 | component          |   variance |   share |
 |:-------------------|-----------:|--------:|
-| canton             |   0.03212  |   0.302 |
-| district           |   0.01352  |   0.127 |
-| municipality       |   0.001165 |   0.011 |
-| gp_variance        |   0.01602  |   0.150 |
-| gp_range           |   2.509    |   –     |
-| residual           |   0.04367  |   0.410 |
-| gp_practical_range |   6.871    |   –     |
+| canton             |   0.01338  |   0.153 |
+| district           |   0.009163 |   0.105 |
+| municipality       |   0.002401 |   0.028 |
+| gp_variance        |   0.01815  |   0.208 |
+| gp_range           |   3.308    |   –     |
+| residual           |   0.04414  |   0.506 |
+| gp_practical_range |   9.06     |   –     |

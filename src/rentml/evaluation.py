@@ -23,6 +23,7 @@ import numpy as np
 import numpy.typing as npt
 import pandas as pd
 import seaborn as sns
+from matplotlib.colors import LinearSegmentedColormap
 from matplotlib.figure import Figure
 from matplotlib.ticker import FuncFormatter
 from scipy import stats
@@ -45,17 +46,29 @@ METRICS: dict[str, Callable[[npt.ArrayLike, npt.ArrayLike], float]] = {
     "R2": skm.r2_score,
 }
 
-# Palette and rcParams copied from the DSPRO1 plot style so both projects' figures match; the
+# One palette for notebooks, deck and report: blue tones running into violet, yellow as the only
+# accent (reference lines, "worse" bars, a contrasting second group) and no red or green. The
 # light tints are the app's interval bands and the grey of map units without data.
 COLORS: dict[str, str] = {
-    "primary": "#0077C8", "secondary": "#66B5E9", "reference": "#D0384B", "dark": "#153652",
-    "teal": "#16856F", "orange": "#C88126", "purple": "#6861B4", "gray": "#718196",
+    "primary": "#0077C8", "secondary": "#66B5E9", "indigo": "#3B4CB0", "violet": "#6B3FA0",
+    "accent": "#F2B300", "reference": "#D99E00", "dark": "#153652", "gray": "#718196",
     "neutral": "#192B3A", "soft": "#DCEBF8", "mid": "#8EC3EC", "no_data": "#E3E1DC",
 }  # fmt: skip
 PALETTE: list[str] = [
     COLORS[k]
-    for k in ("primary", "secondary", "teal", "orange", "purple", "gray", "dark", "neutral")
+    for k in ("primary", "accent", "violet", "secondary", "indigo", "gray", "dark", "neutral")
 ]
+# Sequential light blue -> violet (rent and QoLI maps, SHAP feature values), yellow ramp for
+# error magnitudes, and a yellow <-> blue/violet diverging map centred on a light grey.
+SEQ_STOPS: list[str] = ["#CFE4F6", "#8EC3EC", "#0077C8", "#3B4CB0", "#5A2D8C"]  # app map too
+CMAP_SEQ = LinearSegmentedColormap.from_list("rentlens_blue_violet", SEQ_STOPS)
+CMAP_ERR = LinearSegmentedColormap.from_list(
+    "rentlens_yellow", ["#FFF6D8", "#FBDD7E", "#F2B300", "#C78F00", "#9A6E00"]
+)
+CMAP_DIV = LinearSegmentedColormap.from_list(
+    "rentlens_diverging",
+    ["#B98500", "#F2B300", "#FBE3A0", "#F3F5F8", "#9CCBEE", "#0077C8", "#5A2D8C"],
+)
 _RC_PARAMS: dict[str, object] = {
     "font.family": "DejaVu Sans", "font.size": 10, "text.color": "#111A28",
     "figure.figsize": (8, 4.8), "figure.dpi": 110, "figure.facecolor": "#FFFFFF",
@@ -312,6 +325,9 @@ def apply_plot_style() -> None:
     """Apply the DSPRO1/HSLU presentation style (seaborn whitegrid + project rcParams)."""
     sns.set_theme(context="notebook", style="whitegrid", palette=PALETTE)
     mpl.rcParams.update(_RC_PARAMS)
+    for cmap in (CMAP_SEQ, CMAP_ERR, CMAP_DIV):  # usable by name, e.g. cmap="rentlens_yellow"
+        if cmap.name not in mpl.colormaps:
+            mpl.colormaps.register(cmap)
 
 
 def save_fig(fig: Figure, name: str, dpi: int = 200) -> tuple[Path, Path]:

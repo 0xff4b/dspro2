@@ -241,7 +241,7 @@ L 375.821879 214.116399
    <g id="line2d_16">
     <path d="M 250.680694 222.701094 
 L 250.680694 33.837813 
-" clip-path="url(#p0b1fd53496)" style="fill: none; stroke-dasharray: 3.7,1.6; stroke-dashoffset: 0; stroke: #d0384b"/>
+" clip-path="url(#p0b1fd53496)" style="fill: none; stroke-dasharray: 3.7,1.6; stroke-dashoffset: 0; stroke: #d99e00"/>
    </g>
    <g id="patch_3">
     <path d="M 60.466094 222.701094 
@@ -481,7 +481,7 @@ L 762.167333 211.456123
    <g id="line2d_33">
     <path d="M 637.026149 222.701094 
 L 637.026149 33.837813 
-" clip-path="url(#p2e430545b6)" style="fill: none; stroke-dasharray: 3.7,1.6; stroke-dashoffset: 0; stroke: #d0384b"/>
+" clip-path="url(#p2e430545b6)" style="fill: none; stroke-dasharray: 3.7,1.6; stroke-dashoffset: 0; stroke: #d99e00"/>
    </g>
    <g id="patch_6">
     <path d="M 446.811548 222.701094 
@@ -501,7 +501,7 @@ L 777.184276 222.701094
      <path d="M 679.832401 45.626406 
 L 688.832401 45.626406 
 L 697.832401 45.626406 
-" style="fill: none; stroke-dasharray: 3.7,1.6; stroke-dashoffset: 0; stroke: #d0384b"/>
+" style="fill: none; stroke-dasharray: 3.7,1.6; stroke-dashoffset: 0; stroke: #d99e00"/>
     </g>
     <g id="text_36">
      <text style="font-size: 9px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #111a28" x="705.032401" y="48.776406" transform="rotate(-0 705.032401 48.776406)">best epoch 29</text>

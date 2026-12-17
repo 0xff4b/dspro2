@@ -1,4 +1,4 @@
-<!-- RQ2 winner lgbm_te, data comparis, run full, session 20261207-125027 -->
+<!-- RQ2 winner lgbm_te, data comparis, run full, session 20261217-211915 -->
 | method             | realised band   |    n |   coverage |   below |   above |   mean_width |   median_width |   cp_low |   cp_high |
 |:-------------------|:----------------|-----:|-----------:|--------:|--------:|-------------:|---------------:|---------:|----------:|
 | raw_quantile       | B1              | 1139 |      0.768 |   0.201 |   0.031 |          536 |            489 |    0.743 |     0.792 |

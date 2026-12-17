@@ -328,7 +328,7 @@ L 266.778553 145.481097
    <g id="line2d_18">
     <path d="M 104.661551 228.028 
 L 104.661551 58.972105 
-" clip-path="url(#p41939109bd)" style="fill: none; stroke-dasharray: 1,1.65; stroke-dashoffset: 0; stroke: #d0384b"/>
+" clip-path="url(#p41939109bd)" style="fill: none; stroke-dasharray: 1,1.65; stroke-dashoffset: 0; stroke: #d99e00"/>
    </g>
    <g id="patch_3">
     <path d="M 60.079375 228.028 
@@ -368,7 +368,7 @@ L 218.006371 81.45148
      <path d="M 202.006371 93.452105 
 L 210.006371 93.452105 
 L 218.006371 93.452105 
-" style="fill: none; stroke-dasharray: 1,1.65; stroke-dashoffset: 0; stroke: #d0384b"/>
+" style="fill: none; stroke-dasharray: 1,1.65; stroke-dashoffset: 0; stroke: #d99e00"/>
     </g>
     <g id="text_22">
      <text style="font-size: 8px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #111a28" x="224.406371" y="96.252105" transform="rotate(-0 224.406371 96.252105)">actual area</text>
@@ -649,7 +649,7 @@ L 495.458098 126.415465
    <g id="line2d_38">
     <path d="M 347.236839 228.028 
 L 347.236839 58.972105 
-" clip-path="url(#p014d3b0229)" style="fill: none; stroke-dasharray: 1,1.65; stroke-dashoffset: 0; stroke: #d0384b"/>
+" clip-path="url(#p014d3b0229)" style="fill: none; stroke-dasharray: 1,1.65; stroke-dashoffset: 0; stroke: #d99e00"/>
    </g>
    <g id="patch_7">
     <path d="M 288.75892 228.028 
@@ -939,7 +939,7 @@ L 724.137644 141.402747
    <g id="line2d_56">
     <path d="M 662.764779 228.028 
 L 662.764779 58.972105 
-" clip-path="url(#pc63e4641c8)" style="fill: none; stroke-dasharray: 1,1.65; stroke-dashoffset: 0; stroke: #d0384b"/>
+" clip-path="url(#pc63e4641c8)" style="fill: none; stroke-dasharray: 1,1.65; stroke-dashoffset: 0; stroke: #d99e00"/>
    </g>
    <g id="patch_10">
     <path d="M 517.438466 228.028 
@@ -1229,7 +1229,7 @@ L 952.817189 145.23951
    <g id="line2d_74">
     <path d="M 906.498046 228.028 
 L 906.498046 58.972105 
-" clip-path="url(#pedcbd94be0)" style="fill: none; stroke-dasharray: 1,1.65; stroke-dashoffset: 0; stroke: #d0384b"/>
+" clip-path="url(#pedcbd94be0)" style="fill: none; stroke-dasharray: 1,1.65; stroke-dashoffset: 0; stroke: #d99e00"/>
    </g>
    <g id="patch_13">
     <path d="M 746.118011 228.028 

@@ -6,16 +6,16 @@ from deck_kit import (
     ASSETS,
     BLACK,
     CREAM,
-    GREEN,
     GREY,
+    HSLU_BLUE,
+    ICE,
     INK,
     LAVENDER,
     MID_GREY,
-    MINT,
     NEUTRAL,
-    ORANGE,
-    RED,
+    VIOLET,
     WHITE,
+    YELLOW,
     arrow,
     badge,
     box,
@@ -127,12 +127,12 @@ def recap(deck: Deck) -> None:
         ("Dash app + deployment", "App runs; public deployment open"),
     ]
     text(s, 0.86, 1.35, 4.6, 0.35, "Mid-term plan", size=16, bold=True, color=MID_GREY)
-    text(s, 6.0, 1.35, 6.4, 0.35, "Final", size=16, bold=True, color=GREEN)
+    text(s, 6.0, 1.35, 6.4, 0.35, "Final", size=16, bold=True, color=HSLU_BLUE)
     for i, (plan, done) in enumerate(rows):
         y = 1.85 + i * 0.8
         box(s, 0.86, y, 4.6, 0.64, plan, style=NEUTRAL, size=16, align=PP_ALIGN.LEFT)
         arrow(s, 5.5, y + 0.32, 5.92, y + 0.32)
-        done_style = CREAM if "open" in done else MINT
+        done_style = CREAM if "open" in done else ICE
         box(s, 6.0, y, 6.4, 0.64, done, style=done_style, size=16, align=PP_ALIGN.LEFT)
     box(
         s,
@@ -185,7 +185,7 @@ def notebook_map(deck: Deck) -> None:
     )
     core = [
         ("comparis_cleaning", "Data · section 2", LAVENDER),
-        ("dspro2_ml_pipeline_comparis", "Rent model · sections 3–4", MINT),
+        ("dspro2_ml_pipeline_comparis", "Rent model · sections 3–4", ICE),
         ("rentml.app (Dash)", "Demo · section 7", INK),
     ]
     for i, (name, sub, style) in enumerate(core):
@@ -277,13 +277,13 @@ def extras_overview(deck: Deck) -> None:
         "Reduction of the rent error in CHF per month (higher = better)",
     )
     rows = [
-        ("Photo labels (CLIP) as features", 14.3, "hold-out, vs old data", GREEN),
-        ("Listing photos on top of text", 11.3, "hold-out", GREEN),
-        ("Neighbour prices (kNN)", 5.3, "cross-validation", GREEN),
-        ("Aerial images", 2.5, "CV; 0.25 on top of photos", ORANGE),
-        ("Data-quality pass", 2.2, "hold-out, not significant", ORANGE),
-        ("Municipal taxes 2026", 1.6, "CV, significant", ORANGE),
-        ("Adding DSPRO1 Rentumo data", -0.7, "hold-out, not significant", RED),
+        ("Photo labels (CLIP) as features", 14.3, "hold-out, vs old data", HSLU_BLUE),
+        ("Listing photos on top of text", 11.3, "hold-out", HSLU_BLUE),
+        ("Neighbour prices (kNN)", 5.3, "cross-validation", HSLU_BLUE),
+        ("Aerial images", 2.5, "CV; 0.25 on top of photos", YELLOW),
+        ("Data-quality pass", 2.2, "hold-out, not significant", YELLOW),
+        ("Municipal taxes 2026", 1.6, "CV, significant", YELLOW),
+        ("Adding DSPRO1 Rentumo data", -0.7, "hold-out, not significant", VIOLET),
     ]
     x0, scale = 5.6, 0.33
     line(s, x0, 1.45, x0, 6.0, color=MID_GREY, width=1)

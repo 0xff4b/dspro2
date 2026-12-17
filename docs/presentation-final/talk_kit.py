@@ -34,7 +34,7 @@ BOTTOM = 6.45  # where the visual ends, above the source line
 REPORT_FIG = REPO / "docs/project-report/figures"
 COMPARIS_FIG = FIG / "comparis"
 
-BLUE = RGBColor(0x1F, 0x6F, 0xB4)
+BLUE = RGBColor(0x00, 0x77, 0xC8)
 PALE = RGBColor(0xC9, 0xDD, 0xF0)
 
 

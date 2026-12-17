@@ -271,7 +271,7 @@ L 679.432368 53.316731
 L 679.432368 65.004083 
 L -401.593281 65.004083 
 z
-" clip-path="url(#pe63a0bb471)" style="fill: #c88126; stroke: #ffffff; stroke-linejoin: miter"/>
+" clip-path="url(#pe63a0bb471)" style="fill: #f2b300; stroke: #ffffff; stroke-linejoin: miter"/>
    </g>
    <g id="patch_13">
     <path d="M -401.593281 84.483002 
@@ -279,7 +279,7 @@ L 702.454823 84.483002
 L 702.454823 96.170353 
 L -401.593281 96.170353 
 z
-" clip-path="url(#pe63a0bb471)" style="fill: #c88126; stroke: #ffffff; stroke-linejoin: miter"/>
+" clip-path="url(#pe63a0bb471)" style="fill: #f2b300; stroke: #ffffff; stroke-linejoin: miter"/>
    </g>
    <g id="patch_14">
     <path d="M -401.593281 115.649272 
@@ -287,7 +287,7 @@ L 604.013316 115.649272
 L 604.013316 127.336623 
 L -401.593281 127.336623 
 z
-" clip-path="url(#pe63a0bb471)" style="fill: #c88126; stroke: #ffffff; stroke-linejoin: miter"/>
+" clip-path="url(#pe63a0bb471)" style="fill: #f2b300; stroke: #ffffff; stroke-linejoin: miter"/>
    </g>
    <g id="patch_15">
     <path d="M -401.593281 146.815542 
@@ -295,7 +295,7 @@ L 634.310901 146.815542
 L 634.310901 158.502894 
 L -401.593281 158.502894 
 z
-" clip-path="url(#pe63a0bb471)" style="fill: #c88126; stroke: #ffffff; stroke-linejoin: miter"/>
+" clip-path="url(#pe63a0bb471)" style="fill: #f2b300; stroke: #ffffff; stroke-linejoin: miter"/>
    </g>
    <g id="patch_16">
     <path d="M -401.593281 177.981812 
@@ -303,7 +303,7 @@ L 674.30942 177.981812
 L 674.30942 189.669164 
 L -401.593281 189.669164 
 z
-" clip-path="url(#pe63a0bb471)" style="fill: #c88126; stroke: #ffffff; stroke-linejoin: miter"/>
+" clip-path="url(#pe63a0bb471)" style="fill: #f2b300; stroke: #ffffff; stroke-linejoin: miter"/>
    </g>
    <g id="patch_17">
     <path d="M -401.593281 209.148083 
@@ -311,7 +311,7 @@ L 321.414222 209.148083
 L 321.414222 220.835434 
 L -401.593281 220.835434 
 z
-" clip-path="url(#pe63a0bb471)" style="fill: #c88126; stroke: #ffffff; stroke-linejoin: miter"/>
+" clip-path="url(#pe63a0bb471)" style="fill: #f2b300; stroke: #ffffff; stroke-linejoin: miter"/>
    </g>
    <g id="patch_18">
     <path d="M -401.593281 240.314353 
@@ -319,7 +319,7 @@ L 626.335094 240.314353
 L 626.335094 252.001704 
 L -401.593281 252.001704 
 z
-" clip-path="url(#pe63a0bb471)" style="fill: #c88126; stroke: #ffffff; stroke-linejoin: miter"/>
+" clip-path="url(#pe63a0bb471)" style="fill: #f2b300; stroke: #ffffff; stroke-linejoin: miter"/>
    </g>
    <g id="patch_19">
     <path d="M -401.593281 271.480623 
@@ -327,7 +327,7 @@ L 428.56437 271.480623
 L 428.56437 283.167975 
 L -401.593281 283.167975 
 z
-" clip-path="url(#pe63a0bb471)" style="fill: #c88126; stroke: #ffffff; stroke-linejoin: miter"/>
+" clip-path="url(#pe63a0bb471)" style="fill: #f2b300; stroke: #ffffff; stroke-linejoin: miter"/>
    </g>
    <g id="patch_20">
     <path d="M -401.593281 302.646894 
@@ -335,7 +335,7 @@ L 703.917229 302.646894
 L 703.917229 314.334245 
 L -401.593281 314.334245 
 z
-" clip-path="url(#pe63a0bb471)" style="fill: #c88126; stroke: #ffffff; stroke-linejoin: miter"/>
+" clip-path="url(#pe63a0bb471)" style="fill: #f2b300; stroke: #ffffff; stroke-linejoin: miter"/>
    </g>
    <g id="line2d_16">
     <path d="M 642.540531 322.125812 
@@ -350,7 +350,7 @@ L 657.417104 33.837812
    <g id="line2d_18">
     <path d="M 602.806719 322.125812 
 L 602.806719 33.837812 
-" clip-path="url(#pe63a0bb471)" style="fill: none; stroke-dasharray: 1,1.65; stroke-dashoffset: 0; stroke: #d0384b"/>
+" clip-path="url(#pe63a0bb471)" style="fill: none; stroke-dasharray: 1,1.65; stroke-dashoffset: 0; stroke: #d99e00"/>
    </g>
    <g id="patch_21">
     <path d="M 156.406719 322.125812 
@@ -388,7 +388,7 @@ L 266.611719 382.082627
      <path d="M 427.282969 370.082002 
 L 435.282969 370.082002 
 L 443.282969 370.082002 
-" style="fill: none; stroke-dasharray: 1,1.65; stroke-dashoffset: 0; stroke: #d0384b"/>
+" style="fill: none; stroke-dasharray: 1,1.65; stroke-dashoffset: 0; stroke: #d99e00"/>
     </g>
     <g id="text_20">
      <text style="font-size: 8px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #111a28" x="449.682969" y="372.882002" transform="rotate(-0 449.682969 372.882002)">0.90 (stability rule)</text>
@@ -410,7 +410,7 @@ L 558.150469 372.882002
 L 558.150469 367.282002 
 L 542.150469 367.282002 
 z
-" style="fill: #c88126; stroke: #ffffff; stroke-linejoin: miter"/>
+" style="fill: #f2b300; stroke: #ffffff; stroke-linejoin: miter"/>
     </g>
     <g id="text_22">
      <text style="font-size: 8px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #111a28" x="564.550469" y="372.882002" transform="rotate(-0 564.550469 372.882002)">municipalities</text>
