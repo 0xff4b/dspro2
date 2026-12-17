@@ -1,0 +1,74 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="760" viewBox="0 0 1600 760" font-family="Inter, 'Segoe UI', Arial, sans-serif">
+<rect width="1600" height="760" fill="#ffffff"/>
+<text x="60" y="66" font-size="38" font-weight="800" fill="#111111">Apify-Scraping-Pipeline: comparis.ch</text>
+<text x="60" y="102" font-size="18" fill="#4b5563">Backfill 75'420 Inserate · Details über die Zyte API · wöchentlich incremental</text>
+<text x="1540" y="66" font-size="13" fill="#6b7280" text-anchor="end">Stand 25.11.2026</text>
+<rect x="60" y="150" width="270" height="150" rx="12" fill="#ffffff" stroke="#111111" stroke-width="2"/>
+<text x="80" y="184" font-size="17" font-weight="800" fill="#111111">comparis.ch</text>
+<text x="80" y="210" font-size="12.5" font-weight="400" fill="#374151">Miete + Kauf · Wohnung + Haus</text>
+<text x="80" y="231" font-size="12.5" font-weight="400" fill="#374151">26 Kantone · Preisbänder</text>
+<text x="80" y="252" font-size="12.5" font-weight="400" fill="#374151">DataDome-Schutz</text>
+<rect x="370" y="150" width="270" height="150" rx="12" fill="#ffffff" stroke="#111111" stroke-width="2"/>
+<text x="390" y="184" font-size="17" font-weight="800" fill="#111111">Apify Actor</text>
+<text x="390" y="210" font-size="12.5" font-weight="400" fill="#374151">Python · Crawlee</text>
+<text x="390" y="231" font-size="12.5" font-weight="400" fill="#374151">searchMode: zyte</text>
+<text x="390" y="252" font-size="12.5" font-weight="400" fill="#374151">detailMode: external</text>
+<rect x="680" y="150" width="270" height="150" rx="12" fill="#ffffff" stroke="#111111" stroke-width="2"/>
+<text x="700" y="184" font-size="17" font-weight="800" fill="#111111">Zyte API</text>
+<text x="700" y="210" font-size="12.5" font-weight="400" fill="#374151">HTML für Such- &amp; Detailseiten</text>
+<text x="700" y="231" font-size="12.5" font-weight="400" fill="#374151">Geo CH · automatische Retries</text>
+<text x="700" y="252" font-size="12.5" font-weight="400" fill="#374151">1 Request pro Seite</text>
+<rect x="990" y="150" width="270" height="150" rx="12" fill="#ffffff" stroke="#111111" stroke-width="2"/>
+<text x="1010" y="184" font-size="17" font-weight="800" fill="#111111">Datasets</text>
+<text x="1010" y="210" font-size="12.5" font-weight="400" fill="#374151">ein Dataset pro Lauf</text>
+<text x="1010" y="231" font-size="12.5" font-weight="400" fill="#374151">fertige Detailzeilen</text>
+<text x="1010" y="252" font-size="12.5" font-weight="400" fill="#374151">isPreview=false</text>
+<rect x="1300" y="150" width="240" height="150" rx="12" fill="#ffffff" stroke="#111111" stroke-width="2"/>
+<text x="1320" y="184" font-size="17" font-weight="800" fill="#111111">comparis.db</text>
+<text x="1320" y="210" font-size="12.5" font-weight="400" fill="#374151">SQLite · lokal</text>
+<text x="1320" y="231" font-size="12.5" font-weight="400" fill="#374151">75'420 Inserate</text>
+<text x="1320" y="252" font-size="12.5" font-weight="400" fill="#374151">Rent 31'908 · Buy 43'512</text>
+<line x1="334" y1="225.0" x2="362" y2="225.0" stroke="#111111" stroke-width="2.4"/>
+<path d="M354 218.0 L364 225.0 L354 232.0" fill="none" stroke="#111111" stroke-width="2.4"/>
+<line x1="644" y1="225.0" x2="672" y2="225.0" stroke="#111111" stroke-width="2.4"/>
+<path d="M664 218.0 L674 225.0 L664 232.0" fill="none" stroke="#111111" stroke-width="2.4"/>
+<line x1="954" y1="225.0" x2="982" y2="225.0" stroke="#111111" stroke-width="2.4"/>
+<path d="M974 218.0 L984 225.0 L974 232.0" fill="none" stroke="#111111" stroke-width="2.4"/>
+<line x1="1264" y1="225.0" x2="1292" y2="225.0" stroke="#111111" stroke-width="2.4"/>
+<path d="M1284 218.0 L1294 225.0 L1284 232.0" fill="none" stroke="#111111" stroke-width="2.4"/>
+<text x="1276" y="330" font-size="12" fill="#4b5563" text-anchor="middle">sync_to_db.py · UPSERT per ID</text>
+<rect x="60" y="390" width="270" height="128" rx="12" fill="#ffffff" stroke="#111111" stroke-width="2"/>
+<text x="80" y="424" font-size="17" font-weight="800" fill="#111111">Bilder (optional)</text>
+<text x="80" y="450" font-size="12.5" font-weight="400" fill="#374151">Comparis-CDN</text>
+<text x="80" y="471" font-size="12.5" font-weight="400" fill="#374151">kein Zyte nötig (direkter GET)</text>
+<text x="80" y="492" font-size="12.5" font-weight="400" fill="#374151">477k Fotos · 16 GB lokal</text>
+<rect x="370" y="390" width="270" height="128" rx="12" fill="#ffffff" stroke="#111111" stroke-width="2"/>
+<text x="390" y="424" font-size="17" font-weight="800" fill="#111111">State · KV comparis-prod</text>
+<text x="390" y="450" font-size="12.5" font-weight="400" fill="#374151">Buckets · seen · previewIds</text>
+<text x="390" y="471" font-size="12.5" font-weight="400" fill="#374151">Resume nach Abbruch</text>
+<text x="390" y="492" font-size="12.5" font-weight="400" fill="#374151">Dedupe über alle Läufe</text>
+<rect x="680" y="390" width="270" height="128" rx="12" fill="#ffffff" stroke="#111111" stroke-width="2"/>
+<text x="700" y="424" font-size="17" font-weight="800" fill="#111111">Fehlerfälle</text>
+<text x="700" y="450" font-size="12.5" font-weight="400" fill="#374151">401/403 · 429 Domain-Limit</text>
+<text x="700" y="471" font-size="12.5" font-weight="400" fill="#374151">520 Website-Ban</text>
+<text x="700" y="492" font-size="12.5" font-weight="400" fill="#374151">Retries + offene Previews</text>
+<rect x="990" y="390" width="270" height="128" rx="12" fill="#ffffff" stroke="#111111" stroke-width="2"/>
+<text x="1010" y="424" font-size="17" font-weight="800" fill="#111111">Wochenlauf</text>
+<text x="1010" y="450" font-size="12.5" font-weight="400" fill="#374151">Apify Task + Schedule</text>
+<text x="1010" y="471" font-size="12.5" font-weight="400" fill="#374151">Mittwoch 12:00 · incremental</text>
+<text x="1010" y="492" font-size="12.5" font-weight="400" fill="#374151">Stopp nach 3 Seiten ohne neue ID</text>
+<rect x="1300" y="390" width="240" height="128" rx="12" fill="#ffffff" stroke="#111111" stroke-width="2"/>
+<text x="1320" y="424" font-size="17" font-weight="800" fill="#111111">Danach: DSPRO2</text>
+<text x="1320" y="450" font-size="12.5" font-weight="400" fill="#374151">Cleaning → 23'752 Miete</text>
+<text x="1320" y="471" font-size="12.5" font-weight="400" fill="#374151">30'317 Kauf</text>
+<text x="1320" y="492" font-size="12.5" font-weight="400" fill="#374151">Modelle + RentLens-App</text>
+<line x1="195" y1="302" x2="195" y2="386" stroke="#9ca3af" stroke-width="1.6" stroke-dasharray="5 5"/>
+<line x1="505" y1="302" x2="505" y2="386" stroke="#9ca3af" stroke-width="1.6" stroke-dasharray="5 5"/>
+<line x1="815" y1="302" x2="815" y2="386" stroke="#9ca3af" stroke-width="1.6" stroke-dasharray="5 5"/>
+<line x1="1125" y1="302" x2="1125" y2="386" stroke="#9ca3af" stroke-width="1.6" stroke-dasharray="5 5"/>
+<line x1="1435" y1="302" x2="1435" y2="386" stroke="#9ca3af" stroke-width="1.6" stroke-dasharray="5 5"/>
+<rect x="60" y="580" width="1480" height="108" rx="12" fill="#111111"/>
+<text x="84" y="616" font-size="16" font-weight="700" fill="#ffffff">Wöchentlicher Loop</text>
+<text x="84" y="644" font-size="14" fill="#e5e7eb">Apify Schedule  →  Task startet Actor (incremental)  →  Suchseiten + neue Details über Zyte  →  Datasets  →  sync_to_db.py  →  comparis.db  →  DSPRO2-Pipeline</text>
+<text x="84" y="670" font-size="13" fill="#9ca3af">Vollständiger Backfill: 100 % Buckets, dann nur noch neue Inserate. Ein Request pro Seite; Duplikate filtert der State (seen).</text>
+</svg>
