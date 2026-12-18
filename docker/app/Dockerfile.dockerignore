@@ -5,6 +5,7 @@
 !.python-version
 !src/
 !models/rent_bundle_v2.joblib
+!models/rent_bundle_v2_preview.joblib
 !data/app/qoli_municipalities.parquet
 !data/app/qoli_hectares.parquet
 !data/app/comparis/
